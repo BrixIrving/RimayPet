@@ -1,0 +1,59 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+defaults:
+  run:
+    working-directory: tecnologia/boilerplate-clean-architecture
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: prueba
+          POSTGRES_DB: rimaypet_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rimaypet_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:prueba@localhost:5432/rimaypet_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tecnologia/boilerplate-clean-architecture/package-lock.json
+      - run: npm ci
+      - name: Validar el contrato OpenAPI
+        run: npx --yes @redocly/cli lint openapi.yaml
+      - name: Pruebas con Jest y cobertura
+        run: npm test -- --coverage
+      - name: Revisión de dependencias
+        run: npm audit --audit-level=high
+      - name: Guardar el reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: tecnologia/boilerplate-clean-architecture/coverage
+
+  imagen:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Construir la imagen para Arm (sin publicar)
+        uses: docker/build-push-action@v6
+        with:
+          context: tecnologia/boilerplate-clean-architecture
+          platforms: linux/arm64
+          push: false

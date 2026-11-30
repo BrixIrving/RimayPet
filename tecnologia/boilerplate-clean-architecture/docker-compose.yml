@@ -1,0 +1,63 @@
+# Entorno local que reproduce el diseño: balanceador, dos réplicas, worker y base de datos
+# con los límites de CPU y memoria de los dos servidores gratuitos de Oracle.
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rimaypet}
+      POSTGRES_DB: rimaypet
+    command: >
+      postgres -c shared_buffers=1GB -c effective_cache_size=3GB
+      -c work_mem=8MB -c max_connections=100
+    cpus: 0.6
+    mem_limit: 3g
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rimaypet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-a:
+    build: .
+    image: rimaypet:dev
+    restart: unless-stopped
+    env_file: .env
+    environment: { REPLICA_ID: a, PORT: "3000" }
+    command: ["node", "src/api.ts"]
+    cpus: 0.6
+    mem_limit: 1536m
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api-b:
+    image: rimaypet:dev
+    restart: unless-stopped
+    env_file: .env
+    environment: { REPLICA_ID: b, PORT: "3000" }
+    command: ["node", "src/api.ts"]
+    cpus: 0.3
+    mem_limit: 1536m
+    depends_on: { postgres: { condition: service_healthy }, api-a: { condition: service_started } }
+
+  worker:
+    image: rimaypet:dev
+    restart: unless-stopped
+    env_file: .env
+    command: ["node", "src/trabajador.ts"]
+    cpus: 0.2
+    mem_limit: 512m
+    depends_on: { postgres: { condition: service_healthy }, api-a: { condition: service_started } }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["8080:80"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    cpus: 0.1
+    mem_limit: 256m
+    depends_on: [api-a, api-b]
+
+volumes:
+  pgdata:

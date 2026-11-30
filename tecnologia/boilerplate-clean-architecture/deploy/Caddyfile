@@ -1,0 +1,23 @@
+# Balanceador local (HTTP). En producción usa el dominio y HTTPS automático.
+:80 {
+  encode gzip
+  handle /api/* {
+    reverse_proxy api-a:3000 api-b:3000 {
+      lb_policy least_conn
+      health_uri /health/ready
+      health_interval 10s
+      fail_duration 30s
+    }
+  }
+  handle /docs* {
+    reverse_proxy api-a:3000 api-b:3000
+  }
+  handle /health/* {
+    reverse_proxy api-a:3000 api-b:3000 {
+      lb_policy least_conn
+    }
+  }
+  handle {
+    respond "RimayPet" 200
+  }
+}
