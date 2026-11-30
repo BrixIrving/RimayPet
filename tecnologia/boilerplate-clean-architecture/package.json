@@ -1,0 +1,14 @@
+{
+  "name": "rimaypet-boilerplate-clean-architecture",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RimayPet: monolito modular con Clean Architecture (corte vertical de Alertas).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"src/pruebas/**/*.pruebas.ts\"",
+    "demo": "node src/demo.ts",
+    "api": "node src/api.ts",
+    "trabajador": "node src/trabajador.ts"
+  },
+  "engines": { "node": ">=22.18" }
+}

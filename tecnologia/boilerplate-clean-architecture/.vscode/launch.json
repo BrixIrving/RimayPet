@@ -1,0 +1,7 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "Demostración (reportar mascota perdida)", "type": "node", "request": "launch", "program": "${workspaceFolder}/src/demo.ts", "console": "integratedTerminal" },
+    { "name": "API", "type": "node", "request": "launch", "program": "${workspaceFolder}/src/api.ts", "console": "integratedTerminal" }
+  ]
+}

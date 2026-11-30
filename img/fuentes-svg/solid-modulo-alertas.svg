@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="685.44pt" height="411.84pt" viewBox="0 0 685.44 411.84" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-25T12:29:46.078648</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 411.84 
+L 685.44 411.84 
+L 685.44 -0 
+L 0 -0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 15.84 112.32 
+L 50.4 112.32 
+Q 54.72 112.32 54.72 108 
+L 54.72 55.44 
+Q 54.72 51.12 50.4 51.12 
+L 15.84 51.12 
+Q 11.52 51.12 11.52 55.44 
+L 11.52 108 
+Q 11.52 112.32 15.84 112.32 
+z
+" clip-path="url(#pe7fe36d1a7)" style="fill: #fde7c8; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 15.84 182.88 
+L 50.4 182.88 
+Q 54.72 182.88 54.72 178.56 
+L 54.72 126 
+Q 54.72 121.68 50.4 121.68 
+L 15.84 121.68 
+Q 11.52 121.68 11.52 126 
+L 11.52 178.56 
+Q 11.52 182.88 15.84 182.88 
+z
+" clip-path="url(#pe7fe36d1a7)" style="fill: #d9f2e0; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 15.84 253.44 
+L 50.4 253.44 
+Q 54.72 253.44 54.72 249.12 
+L 54.72 196.56 
+Q 54.72 192.24 50.4 192.24 
+L 15.84 192.24 
+Q 11.52 192.24 11.52 196.56 
+L 11.52 249.12 
+Q 11.52 253.44 15.84 253.44 
+z
+" clip-path="url(#pe7fe36d1a7)" style="fill: #d6e6fb; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 15.84 324 
+L 50.4 324 
+Q 54.72 324 54.72 319.68 
+L 54.72 267.12 
+Q 54.72 262.8 50.4 262.8 
+L 15.84 262.8 
+Q 11.52 262.8 11.52 267.12 
+L 11.52 319.68 
+Q 11.52 324 15.84 324 
+z
+" clip-path="url(#pe7fe36d1a7)" style="fill: #e6e0fb; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 15.84 394.56 
+L 50.4 394.56 
+Q 54.72 394.56 54.72 390.24 
+L 54.72 337.68 
+Q 54.72 333.36 50.4 333.36 
+L 15.84 333.36 
+Q 11.52 333.36 11.52 337.68 
+L 11.52 390.24 
+Q 11.52 394.56 15.84 394.56 
+z
+" clip-path="url(#pe7fe36d1a7)" style="fill: #fbd9d4; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 11.52 36.72 
+L 673.92 36.72 
+" clip-path="url(#pe7fe36d1a7)" style="fill: none; stroke: #33475b; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 11.52 117 
+L 673.92 117 
+" clip-path="url(#pe7fe36d1a7)" style="fill: none; stroke: #c8d0d8; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 11.52 187.56 
+L 673.92 187.56 
+" clip-path="url(#pe7fe36d1a7)" style="fill: none; stroke: #c8d0d8; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 11.52 258.12 
+L 673.92 258.12 
+" clip-path="url(#pe7fe36d1a7)" style="fill: none; stroke: #c8d0d8; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 11.52 328.68 
+L 673.92 328.68 
+" clip-path="url(#pe7fe36d1a7)" style="fill: none; stroke: #c8d0d8; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 11.52 399.24 
+L 673.92 399.24 
+" clip-path="url(#pe7fe36d1a7)" style="fill: none; stroke: #c8d0d8; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #5b6770" x="69.12" y="28.119707" transform="rotate(-0 69.12 28.119707)">Principio</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #5b6770" x="241.92" y="28.119707" transform="rotate(-0 241.92 28.119707)">Idea</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #5b6770" x="421.92" y="28.1427" transform="rotate(-0 421.92 28.1427)">Aplicación en el módulo Alertas</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="33.12" y="86.378203" transform="rotate(-0 33.12 86.378203)">S</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="69.12" y="84.465688" transform="rotate(-0 69.12 84.465688)">Responsabilidad única</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 79.048496)">Una clase, una razón para</text>
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 89.388096)">cambiar</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 79.094316)">ReportarMascotaPerdida solo reporta; avisar a</text>
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 89.107402)">la comunidad es trabajo de Notificaciones.</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="33.12" y="156.938203" transform="rotate(-0 33.12 156.938203)">O</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="69.12" y="154.997285" transform="rotate(-0 69.12 154.997285)">Abierto / cerrado</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="241.92" y="154.738496" transform="rotate(-0 241.92 154.738496)">Extender sin modificar</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 149.654316)">Un repositorio nuevo (PostgreSQL) se agrega</text>
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 159.667402)">sin tocar los casos de uso.</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="33.12" y="227.498203" transform="rotate(-0 33.12 227.498203)">L</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="69.12" y="225.585688" transform="rotate(-0 69.12 225.585688)">Sustitución de Liskov</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 220.128696)">Las implementaciones son</text>
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 230.468296)">intercambiables</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 220.214316)">RepositorioReportesMemoria y el de PostgreSQL</text>
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 230.227402)">cumplen el mismo contrato.</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="33.12" y="298.058203" transform="rotate(-0 33.12 298.058203)">I</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="69.12" y="296.138203" transform="rotate(-0 69.12 296.138203)">Segregación de interfaces</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 290.648896)">Interfaces pequeñas y</text>
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 301.068096)">específicas</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 290.774316)">ConsultaMascotas expone solo obtenerMascota;</text>
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 300.787402)">Alertas no ve el resto de Perfiles.</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 18px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="33.12" y="368.618203" transform="rotate(-0 33.12 368.618203)">D</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="69.12" y="366.705688" transform="rotate(-0 69.12 366.705688)">Inversión de dependencias</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 361.248696)">Depender de contratos, no</text>
+    <text style="font-size: 9.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(241.92 371.588296)">de clases</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 356.28923)">Los casos de uso reciben los puertos por</text>
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 366.379402)">constructor; la composición está en un solo</text>
+    <text style="font-size: 9.2px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.92 376.392488)">archivo.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe7fe36d1a7">
+   <rect x="4.32" y="4.32" width="676.8" height="403.2"/>
+  </clipPath>
+ </defs>
+</svg>

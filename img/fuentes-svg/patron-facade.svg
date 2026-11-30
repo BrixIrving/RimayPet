@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="613.44pt" height="325.44pt" viewBox="0 0 613.44 325.44" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-25T12:29:13.698379</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 325.44 
+L 613.44 325.44 
+L 613.44 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 194.4 140.4 
+L 368.64 140.4 
+Q 371.52 140.4 371.52 137.52 
+L 371.52 28.8 
+Q 371.52 25.92 368.64 25.92 
+L 194.4 25.92 
+Q 191.52 25.92 191.52 28.8 
+L 191.52 137.52 
+Q 191.52 140.4 194.4 140.4 
+z
+" clip-path="url(#p8b284be181)" style="fill: #fbe8a6; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 19.44 58.32 
+L 136.8 58.32 
+Q 141.12 58.32 141.12 54 
+L 141.12 30.24 
+Q 141.12 25.92 136.8 25.92 
+L 19.44 25.92 
+Q 15.12 25.92 15.12 30.24 
+L 15.12 54 
+Q 15.12 58.32 19.44 58.32 
+z
+" clip-path="url(#p8b284be181)" style="fill: #e8eef5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 141.12 42.12 
+Q 166.32 42.12 190.513769 42.12 
+" clip-path="url(#p8b284be181)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 187.313769 40.52 
+L 190.513769 42.12 
+L 187.313769 43.72 
+z
+" clip-path="url(#p8b284be181)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 19.44 99.36 
+L 136.8 99.36 
+Q 141.12 99.36 141.12 95.04 
+L 141.12 71.28 
+Q 141.12 66.96 136.8 66.96 
+L 19.44 66.96 
+Q 15.12 66.96 15.12 71.28 
+L 15.12 95.04 
+Q 15.12 99.36 19.44 99.36 
+z
+" clip-path="url(#p8b284be181)" style="fill: #e8eef5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 141.12 83.16 
+Q 166.32 83.16 190.513769 83.16 
+" clip-path="url(#p8b284be181)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 187.313769 81.56 
+L 190.513769 83.16 
+L 187.313769 84.76 
+z
+" clip-path="url(#p8b284be181)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 19.44 140.4 
+L 136.8 140.4 
+Q 141.12 140.4 141.12 136.08 
+L 141.12 112.32 
+Q 141.12 108 136.8 108 
+L 19.44 108 
+Q 15.12 108 15.12 112.32 
+L 15.12 136.08 
+Q 15.12 140.4 19.44 140.4 
+z
+" clip-path="url(#p8b284be181)" style="fill: #e8eef5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 141.12 124.2 
+Q 166.32 124.2 190.513769 124.2 
+" clip-path="url(#p8b284be181)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 187.313769 122.6 
+L 190.513769 124.2 
+L 187.313769 125.8 
+z
+" clip-path="url(#p8b284be181)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 407.52 299.52 
+L 601.92 299.52 
+L 601.92 18.72 
+L 407.52 18.72 
+L 407.52 299.52 
+z
+" clip-path="url(#p8b284be181)" style="fill: none; stroke-dasharray: 0.9,1.485; stroke-dashoffset: 0; stroke: #7a8794; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 422.64 97.92 
+L 586.8 97.92 
+Q 591.12 97.92 591.12 93.6 
+L 591.12 62.64 
+Q 591.12 58.32 586.8 58.32 
+L 422.64 58.32 
+Q 418.32 58.32 418.32 62.64 
+L 418.32 93.6 
+Q 418.32 97.92 422.64 97.92 
+z
+" clip-path="url(#p8b284be181)" style="fill: #d9f2e0; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 422.64 154.08 
+L 586.8 154.08 
+Q 591.12 154.08 591.12 149.76 
+L 591.12 118.8 
+Q 591.12 114.48 586.8 114.48 
+L 422.64 114.48 
+Q 418.32 114.48 418.32 118.8 
+L 418.32 149.76 
+Q 418.32 154.08 422.64 154.08 
+z
+" clip-path="url(#p8b284be181)" style="fill: #d9f2e0; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 422.64 210.24 
+L 586.8 210.24 
+Q 591.12 210.24 591.12 205.92 
+L 591.12 174.96 
+Q 591.12 170.64 586.8 170.64 
+L 422.64 170.64 
+Q 418.32 170.64 418.32 174.96 
+L 418.32 205.92 
+Q 418.32 210.24 422.64 210.24 
+z
+" clip-path="url(#p8b284be181)" style="fill: #d9f2e0; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 422.64 266.4 
+L 586.8 266.4 
+Q 591.12 266.4 591.12 262.08 
+L 591.12 231.12 
+Q 591.12 226.8 586.8 226.8 
+L 422.64 226.8 
+Q 418.32 226.8 418.32 231.12 
+L 418.32 262.08 
+Q 418.32 266.4 422.64 266.4 
+z
+" clip-path="url(#p8b284be181)" style="fill: #e6f4ea; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 371.52 83.52 
+Q 389.52 83.52 406.513769 83.52 
+" clip-path="url(#p8b284be181)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 403.313769 81.92 
+L 406.513769 83.52 
+L 403.313769 85.12 
+z
+" clip-path="url(#p8b284be181)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 191.52 63.36 
+L 371.52 63.36 
+" clip-path="url(#p8b284be181)" style="fill: none; stroke: #33475b; stroke-width: 0.6; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 6.4px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #5b6770" x="281.52" y="41.25625" transform="rotate(-0 281.52 41.25625)">«fachada»</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 7.8px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="281.52" y="55.298555" transform="rotate(-0 281.52 55.298555)">PerfilesFachada</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7.2px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="197.28" y="74.583281" transform="rotate(-0 197.28 74.583281)">crearPropietario()</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7.2px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="197.28" y="88.983281" transform="rotate(-0 197.28 88.983281)">registrarMascota()</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.2px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="197.28" y="103.383281" transform="rotate(-0 197.28 103.383281)">fijarUbicacionYRadio()</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.2px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="197.28" y="117.783281" transform="rotate(-0 197.28 117.783281)">obtenerMascota(id)</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.2px; font-family: 'Liberation Sans'; text-anchor: start; fill: #1b2733" x="197.28" y="132.183281" transform="rotate(-0 197.28 132.183281)">destinatariosEnRadio()</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="78.12" y="44.118637" transform="rotate(-0 78.12 44.118637)">Módulo Alertas</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="78.12" y="85.158637" transform="rotate(-0 78.12 85.158637)">Módulo Notificaciones</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="78.12" y="126.198637" transform="rotate(-0 78.12 126.198637)">Módulo Publicaciones</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: start; fill: #555555" x="414.72" y="34.950459" transform="rotate(-0 414.72 34.950459)">Interior del módulo Perfiles</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.8px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="504.72" y="80.138555" transform="rotate(-0 504.72 80.138555)">CrearPropietario</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.8px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="504.72" y="136.298555" transform="rotate(-0 504.72 136.298555)">RegistrarMascota</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.8px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="504.72" y="192.458555" transform="rotate(-0 504.72 192.458555)">FijarUbicacionYRadio</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.8px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="504.72" y="248.618555" transform="rotate(-0 504.72 248.618555)">RepositorioPerfiles</text>
+   </g>
+   <g id="text_16">
+    <text style="font-style: italic; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: start; fill: #5b6770" x="15.12" y="308.571104" transform="rotate(-0 15.12 308.571104)">Los demás módulos solo conocen la fachada, nunca sus casos de uso, entidades ni tablas.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p8b284be181">
+   <rect x="4.32" y="4.32" width="604.8" height="316.8"/>
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="743.04pt" height="541.44pt" viewBox="0 0 743.04 541.44" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-11-25T19:32:48.389943</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 541.44 
+L 743.04 541.44 
+L 743.04 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 256.32 36.72 
+C 206.690514 36.72 159.042956 56.456265 123.949611 91.549611 
+C 88.856265 126.642956 69.12 174.290514 69.12 223.92 
+C 69.12 273.549486 88.856265 321.197044 123.949611 356.290389 
+C 159.042956 391.383735 206.690514 411.12 256.32 411.12 
+L 256.32 223.92 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #d6e6fb; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 256.32 411.12 
+C 305.949486 411.12 353.597044 391.383735 388.690389 356.290389 
+C 423.783735 321.197044 443.52 273.549486 443.52 223.92 
+C 443.52 174.290514 423.783735 126.642956 388.690389 91.549611 
+C 353.597044 56.456265 305.949486 36.72 256.32 36.72 
+L 256.32 223.92 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #e5defa; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 256.32 357.12 
+C 291.645053 357.12 325.528039 343.085208 350.506623 318.106623 
+C 375.485208 293.128039 389.52 259.245053 389.52 223.92 
+C 389.52 188.594947 375.485208 154.711961 350.506623 129.733377 
+C 325.528039 104.754792 291.645053 90.72 256.32 90.72 
+C 220.994947 90.72 187.111961 104.754792 162.133377 129.733377 
+C 137.154792 154.711961 123.12 188.594947 123.12 223.92 
+C 123.12 259.245053 137.154792 293.128039 162.133377 318.106623 
+C 187.111961 343.085208 220.994947 357.12 256.32 357.12 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #d9f2e0; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 256.32 292.32 
+C 274.459892 292.32 291.859263 285.112945 304.686104 272.286104 
+C 317.512945 259.459263 324.72 242.059892 324.72 223.92 
+C 324.72 205.780108 317.512945 188.380737 304.686104 175.553896 
+C 291.859263 162.727055 274.459892 155.52 256.32 155.52 
+C 238.180108 155.52 220.780737 162.727055 207.953896 175.553896 
+C 195.127055 188.380737 187.92 205.780108 187.92 223.92 
+C 187.92 242.059892 195.127055 259.459263 207.953896 272.286104 
+C 220.780737 285.112945 238.180108 292.32 256.32 292.32 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #fdf4c4; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 383.599221 96.640779 
+Q 347.961039 132.278961 313.03437 167.20563 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 316.428482 166.07426 
+L 313.03437 167.20563 
+L 314.16574 163.811518 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #b91c1c; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 129.040779 96.640779 
+Q 164.678961 132.278961 199.60563 167.20563 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 198.47426 163.811518 
+L 199.60563 167.20563 
+L 196.211518 166.07426 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #b91c1c; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 129.040779 351.199221 
+Q 164.678961 315.561039 199.60563 280.63437 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 196.211518 281.76574 
+L 199.60563 280.63437 
+L 198.47426 284.028482 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #b91c1c; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 383.599221 351.199221 
+Q 347.961039 315.561039 313.03437 280.63437 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 314.16574 284.028482 
+L 313.03437 280.63437 
+L 316.428482 281.76574 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #b91c1c; stroke: #b91c1c; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 425.464672 285.483626 
+Q 401.784418 276.864718 379.049711 268.589962 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #12605a; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 381.509495 271.187934 
+L 379.049711 268.589962 
+L 382.60396 268.180918 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #12605a; stroke-dasharray: 3.33,1.44; stroke-dashoffset: 0; stroke: #12605a; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 491.04 123.12 
+L 720 123.12 
+Q 724.32 123.12 724.32 118.8 
+L 724.32 69.84 
+Q 724.32 65.52 720 65.52 
+L 491.04 65.52 
+Q 486.72 65.52 486.72 69.84 
+L 486.72 118.8 
+Q 486.72 123.12 491.04 123.12 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #bcd4f5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 491.04 213.12 
+L 720 213.12 
+Q 724.32 213.12 724.32 208.8 
+L 724.32 159.84 
+Q 724.32 155.52 720 155.52 
+L 491.04 155.52 
+Q 486.72 155.52 486.72 159.84 
+L 486.72 208.8 
+Q 486.72 213.12 491.04 213.12 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #b8e3c5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 491.04 303.12 
+L 720 303.12 
+Q 724.32 303.12 724.32 298.8 
+L 724.32 249.84 
+Q 724.32 245.52 720 245.52 
+L 491.04 245.52 
+Q 486.72 245.52 486.72 249.84 
+L 486.72 298.8 
+Q 486.72 303.12 491.04 303.12 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #b8e3c5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 491.04 393.12 
+L 720 393.12 
+Q 724.32 393.12 724.32 388.8 
+L 724.32 339.84 
+Q 724.32 335.52 720 335.52 
+L 491.04 335.52 
+Q 486.72 335.52 486.72 339.84 
+L 486.72 388.8 
+Q 486.72 393.12 491.04 393.12 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #d9cdf5; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 605.52 123.12 
+Q 605.52 139.32 605.52 154.513769 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 607.12 151.313769 
+L 605.52 154.513769 
+L 603.92 151.313769 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 605.52 213.12 
+Q 605.52 229.32 605.52 244.513769 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 607.12 241.313769 
+L 605.52 244.513769 
+L 603.92 241.313769 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 605.52 303.12 
+Q 605.52 319.32 605.52 334.513769 
+" clip-path="url(#p6aff0d3617)" style="fill: none; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 607.12 331.313769 
+L 605.52 334.513769 
+L 603.92 331.313769 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #475569; stroke: #475569; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 15.84 522.72 
+L 360 522.72 
+Q 364.32 522.72 364.32 518.4 
+L 364.32 447.84 
+Q 364.32 443.52 360 443.52 
+L 15.84 443.52 
+Q 11.52 443.52 11.52 447.84 
+L 11.52 518.4 
+Q 11.52 522.72 15.84 522.72 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #fbe8a6; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 383.04 522.72 
+L 720 522.72 
+Q 724.32 522.72 724.32 518.4 
+L 724.32 447.84 
+Q 724.32 443.52 720 443.52 
+L 383.04 443.52 
+Q 378.72 443.52 378.72 447.84 
+L 378.72 518.4 
+Q 378.72 522.72 383.04 522.72 
+z
+" clip-path="url(#p6aff0d3617)" style="fill: #ffffff; stroke: #33475b; stroke-width: 0.9; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="186.649102" transform="rotate(-0 256.32 186.649102)">DOMINIO</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 7px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="211.331523" transform="rotate(-0 256.32 211.331523)">ReporteMascotaPerdida</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 7px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="229.331523" transform="rotate(-0 256.32 229.331523)">Ubicacion</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="247.331523" transform="rotate(-0 256.32 247.331523)">RadioBusqueda</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="111.592153" transform="rotate(-0 256.32 111.592153)">APLICACIÓN</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="129.971523" transform="rotate(-0 256.32 129.971523)">ReportarMascotaPerdida</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="312.260918" transform="rotate(-0 256.32 312.260918)">Puertos (interfaces)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 5.5px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="256.32" y="331.18334" transform="rotate(-0 256.32 331.18334)">RepositorioReportes · ConsultaMascotas · UnidadDeTrabajo</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(92.152153 257.372812) rotate(-90)">PRESENTACIÓN</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 6.8px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(110.479766 252.265375) rotate(-90)">ControladorAlertas</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(421.160293 181.658398) rotate(-270)">INFRAESTRUCTURA</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 6.8px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(402.160234 182.531906) rotate(-270)">Repositorios y adaptadores</text>
+   </g>
+   <g id="text_13">
+    <text style="font-style: italic; font-size: 6.5px; font-family: 'Liberation Sans'; fill: #12605a" transform="translate(448.32207 297.68394)">implementa</text>
+    <text style="font-style: italic; font-size: 6.5px; font-family: 'Liberation Sans'; fill: #12605a" transform="translate(449.223437 304.73936)">los puertos</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #1b2733" x="605.52" y="39.049102" transform="rotate(-0 605.52 39.049102)">Recorrido de una solicitud</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(570.329031 92.679766)">1 · PRESENTACIÓN</text>
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(543.638187 100.951445)">ControladorAlertas recibe la solicitud</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(577.222469 182.679766)">2 · APLICACIÓN</text>
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(537.090906 190.951445)">ReportarMascotaPerdida usa el Dominio</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(562.862625 272.679766)">3 · APLICACIÓN (puerto)</text>
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(554.835719 280.951445)">RepositorioReportes (interfaz)</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(562.662531 362.150957)">4 · INFRAESTRUCTURA</text>
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(531.179531 370.422637)">RepositorioReportesMemoria o PostgreSQL</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(151.676875 480.836797)">Fachada del módulo</text>
+    <text style="font-size: 8px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(82.091875 489.610859)">index.ts es la única entrada desde otros módulos (regla R2)</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(476.962812 476.815117)">Reglas verificadas con pruebas automáticas</text>
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(438.932531 485.150477)">R4: la Aplicación no depende de Infraestructura ni de Presentación</text>
+    <text style="font-size: 7.6px; font-family: 'Liberation Sans'; fill: #1b2733" transform="translate(453.312563 493.422156)">R6: el Dominio solo importa archivos de su propio dominio</text>
+   </g>
+   <g id="text_21">
+    <text style="font-style: italic; font-size: 7px; font-family: 'Liberation Sans'; text-anchor: middle; fill: #5b6770" x="256.32" y="427.341777" transform="rotate(-0 256.32 427.341777)">Las flechas rojas muestran el sentido de las dependencias: siempre hacia el Dominio.</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p6aff0d3617">
+   <rect x="4.32" y="4.32" width="734.4" height="532.8"/>
+  </clipPath>
+ </defs>
+</svg>
