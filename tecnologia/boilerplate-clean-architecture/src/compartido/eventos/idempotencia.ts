@@ -1,7 +1,7 @@
 /** Registro de eventos ya procesados por cada consumidor (consumidor idempotente). */
 export interface RegistroProcesados {
-  yaProcesado(consumidor: string, idEvento: string): boolean;
-  marcar(consumidor: string, idEvento: string): void;
+  yaProcesado(consumidor: string, idEvento: string): Promise<boolean> | boolean;
+  marcar(consumidor: string, idEvento: string): Promise<void> | void;
 }
 export class RegistroProcesadosMemoria implements RegistroProcesados {
   #vistos = new Set<string>();

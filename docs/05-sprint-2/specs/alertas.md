@@ -30,3 +30,5 @@ Reportes de mascota perdida, avistamientos, estado y consulta pública del estad
 - [ ] T-ALE-05 Estado público con caché cache-aside e invalidación (CA-ALE-09, 10)
 - [ ] T-ALE-06 Pruebas de integración y de contrato; actualizar `openapi.yaml`
 - [ ] T-ALE-07 Prueba de tiempo de respuesta (CA-ALE-05) con k6
+
+> Implementación de T-ALE-01, 02 y 04 preparada en el corte vertical. Las tareas siguen pendientes hasta ejecutar las pruebas PostgreSQL/PostGIS con `DATABASE_URL`; esta variable no estaba configurada en el entorno de desarrollo.

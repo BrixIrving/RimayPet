@@ -8,9 +8,9 @@ export interface RegistroBandeja {
 }
 /** Puerto de la bandeja de salida (outbox). El adaptador de producción usa una tabla de PostgreSQL. */
 export interface BandejaDeSalida {
-  agregar(evento: EventoDominio): void;
-  pendientes(limite: number): RegistroBandeja[];
-  marcarProcesado(id: string): void;
-  registrarFallo(id: string, error: string, maxIntentos: number): void;
-  fallidos(): RegistroBandeja[];
+  agregar(evento: EventoDominio): Promise<void> | void;
+  pendientes(limite: number): Promise<RegistroBandeja[]> | RegistroBandeja[];
+  marcarProcesado(id: string): Promise<void> | void;
+  registrarFallo(id: string, error: string, maxIntentos: number): Promise<void> | void;
+  fallidos(): Promise<RegistroBandeja[]> | RegistroBandeja[];
 }

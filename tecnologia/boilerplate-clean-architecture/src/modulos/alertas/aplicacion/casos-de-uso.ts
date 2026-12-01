@@ -4,6 +4,7 @@ import { ErrorDeAutorizacion, ErrorDeDominio, ReporteNoEncontrado } from "../dom
 import type { ConsultaMascotas, RepositorioReportes } from "./ports.ts";
 import type { UnidadDeTrabajo } from "../../../compartido/eventos/unidad-de-trabajo.ts";
 import { crearEvento } from "../../../compartido/eventos/evento.ts";
+import { Ubicacion } from "../dominio/ubicacion.ts";
 
 export interface Dependencias {
   repositorio: RepositorioReportes; mascotas: ConsultaMascotas; uow: UnidadDeTrabajo;
@@ -16,11 +17,11 @@ export class ReportarMascotaPerdida {
   #d: Dependencias;
   constructor(d: Dependencias) { this.#d = d; }
   async ejecutar(dto: ReportarDto): Promise<{ id: string; estado: EstadoReporte }> {
-    const mascota = this.#d.mascotas.obtenerMascota(dto.idMascota);
+    const mascota = await this.#d.mascotas.obtenerMascota(dto.idMascota);
     if (!mascota || mascota.idPropietario !== dto.idPropietario) throw new ErrorDeAutorizacion("La mascota no pertenece al usuario.");
     const reporte = ReporteMascotaPerdida.crear({ ...dto, id: this.#d.generarId(), nombreMascota: mascota.nombre });
-    await this.#d.uow.ejecutar((tx) => {
-      this.#d.repositorio.guardar(reporte, tx);
+    await this.#d.uow.ejecutar(async (tx) => {
+      await this.#d.repositorio.guardar(reporte, tx);
       tx.publicar(crearEvento("MascotaPerdidaReportada", {
         idReporte: reporte.id, idPropietario: reporte.idPropietario, nombreMascota: reporte.nombreMascota,
         latitud: reporte.ubicacion.latitud, longitud: reporte.ubicacion.longitud, radioKm: reporte.radio.km,
@@ -34,13 +35,13 @@ export class ActualizarEstadoReporte {
   #d: Dependencias;
   constructor(d: Dependencias) { this.#d = d; }
   async ejecutar(dto: { idPropietario: string; idReporte: string; estado: EstadoReporte }): Promise<{ id: string; estado: EstadoReporte }> {
-    const reporte = this.#d.repositorio.buscarPorId(dto.idReporte);
+    const reporte = await this.#d.repositorio.buscarPorId(dto.idReporte);
     if (!reporte) throw new ReporteNoEncontrado(dto.idReporte);
     if (reporte.idPropietario !== dto.idPropietario) throw new ErrorDeAutorizacion("Solo el propietario puede actualizar el reporte.");
     if (!["avistada", "encontrada"].includes(dto.estado)) throw new ErrorDeDominio("Estado no permitido.");
     reporte.cambiarEstado(dto.estado);
-    await this.#d.uow.ejecutar((tx) => {
-      this.#d.repositorio.guardar(reporte, tx);
+    await this.#d.uow.ejecutar(async (tx) => {
+      await this.#d.repositorio.guardar(reporte, tx);
       tx.publicar(crearEvento("EstadoReporteCambiado", { idReporte: reporte.id, estado: reporte.estado }, this.#d.generarId(), this.#d.ahora()));
     });
     return { id: reporte.id, estado: reporte.estado };
@@ -49,9 +50,26 @@ export class ActualizarEstadoReporte {
 export class ConsultarEstado {
   #repo: RepositorioReportes;
   constructor(repo: RepositorioReportes) { this.#repo = repo; }
-  ejecutar(id: string): { id: string; nombreMascota: string; estado: EstadoReporte } {
-    const r = this.#repo.buscarPorId(id);
+  async ejecutar(id: string): Promise<{ id: string; nombreMascota: string; estado: EstadoReporte }> {
+    const r = await this.#repo.buscarPorId(id);
     if (!r) throw new ReporteNoEncontrado(id);
     return { id: r.id, nombreMascota: r.nombreMascota, estado: r.estado };
+  }
+}
+
+/** HU16: registra una ubicación aproximada y publica el avistamiento atómicamente. */
+export class RegistrarAvistamiento {
+  #d: Dependencias;
+  constructor(d: Dependencias) { this.#d = d; }
+  async ejecutar(dto: { idReporte: string; idUsuario: string; latitud: number; longitud: number }): Promise<{ id: string }> {
+    if (!await this.#d.repositorio.buscarPorId(dto.idReporte)) throw new ReporteNoEncontrado(dto.idReporte);
+    const id = this.#d.generarId();
+    const ubicacion = new Ubicacion(dto.latitud, dto.longitud);
+    await this.#d.uow.ejecutar(async (tx) => {
+      if (!this.#d.repositorio.registrarAvistamiento) throw new Error("El repositorio no admite registrar avistamientos.");
+      await this.#d.repositorio.registrarAvistamiento({ ...dto, id, latitud: ubicacion.latitud, longitud: ubicacion.longitud }, tx);
+      tx.publicar(crearEvento("AvistamientoRegistrado", { idAvistamiento: id, idReporte: dto.idReporte, idUsuario: dto.idUsuario, latitud: ubicacion.latitud, longitud: ubicacion.longitud }, this.#d.generarId(), this.#d.ahora()));
+    });
+    return { id };
   }
 }

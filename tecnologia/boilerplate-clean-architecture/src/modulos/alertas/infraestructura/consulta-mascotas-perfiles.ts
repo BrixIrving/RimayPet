@@ -5,5 +5,5 @@ import type { PerfilesFachada } from "../../perfiles/index.ts";
 export class ConsultaMascotasPerfiles implements ConsultaMascotas {
   #perfiles: PerfilesFachada;
   constructor(perfiles: PerfilesFachada) { this.#perfiles = perfiles; }
-  obtenerMascota(id: string) { return this.#perfiles.obtenerMascota(id); }
+  async obtenerMascota(id: string) { return this.#perfiles.obtenerMascota(id); }
 }

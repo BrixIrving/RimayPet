@@ -19,13 +19,14 @@ export class Despachador {
   }
   async despacharPendientes(limite = 50): Promise<number> {
     let entregados = 0;
-    for (const registro of this.#bandeja.pendientes(limite)) {
+    const registros = await this.#bandeja.pendientes(limite);
+    for (const registro of registros) {
       try {
         for (const s of this.#suscriptores.get(registro.evento.tipo) ?? []) await s(registro.evento);
-        this.#bandeja.marcarProcesado(registro.evento.id);
+        await this.#bandeja.marcarProcesado(registro.evento.id);
         entregados += 1;
       } catch (e) {
-        this.#bandeja.registrarFallo(registro.evento.id, e instanceof Error ? e.message : String(e), this.#maxIntentos);
+        await this.#bandeja.registrarFallo(registro.evento.id, e instanceof Error ? e.message : String(e), this.#maxIntentos);
       }
     }
     return entregados;

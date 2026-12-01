@@ -25,6 +25,8 @@ export class Propietario {
   fijarUbicacion(latitud: number, longitud: number, radioKm: number): void {
     if (latitud < -90 || latitud > 90 || longitud < -180 || longitud > 180)
       throw new ErrorDePerfiles("Ubicación fuera de rango.");
-    this.latitud = latitud; this.longitud = longitud; this.radio = new RadioAlerta(radioKm);
+    this.latitud = Math.round(latitud * 1000) / 1000;
+    this.longitud = Math.round(longitud * 1000) / 1000;
+    this.radio = new RadioAlerta(radioKm);
   }
 }

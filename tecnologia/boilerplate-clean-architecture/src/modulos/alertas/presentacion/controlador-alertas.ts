@@ -1,13 +1,13 @@
 import { ErrorDeAutorizacion, ErrorDeDominio, ReporteNoEncontrado } from "../dominio/errores.ts";
-import type { ActualizarEstadoReporte, ConsultarEstado, ReportarMascotaPerdida } from "../aplicacion/casos-de-uso.ts";
+import type { ActualizarEstadoReporte, ConsultarEstado, RegistrarAvistamiento, ReportarMascotaPerdida } from "../aplicacion/casos-de-uso.ts";
 
 export interface Respuesta { estado: number; cuerpo: unknown; }
 
 /** Controlador sin framework: devuelve estado y cuerpo; el servidor HTTP solo adapta la entrada y la salida. */
 export class ControladorAlertas {
-  #reportar: ReportarMascotaPerdida; #actualizar: ActualizarEstadoReporte; #consultar: ConsultarEstado;
-  constructor(reportar: ReportarMascotaPerdida, actualizar: ActualizarEstadoReporte, consultar: ConsultarEstado) {
-    this.#reportar = reportar; this.#actualizar = actualizar; this.#consultar = consultar;
+  #reportar: ReportarMascotaPerdida; #actualizar: ActualizarEstadoReporte; #consultar: ConsultarEstado; #avistamiento: RegistrarAvistamiento;
+  constructor(reportar: ReportarMascotaPerdida, actualizar: ActualizarEstadoReporte, consultar: ConsultarEstado, avistamiento: RegistrarAvistamiento) {
+    this.#reportar = reportar; this.#actualizar = actualizar; this.#consultar = consultar; this.#avistamiento = avistamiento;
   }
   async postAlerta(idUsuario: string, cuerpo: any): Promise<Respuesta> {
     try { return { estado: 201, cuerpo: await this.#reportar.ejecutar({ ...cuerpo, idPropietario: idUsuario }) }; }
@@ -17,8 +17,12 @@ export class ControladorAlertas {
     try { return { estado: 200, cuerpo: await this.#actualizar.ejecutar({ idPropietario: idUsuario, idReporte, estado: cuerpo?.estado }) }; }
     catch (e) { return this.#error(e); }
   }
-  getEstado(idReporte: string): Respuesta {
-    try { return { estado: 200, cuerpo: this.#consultar.ejecutar(idReporte) }; }
+  async postAvistamiento(idUsuario: string, idReporte: string, cuerpo: any): Promise<Respuesta> {
+    try { return { estado: 201, cuerpo: await this.#avistamiento.ejecutar({ ...cuerpo, idReporte, idUsuario }) }; }
+    catch (e) { return this.#error(e); }
+  }
+  async getEstado(idReporte: string): Promise<Respuesta> {
+    try { return { estado: 200, cuerpo: await this.#consultar.ejecutar(idReporte) }; }
     catch (e) { return this.#error(e); }
   }
   #error(e: unknown): Respuesta {

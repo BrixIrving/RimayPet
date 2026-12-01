@@ -4,41 +4,43 @@ import { ReportarMascotaPerdida } from "../modulos/alertas/aplicacion/casos-de-u
 import { RepositorioReportesMemoria } from "../modulos/alertas/infraestructura/repositorio-reportes-memoria.ts";
 import { UnidadDeTrabajoMemoria } from "../compartido/eventos/unidad-de-trabajo.ts";
 import { BandejaMemoria } from "../compartido/eventos/bandeja-memoria.ts";
+import { RegistrarAvistamiento } from "../modulos/alertas/aplicacion/casos-de-uso.ts";
+import { ReporteMascotaPerdida } from "../modulos/alertas/dominio/reporte.ts";
 
-function escenario() {
+async function escenario() {
   const app = crearAplicacion();
-  app.perfiles.crearPropietario("ana", "Ana");
-  const { id } = app.perfiles.registrarMascota("ana", "Canela", "perro");
+  await app.perfiles.crearPropietario("ana", "Ana");
+  const { id } = await app.perfiles.registrarMascota("ana", "Canela", "perro");
   return { app, idMascota: id };
 }
 const datos = { latitud: -13.16, longitud: -74.22, radioKm: 3 };
 
 describe("Casos de uso de Alertas", () => {
   test("reportar guarda el reporte y deja el evento en la bandeja de salida", async () => {
-    const { app, idMascota } = escenario();
+    const { app, idMascota } = await escenario();
     const r = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos });
     expect(r.estado).toBe(201);
     const pendientes = app.bandeja.pendientes(10);
     expect(pendientes).toHaveLength(1);
     expect(pendientes[0]!.evento.tipo).toBe("MascotaPerdidaReportada");
-    expect(app.alertas.controlador.getEstado((r.cuerpo as { id: string }).id).estado).toBe(200);
+    expect((await app.alertas.controlador.getEstado((r.cuerpo as { id: string }).id)).estado).toBe(200);
   });
 
   test("un usuario no puede reportar la mascota de otro (403)", async () => {
-    const { app, idMascota } = escenario();
+    const { app, idMascota } = await escenario();
     const r = await app.alertas.controlador.postAlerta("intruso", { idMascota, ...datos });
     expect(r.estado).toBe(403);
     expect(app.bandeja.pendientes(10)).toHaveLength(0);
   });
 
   test("datos inválidos responden 422 y no publican eventos", async () => {
-    const { app, idMascota } = escenario();
+    const { app, idMascota } = await escenario();
     const r = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos, radioKm: 99 });
     expect(r.estado).toBe(422);
     expect(app.bandeja.pendientes(10)).toHaveLength(0);
   });
 
-  test("atomicidad: si la transacción falla no quedan ni reporte ni evento", async () => {
+  test("CA-ALE-04: si la transacción falla no quedan ni reporte ni evento", async () => {
     const bandeja = new BandejaMemoria();
     const uow = new UnidadDeTrabajoMemoria(bandeja);
     const repo = new RepositorioReportesMemoria();
@@ -61,15 +63,51 @@ describe("Casos de uso de Alertas", () => {
   });
 
   test("solo el propietario actualiza el estado y se publica el cambio (HU17)", async () => {
-    const { app, idMascota } = escenario();
+    const { app, idMascota } = await escenario();
     const id = ((await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos })).cuerpo as { id: string }).id;
     expect((await app.alertas.controlador.patchEstado("otro", id, { estado: "encontrada" })).estado).toBe(403);
     expect((await app.alertas.controlador.patchEstado("ana", id, { estado: "encontrada" })).estado).toBe(200);
     expect(app.bandeja.pendientes(10).some((x) => x.evento.tipo === "EstadoReporteCambiado")).toBe(true);
   });
 
-  test("un reporte inexistente responde 404", () => {
-    const { app } = escenario();
-    expect(app.alertas.controlador.getEstado("no-existe").estado).toBe(404);
+  test("un reporte inexistente responde 404", async () => {
+    const { app } = await escenario();
+    expect((await app.alertas.controlador.getEstado("no-existe")).estado).toBe(404);
+  });
+
+  test("CA-ALE-08: RegistrarAvistamiento guarda ubicación y publica el evento", async () => {
+    const bandeja = new BandejaMemoria();
+    const uow = new UnidadDeTrabajoMemoria(bandeja);
+    const reporte = ReporteMascotaPerdida.crear({ id: "reporte-1", idMascota: "m", idPropietario: "ana", nombreMascota: "Canela", latitud: -13.16, longitud: -74.22 });
+    const repositorio = {
+      guardar: () => undefined,
+      buscarPorId: (id: string) => id === reporte.id ? reporte : null,
+      registrarAvistamiento: (_d: unknown, tx: import("../compartido/eventos/unidad-de-trabajo.ts").ContextoTx) => { tx.alConfirmar(() => undefined); },
+    };
+    const caso = new RegistrarAvistamiento({ repositorio, mascotas: { obtenerMascota: () => null }, uow, generarId: () => "nuevo-id", ahora: () => "2026-11-02T00:00:00Z" });
+    await expect(caso.ejecutar({ idReporte: "reporte-1", idUsuario: "luis", latitud: -13.15, longitud: -74.21 })).resolves.toEqual({ id: "nuevo-id" });
+    expect(bandeja.pendientes(10)[0]?.evento.tipo).toBe("AvistamientoRegistrado");
+  });
+
+  test("CA-ALE-08: RegistrarAvistamiento rechaza reporte inexistente y ubicación inválida", async () => {
+    const bandeja = new BandejaMemoria();
+    const caso = new RegistrarAvistamiento({
+      repositorio: { guardar: () => undefined, buscarPorId: () => null },
+      mascotas: { obtenerMascota: () => null }, uow: new UnidadDeTrabajoMemoria(bandeja),
+      generarId: () => "nuevo-id", ahora: () => "2026-11-02T00:00:00Z",
+    });
+    await expect(caso.ejecutar({ idReporte: "ausente", idUsuario: "luis", latitud: 0, longitud: 0 })).rejects.toThrow("existe el reporte");
+    expect(bandeja.pendientes(10)).toHaveLength(0);
+
+    const existente = ReporteMascotaPerdida.crear({ id: "reporte-1", idMascota: "m", idPropietario: "ana", nombreMascota: "Canela", latitud: 0, longitud: 0 });
+    const casoUbicacionInvalida = new RegistrarAvistamiento({
+      repositorio: { guardar: () => undefined, buscarPorId: () => existente, registrarAvistamiento: () => undefined },
+      mascotas: { obtenerMascota: () => null }, uow: new UnidadDeTrabajoMemoria(bandeja),
+      generarId: () => "nuevo-id", ahora: () => "2026-11-02T00:00:00Z",
+    });
+    await expect(casoUbicacionInvalida.ejecutar({ idReporte: "reporte-1", idUsuario: "luis", latitud: 91, longitud: 0 })).rejects.toThrow("latitud");
+    expect(bandeja.pendientes(10)).toHaveLength(0);
   });
 });
+
+

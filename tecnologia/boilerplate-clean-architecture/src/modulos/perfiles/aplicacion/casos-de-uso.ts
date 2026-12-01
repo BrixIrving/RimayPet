@@ -5,16 +5,16 @@ import type { RepositorioPerfiles } from "./ports/repositorio-perfiles.ts";
 export class CrearPropietario {
   #repo: RepositorioPerfiles;
   constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
-  ejecutar(id: string, nombre: string): void { this.#repo.guardarPropietario(new Propietario(id, nombre)); }
+  async ejecutar(id: string, nombre: string): Promise<void> { await this.#repo.guardarPropietario(new Propietario(id, nombre)); }
 }
 /** HU01: registrar el perfil de una mascota. */
 export class RegistrarMascota {
   #repo: RepositorioPerfiles; #generarId: () => string;
   constructor(repo: RepositorioPerfiles, generarId: () => string) { this.#repo = repo; this.#generarId = generarId; }
-  ejecutar(idPropietario: string, nombre: string, especie: string): { id: string } {
-    if (!this.#repo.buscarPropietario(idPropietario)) throw new ErrorDePerfiles("El propietario no existe.");
+  async ejecutar(idPropietario: string, nombre: string, especie: string): Promise<{ id: string }> {
+    if (!await this.#repo.buscarPropietario(idPropietario)) throw new ErrorDePerfiles("El propietario no existe.");
     const m = new Mascota(this.#generarId(), nombre, idPropietario, especie);
-    this.#repo.guardarMascota(m);
+    await this.#repo.guardarMascota(m);
     return { id: m.id };
   }
 }
@@ -22,10 +22,10 @@ export class RegistrarMascota {
 export class FijarUbicacionYRadio {
   #repo: RepositorioPerfiles;
   constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
-  ejecutar(idPropietario: string, latitud: number, longitud: number, radioKm: number): void {
-    const p = this.#repo.buscarPropietario(idPropietario);
+  async ejecutar(idPropietario: string, latitud: number, longitud: number, radioKm: number): Promise<void> {
+    const p = await this.#repo.buscarPropietario(idPropietario);
     if (!p) throw new ErrorDePerfiles("El propietario no existe.");
     p.fijarUbicacion(latitud, longitud, radioKm);
-    this.#repo.guardarPropietario(p);
+    await this.#repo.guardarPropietario(p);
   }
 }

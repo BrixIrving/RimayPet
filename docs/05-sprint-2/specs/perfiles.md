@@ -25,3 +25,5 @@ Dueños, mascotas, ubicación aproximada y radio de alerta. Depende de Identidad
 - [ ] T-PER-03 Casos de uso y rutas `/pets` y `/owners/me/location` (CA-PER-01 a 04)
 - [ ] T-PER-04 Consumidor de `UsuarioRegistrado` idempotente (CA-PER-07)
 - [ ] T-PER-05 Pruebas de contrato y actualización de `openapi.yaml`
+
+> Implementación de T-PER-01 a 03 preparada en el corte vertical. Las tareas siguen pendientes hasta ejecutar las pruebas PostgreSQL/PostGIS con `DATABASE_URL`; esta variable no estaba configurada en el entorno de desarrollo.
