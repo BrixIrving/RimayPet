@@ -1,26 +1,26 @@
 openapi: 3.0.3
 info:
   title: API de RimayPet
-  version: 0.2.0
-  description: >
-    API REST del monolito modular de RimayPet. Un solo servicio con rutas agrupadas por módulo.
-    Los errores siguen el formato de problemas HTTP (RFC 9457).
+  version: 0.3.0
+  description: API HTTP implementada por el adaptador Express de RimayPet.
 servers:
-  - url: http://localhost:8080/api/v1
-    description: Entorno local (Caddy con dos réplicas)
+  - url: http://localhost:3000/api/v1
+    description: API local
 tags:
   - name: Identidad
+    description: Registro, sesión y tokens.
   - name: Perfiles
+    description: Mascotas y ubicación del propietario.
   - name: Alertas
-  - name: Notificaciones
-  - name: Publicaciones
+    description: Reportes de pérdida, estado y avistamientos.
 security:
   - bearerAuth: []
 paths:
   /auth/register:
     post:
       tags: [Identidad]
-      summary: Registrar un usuario
+      operationId: registrarUsuario
+      summary: Crear una cuenta
       security: []
       requestBody:
         required: true
@@ -35,9 +35,11 @@ paths:
               schema: { $ref: '#/components/schemas/Usuario' }
         '409': { $ref: '#/components/responses/Conflicto' }
         '422': { $ref: '#/components/responses/NoValido' }
+        '503': { $ref: '#/components/responses/NoDisponible' }
   /auth/login:
     post:
       tags: [Identidad]
+      operationId: iniciarSesion
       summary: Iniciar sesión
       security: []
       requestBody:
@@ -52,21 +54,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Tokens' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
         '429': { $ref: '#/components/responses/DemasiadasSolicitudes' }
+        '503': { $ref: '#/components/responses/NoDisponible' }
   /auth/refresh:
     post:
       tags: [Identidad]
-      summary: Renovar tokens (rota el token de renovación)
+      operationId: renovarTokens
+      summary: Renovar tokens y rotar el token de renovación
       security: []
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [refreshToken]
-              properties:
-                refreshToken: { type: string, minLength: 32 }
+            schema: { $ref: '#/components/schemas/TokenRenovacion' }
       responses:
         '200':
           description: Tokens nuevos
@@ -74,64 +75,27 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Tokens' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '503': { $ref: '#/components/responses/NoDisponible' }
   /auth/logout:
     post:
       tags: [Identidad]
-      summary: Cerrar sesión (revoca el token de renovación)
+      operationId: cerrarSesion
+      summary: Revocar el token de renovación
       security: []
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [refreshToken]
-              properties:
-                refreshToken: { type: string, minLength: 32 }
+            schema: { $ref: '#/components/schemas/TokenRenovacion' }
       responses:
         '204': { description: Sesión cerrada }
         '401': { $ref: '#/components/responses/NoAutenticado' }
-  /owners/me/location:
-    put:
-      tags: [Perfiles]
-      summary: Fijar la ubicación aproximada y el radio de alerta
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/Ubicacion' }
-      responses:
-        '204': { description: Ubicación guardada }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-        '422': { $ref: '#/components/responses/NoValido' }
-  /owners/me/push-subscription:
-    put:
-      tags: [Notificaciones]
-      summary: Guardar la suscripción de Web Push del dispositivo
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/SuscripcionPush' }
-      responses:
-        '204': { description: Suscripción guardada }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '503': { $ref: '#/components/responses/NoDisponible' }
   /pets:
-    get:
-      tags: [Perfiles]
-      summary: Listar las mascotas del usuario
-      responses:
-        '200':
-          description: Mascotas del usuario
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/Mascota' }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
     post:
       tags: [Perfiles]
-      summary: Crear el perfil de una mascota
+      operationId: crearMascota
+      summary: Crear una mascota para el propietario autenticado
       requestBody:
         required: true
         content:
@@ -142,19 +106,34 @@ paths:
           description: Mascota creada
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Mascota' }
+              schema: { $ref: '#/components/schemas/MascotaCreada' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+  /owners/me/location:
+    put:
+      tags: [Perfiles]
+      operationId: actualizarUbicacionPropia
+      summary: Guardar ubicación aproximada y radio de alerta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Ubicacion' }
+      responses:
+        '200':
+          description: Ubicación guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActualizacionCompleta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
   /alerts:
     post:
       tags: [Alertas]
-      summary: Reportar una mascota perdida
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: false
-          description: Evita crear un segundo reporte si la solicitud se repite
-          schema: { type: string, format: uuid }
+      operationId: reportarMascotaPerdida
+      summary: Crear un reporte de mascota perdida
       requestBody:
         required: true
         content:
@@ -169,6 +148,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403': { $ref: '#/components/responses/Prohibido' }
         '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
   /alerts/{id}/status:
     parameters:
       - name: id
@@ -177,27 +157,26 @@ paths:
         schema: { type: string, format: uuid }
     get:
       tags: [Alertas]
+      operationId: consultarEstadoAlerta
       summary: Consultar el estado público de una alerta
       security: []
       responses:
         '200':
-          description: Estado público (sin datos personales)
+          description: Estado público de la alerta
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EstadoPublico' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
     patch:
       tags: [Alertas]
-      summary: Actualizar el estado de la alerta (solo el propietario)
+      operationId: actualizarEstadoAlerta
+      summary: Cambiar el estado de una alerta propia
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [estado]
-              properties:
-                estado: { type: string, enum: [avistada, encontrada] }
+            schema: { $ref: '#/components/schemas/CambioEstado' }
       responses:
         '200':
           description: Estado actualizado
@@ -208,127 +187,81 @@ paths:
         '403': { $ref: '#/components/responses/Prohibido' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
         '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
   /alerts/{id}/sightings:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
     post:
       tags: [Alertas]
-      summary: Reportar un avistamiento
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
+      operationId: registrarAvistamiento
+      summary: Registrar un avistamiento para una alerta
       requestBody:
         required: true
         content:
           application/json:
             schema: { $ref: '#/components/schemas/NuevoAvistamiento' }
       responses:
-        '201': { description: Avistamiento registrado }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-        '404': { $ref: '#/components/responses/NoEncontrado' }
-        '422': { $ref: '#/components/responses/NoValido' }
-  /media/upload-url:
-    post:
-      tags: [Publicaciones]
-      summary: Obtener una URL firmada para subir un archivo
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [tipo, tamano]
-              properties:
-                tipo: { type: string, enum: [image/jpeg, image/png, video/mp4] }
-                tamano: { type: integer, minimum: 1, maximum: 10485760 }
-      responses:
-        '200':
-          description: URL firmada
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  url: { type: string }
-                  clave: { type: string }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-        '422': { $ref: '#/components/responses/NoValido' }
-  /posts:
-    post:
-      tags: [Publicaciones]
-      summary: Publicar contenido de una mascota
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NuevaPublicacion' }
-      responses:
         '201':
-          description: Publicación creada
+          description: Avistamiento registrado
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Publicacion' }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-        '403': { $ref: '#/components/responses/Prohibido' }
-        '422': { $ref: '#/components/responses/NoValido' }
-  /follows/{petId}:
-    parameters:
-      - name: petId
-        in: path
-        required: true
-        schema: { type: string, format: uuid }
-    post:
-      tags: [Publicaciones]
-      summary: Seguir una mascota
-      responses:
-        '204': { description: Ahora la sigues }
+              schema: { $ref: '#/components/schemas/AvistamientoCreado' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '404': { $ref: '#/components/responses/NoEncontrado' }
-    delete:
-      tags: [Publicaciones]
-      summary: Dejar de seguir una mascota
-      responses:
-        '204': { description: Ya no la sigues }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-  /feed:
-    get:
-      tags: [Publicaciones]
-      summary: Feed de las mascotas seguidas, con paginación por cursor
-      parameters:
-        - name: cursor
-          in: query
-          required: false
-          schema: { type: string }
-        - name: limit
-          in: query
-          required: false
-          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
-      responses:
-        '200':
-          description: Página del feed
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/PaginaFeed' }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
   /health/live:
     get:
       tags: [Identidad]
-      summary: Comprobación de que el proceso está vivo
+      operationId: comprobarVida
+      summary: Comprobar que el proceso responde
       security: []
       servers:
-        - url: http://localhost:8080
+        - url: http://localhost:3000
       responses:
-        '200': { description: Proceso vivo }
+        '200': { description: Proceso activo }
   /health/ready:
     get:
       tags: [Identidad]
-      summary: Comprobación de que la réplica está lista (base de datos disponible)
+      operationId: comprobarDisponibilidad
+      summary: Comprobar que la API puede atender solicitudes
       security: []
       servers:
-        - url: http://localhost:8080
+        - url: http://localhost:3000
       responses:
-        '200': { description: Réplica lista }
-        '503': { description: Réplica no disponible }
+        '200': { description: API lista }
+        '503': { $ref: '#/components/responses/NoDisponible' }
+  /docs:
+    get:
+      tags: [Identidad]
+      operationId: mostrarSwaggerUi
+      summary: Redirigir a la interfaz Swagger UI
+      security: []
+      servers:
+        - url: http://localhost:3000
+      responses:
+        '301':
+          description: Swagger UI está en `/docs/`
+          headers:
+            Location:
+              schema: { type: string, example: /docs/ }
+  /docs/:
+    get:
+      tags: [Identidad]
+      operationId: mostrarSwaggerUiConBarra
+      summary: Mostrar Swagger UI
+      security: []
+      servers:
+        - url: http://localhost:3000
+      responses:
+        '200':
+          description: Página interactiva de documentación
+          content:
+            text/html:
+              schema: { type: string }
 components:
   securitySchemes:
     bearerAuth:
@@ -337,12 +270,12 @@ components:
       bearerFormat: JWT
   responses:
     NoAutenticado:
-      description: Sin sesión, token vencido o inválido
+      description: Token ausente, inválido o vencido
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     Prohibido:
-      description: El recurso no pertenece al usuario
+      description: El usuario no puede realizar esta operación
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
@@ -352,24 +285,34 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     Conflicto:
-      description: El recurso ya existe
+      description: Ya existe una cuenta con ese correo
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     NoValido:
-      description: Datos no válidos
+      description: Solicitud inválida
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     DemasiadasSolicitudes:
-      description: Límite de intentos superado
+      description: Se superó el límite de intentos de inicio de sesión
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    NoDisponible:
+      description: Persistencia o configuración requerida no disponible
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErrorInterno:
+      description: Error interno no esperado
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
   schemas:
     Problema:
       type: object
-      required: [title, status]
+      required: [type, title, status, detail]
       properties:
         type: { type: string }
         title: { type: string }
@@ -378,16 +321,24 @@ components:
         instance: { type: string }
     Registro:
       type: object
+      additionalProperties: false
       required: [correo, contrasena]
       properties:
-        correo: { type: string, format: email }
+        correo: { type: string, format: email, maxLength: 254 }
         contrasena: { type: string, minLength: 10 }
     Credenciales:
       type: object
+      additionalProperties: false
       required: [correo, contrasena]
       properties:
-        correo: { type: string, format: email }
-        contrasena: { type: string }
+        correo: { type: string, format: email, maxLength: 254 }
+        contrasena: { type: string, minLength: 1 }
+    TokenRenovacion:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: { type: string, minLength: 32 }
     Usuario:
       type: object
       required: [id, correo, rol]
@@ -397,42 +348,38 @@ components:
         rol: { type: string, enum: [usuario, moderador, administrador] }
     Tokens:
       type: object
+      required: [accessToken, refreshToken]
       properties:
-        accessToken: { type: string, description: JWT RS256 de 15 minutos }
-        refreshToken: { type: string, description: Token opaco de 7 días }
+        accessToken: { type: string, description: JWT RS256 con vigencia de 15 minutos }
+        refreshToken: { type: string, description: Token opaco con vigencia de siete días }
+    NuevaMascota:
+      type: object
+      additionalProperties: false
+      required: [nombre, especie]
+      properties:
+        nombre: { type: string, minLength: 1 }
+        especie: { type: string, minLength: 1 }
+    MascotaCreada:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
     Ubicacion:
       type: object
+      additionalProperties: false
       required: [latitud, longitud, radioKm]
       properties:
         latitud: { type: number, minimum: -90, maximum: 90 }
         longitud: { type: number, minimum: -180, maximum: 180 }
         radioKm: { type: number, minimum: 0.5, maximum: 20 }
-    SuscripcionPush:
+    ActualizacionCompleta:
       type: object
-      required: [endpoint, keys]
+      required: [estado]
       properties:
-        endpoint: { type: string }
-        keys:
-          type: object
-          properties:
-            p256dh: { type: string }
-            auth: { type: string }
-    NuevaMascota:
-      type: object
-      required: [nombre, especie]
-      properties:
-        nombre: { type: string }
-        especie: { type: string }
-        raza: { type: string }
-        edad: { type: integer, minimum: 0 }
-    Mascota:
-      allOf:
-        - $ref: '#/components/schemas/NuevaMascota'
-        - type: object
-          properties:
-            id: { type: string, format: uuid }
+        estado: { type: string, enum: [actualizado] }
     NuevaAlerta:
       type: object
+      additionalProperties: false
       required: [idMascota, latitud, longitud]
       properties:
         idMascota: { type: string, format: uuid }
@@ -442,45 +389,32 @@ components:
         radioKm: { type: number, minimum: 0.5, maximum: 20, default: 5 }
     Alerta:
       type: object
+      required: [id, estado]
       properties:
         id: { type: string, format: uuid }
         estado: { type: string, enum: [perdida, avistada, encontrada] }
     EstadoPublico:
       type: object
+      required: [id, nombreMascota, estado]
       properties:
         id: { type: string, format: uuid }
         nombreMascota: { type: string }
         estado: { type: string, enum: [perdida, avistada, encontrada] }
+    CambioEstado:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [avistada, encontrada] }
     NuevoAvistamiento:
       type: object
+      additionalProperties: false
       required: [latitud, longitud]
       properties:
-        latitud: { type: number }
-        longitud: { type: number }
-        nota: { type: string }
-    NuevaPublicacion:
+        latitud: { type: number, minimum: -90, maximum: 90 }
+        longitud: { type: number, minimum: -180, maximum: 180 }
+    AvistamientoCreado:
       type: object
-      required: [idMascota]
-      properties:
-        idMascota: { type: string, format: uuid }
-        texto: { type: string }
-        medios:
-          type: array
-          items: { type: string }
-    Publicacion:
-      type: object
+      required: [id]
       properties:
         id: { type: string, format: uuid }
-        idMascota: { type: string, format: uuid }
-        texto: { type: string }
-        medios:
-          type: array
-          items: { type: string }
-        creadoEn: { type: string, format: date-time }
-    PaginaFeed:
-      type: object
-      properties:
-        elementos:
-          type: array
-          items: { $ref: '#/components/schemas/Publicacion' }
-        siguienteCursor: { type: string, nullable: true }

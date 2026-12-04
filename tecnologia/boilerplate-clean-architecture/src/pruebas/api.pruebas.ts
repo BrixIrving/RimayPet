@@ -1,5 +1,9 @@
 import { describe, test, expect } from "@jest/globals";
 import request from "supertest";
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse } from "yaml";
 import { generateKeyPairSync } from "node:crypto";
 import { crearAplicacion } from "../composicion.ts";
 import { crearServidor } from "../api.ts";
@@ -72,6 +76,71 @@ describe("API HTTP de RimayPet", () => {
     const refreshLogout = (login2.body as { refreshToken: string }).refreshToken;
     expect((await request(servidor).post("/api/v1/auth/logout").send({ refreshToken: refreshLogout })).status).toBe(204);
     expect((await request(servidor).post("/api/v1/auth/refresh").send({ refreshToken: refreshLogout })).status).toBe(401);
+  });
+
+  test("P3-API-01: cada método HTTP implementado aparece una sola vez en OpenAPI", () => {
+    const archivo = resolve(dirname(fileURLToPath(import.meta.url)), "../../openapi.yaml");
+    const contrato = parse(readFileSync(archivo, "utf8")) as { paths: Record<string, Record<string, unknown>> };
+    const metodosHttp = new Set(["get", "post", "put", "patch", "delete"]);
+    const actual = Object.fromEntries(Object.entries(contrato.paths).map(([ruta, operaciones]) => [
+      ruta,
+      Object.keys(operaciones).filter((metodo) => metodosHttp.has(metodo)).sort(),
+    ]));
+    expect(actual).toEqual({
+      "/auth/register": ["post"],
+      "/auth/login": ["post"],
+      "/auth/refresh": ["post"],
+      "/auth/logout": ["post"],
+      "/pets": ["post"],
+      "/owners/me/location": ["put"],
+      "/alerts": ["post"],
+      "/alerts/{id}/status": ["get", "patch"],
+      "/alerts/{id}/sightings": ["post"],
+      "/health/live": ["get"],
+      "/health/ready": ["get"],
+      "/docs": ["get"],
+      "/docs/": ["get"],
+    });
+  });
+
+  test("P3-API-02: contrato HTTP cubre Swagger, salud, autorización y flujo de alerta", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const docsRedirect = await request(servidor).get("/docs");
+    expect(docsRedirect.status).toBe(301);
+    expect(docsRedirect.headers.location).toBe("/docs/");
+    const docs = await request(servidor).get("/docs/");
+    expect(docs.status).toBe(200);
+    expect(docs.text).toMatch(/swagger-ui/i);
+    expect((await request(servidor).get("/health/ready")).status).toBe(200);
+
+    const accessToken = await crearCuenta(app);
+    const protegidaSinToken = await request(servidor).post("/api/v1/pets").send({ nombre: "Michi", especie: "gato" });
+    expect(protegidaSinToken.status).toBe(401);
+    expect(protegidaSinToken.headers["content-type"]).toMatch(/application\/problem\+json/);
+    expect(protegidaSinToken.body).toMatchObject({ type: "about:blank", title: "No autenticado", status: 401, detail: expect.any(String) });
+
+    const mascota = await request(servidor).post("/api/v1/pets").set("authorization", `Bearer ${accessToken}`).send({ nombre: "Michi", especie: "gato" });
+    expect(mascota.status).toBe(201);
+    const reporte = await request(servidor).post("/api/v1/alerts").set("authorization", `Bearer ${accessToken}`).send({ idMascota: mascota.body.id, latitud: -13.16, longitud: -74.22, radioKm: 3 });
+    expect(reporte.status).toBe(201);
+    const id = (reporte.body as { id: string }).id;
+    expect((await request(servidor).get(`/api/v1/alerts/${id}/status`)).status).toBe(200);
+    expect((await request(servidor).patch(`/api/v1/alerts/${id}/status`).set("authorization", `Bearer ${accessToken}`).send({ estado: "avistada" })).status).toBe(200);
+    expect((await request(servidor).post(`/api/v1/alerts/${id}/sightings`).set("authorization", `Bearer ${accessToken}`).send({ latitud: -13.15, longitud: -74.21 })).status).toBe(201);
+    const desconocida = await request(servidor).get("/ruta-inexistente");
+    expect(desconocida.status).toBe(404);
+    expect(desconocida.body).toMatchObject({ type: "about:blank", status: 404, detail: expect.any(String) });
+  });
+
+  test("P3-API-03: JSON malformado responde un problema RFC 9457", async () => {
+    const respuesta = await request(crearServidor(crearAplicacion()))
+      .post("/api/v1/auth/register")
+      .set("content-type", "application/json")
+      .send("{");
+    expect(respuesta.status).toBe(400);
+    expect(respuesta.headers["content-type"]).toMatch(/application\/problem\+json/);
+    expect(respuesta.body).toMatchObject({ type: "about:blank", status: 400, title: "Solicitud no válida", detail: expect.any(String) });
   });
 });
 
