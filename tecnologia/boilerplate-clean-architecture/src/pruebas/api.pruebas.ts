@@ -93,6 +93,7 @@ describe("API HTTP de RimayPet", () => {
       "/auth/logout": ["post"],
       "/pets": ["post"],
       "/owners/me/location": ["put"],
+      "/owners/me/push-subscription": ["put"],
       "/alerts": ["post"],
       "/alerts/{id}/status": ["get", "patch"],
       "/alerts/{id}/sightings": ["post"],
@@ -141,6 +142,19 @@ describe("API HTTP de RimayPet", () => {
     expect(respuesta.status).toBe(400);
     expect(respuesta.headers["content-type"]).toMatch(/application\/problem\+json/);
     expect(respuesta.body).toMatchObject({ type: "about:blank", status: 400, title: "Solicitud no válida", detail: expect.any(String) });
+  });
+
+  test("CA-NOT-01: el usuario autenticado guarda su suscripción Web Push", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const accessToken = await crearCuenta(app);
+    const suscripcion = { endpoint: "https://push.example.test/subscription/123", keys: { p256dh: "clave-publica", auth: "secreto" } };
+    expect((await request(servidor).put("/api/v1/owners/me/push-subscription").send(suscripcion)).status).toBe(401);
+    const respuesta = await request(servidor).put("/api/v1/owners/me/push-subscription").set("authorization", `Bearer ${accessToken}`).send(suscripcion);
+    expect(respuesta.status).toBe(200);
+    expect(respuesta.body).toEqual({ estado: "actualizado" });
+    const invalida = await request(servidor).put("/api/v1/owners/me/push-subscription").set("authorization", `Bearer ${accessToken}`).send({ endpoint: "no-url", keys: {} });
+    expect(invalida.status).toBe(422);
   });
 });
 

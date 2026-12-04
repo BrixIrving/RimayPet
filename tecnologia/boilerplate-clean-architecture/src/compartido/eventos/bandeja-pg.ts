@@ -1,5 +1,5 @@
 import type { Pool } from "pg";
-import type { BandejaDeSalida, RegistroBandeja } from "./bandeja.ts";
+import type { BandejaDeSalida, ProcesadorBloqueo, RegistroBandeja } from "./bandeja.ts";
 import type { EventoDominio } from "./evento.ts";
 
 interface FilaBandeja {
@@ -47,12 +47,53 @@ export class BandejaPg implements BandejaDeSalida {
     const res = await this.#pool.query<FilaBandeja>(
       `SELECT id, tipo, datos, ocurrio_en, id_correlacion, estado, intentos, ultimo_error
        FROM compartido.bandeja_salida
-       WHERE estado = 'pendiente'
+       WHERE estado = 'pendiente' AND disponible_en <= NOW()
        ORDER BY creado_en ASC
        LIMIT $1`,
       [limite],
     );
     return res.rows.map(mapearFila);
+  }
+
+  /** Mantiene la transacción y los row locks durante la entrega para serializar workers. */
+  async despacharConBloqueo(limite: number, procesar: ProcesadorBloqueo, maxIntentos: number): Promise<number> {
+    const cliente = await this.#pool.connect();
+    let entregados = 0;
+    try {
+      await cliente.query("BEGIN");
+      const res = await cliente.query<FilaBandeja>(
+        `SELECT id, tipo, datos, ocurrio_en, id_correlacion, estado, intentos, ultimo_error
+         FROM compartido.bandeja_salida
+         WHERE estado = 'pendiente' AND disponible_en <= NOW()
+         ORDER BY creado_en ASC
+         LIMIT $1 FOR UPDATE SKIP LOCKED`,
+        [limite],
+      );
+      for (const fila of res.rows) {
+        const registro = mapearFila(fila);
+        try {
+          await procesar(registro);
+          await cliente.query("UPDATE compartido.bandeja_salida SET estado = 'procesado', procesado_en = NOW() WHERE id = $1", [registro.evento.id]);
+          entregados += 1;
+        } catch (error) {
+          await cliente.query(
+            `UPDATE compartido.bandeja_salida
+             SET intentos = intentos + 1,
+                 ultimo_error = $2,
+                 estado = CASE WHEN intentos + 1 >= $3 THEN 'fallido' ELSE 'pendiente' END,
+                 disponible_en = CASE WHEN intentos + 1 >= $3 THEN disponible_en
+                   ELSE NOW() + make_interval(secs => LEAST(300, power(2, intentos)::integer)) END
+             WHERE id = $1`,
+            [registro.evento.id, error instanceof Error ? error.message : String(error), maxIntentos],
+          );
+        }
+      }
+      await cliente.query("COMMIT");
+      return entregados;
+    } catch (error) {
+      await cliente.query("ROLLBACK");
+      throw error;
+    } finally { cliente.release(); }
   }
 
   async marcarProcesado(id: string): Promise<void> {

@@ -78,6 +78,9 @@ export function crearServidor(app: AplicacionHttp): Express {
   servidor.put("/api/v1/owners/me/location", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.putUbicacion(res.locals.usuarioId as string, req.body));
   });
+  servidor.put("/api/v1/owners/me/push-subscription", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.notificaciones.controlador.putSuscripcion(res.locals.usuarioId as string, req.body));
+  });
   servidor.post("/api/v1/alerts", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.alertas.controlador.postAlerta(res.locals.usuarioId as string, req.body));
   });

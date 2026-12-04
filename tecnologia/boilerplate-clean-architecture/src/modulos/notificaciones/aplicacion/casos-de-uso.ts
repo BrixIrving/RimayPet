@@ -11,11 +11,11 @@ export class ProcesarMascotaPerdidaReportada {
     this.#push = push; this.#destinatarios = destinatarios; this.#procesados = procesados;
   }
   async ejecutar(evento: EventoDominio): Promise<number> {
-    if (this.#procesados.yaProcesado("notificaciones", evento.id)) return 0;
+    if (await this.#procesados.yaProcesado("notificaciones", evento.id)) return 0;
     const d = evento.datos as { idPropietario: string; nombreMascota: string; latitud: number; longitud: number; radioKm: number };
     const ids = (await this.#destinatarios.enRadio(d.latitud, d.longitud, d.radioKm)).filter((id) => id !== d.idPropietario);
     for (const id of ids) await this.#push.enviar(id, "Mascota perdida cerca de ti", `${d.nombreMascota} se perdió en tu zona.`);
-    this.#procesados.marcar("notificaciones", evento.id);
+    await this.#procesados.marcar("notificaciones", evento.id);
     return ids.length;
   }
 }

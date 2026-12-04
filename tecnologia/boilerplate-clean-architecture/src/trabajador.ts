@@ -1,12 +1,26 @@
 import { pathToFileURL } from "node:url";
-import { crearAplicacion, crearAplicacionPg } from "./composicion.ts";
+import { crearAplicacionPg } from "./composicion.ts";
 
-// El worker comparte el código con la API y se comunica con ella solo mediante la bandeja de salida.
-// Con los adaptadores en memoria de este ejemplo no comparte estado; en producción lee la tabla de PostgreSQL.
+// Cada iteración reclama filas con FOR UPDATE SKIP LOCKED; la transacción las conserva hasta completar la entrega.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const app = process.env.DATABASE_URL ? crearAplicacionPg(process.env.DATABASE_URL) : Promise.resolve(crearAplicacion());
-  void app.then((instancia) => {
-    setInterval(() => { instancia.despachador.despacharPendientes().catch((e) => console.error(e)); }, 2000);
-    console.log("Worker de eventos iniciado");
-  });
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error("DATABASE_URL es obligatorio para iniciar el worker PostgreSQL.");
+  void crearAplicacionPg(databaseUrl).then((instancia) => {
+    const intervalo = Math.max(100, Number(process.env.WORKER_INTERVAL_MS ?? 1000));
+    let ejecutando = false;
+    const ciclo = setInterval(() => {
+      if (ejecutando) return;
+      ejecutando = true;
+      void instancia.despachador.despacharPendientes().catch((error: unknown) => {
+        console.error("No se pudieron despachar los eventos de la bandeja.", error instanceof Error ? error.message : "error desconocido");
+      }).finally(() => { ejecutando = false; });
+    }, intervalo);
+    const detener = () => {
+      clearInterval(ciclo);
+      void instancia.pool.end().finally(() => process.exit(0));
+    };
+    process.once("SIGINT", detener);
+    process.once("SIGTERM", detener);
+    console.log("Worker PostgreSQL iniciado");
+  }).catch(() => { console.error("No se pudo iniciar el worker PostgreSQL."); process.exitCode = 1; });
 }

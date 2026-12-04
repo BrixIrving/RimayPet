@@ -18,6 +18,11 @@ export class Despachador {
     this.#suscriptores.set(tipo, lista);
   }
   async despacharPendientes(limite = 50): Promise<number> {
+    if (this.#bandeja.despacharConBloqueo) {
+      return this.#bandeja.despacharConBloqueo(limite, async (registro) => {
+        for (const suscriptor of this.#suscriptores.get(registro.evento.tipo) ?? []) await suscriptor(registro.evento);
+      }, this.#maxIntentos);
+    }
     let entregados = 0;
     const registros = await this.#bandeja.pendientes(limite);
     for (const registro of registros) {

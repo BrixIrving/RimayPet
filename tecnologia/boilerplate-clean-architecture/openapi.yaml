@@ -11,6 +11,8 @@ tags:
     description: Registro, sesión y tokens.
   - name: Perfiles
     description: Mascotas y ubicación del propietario.
+  - name: Notificaciones
+    description: Suscripciones a avisos Web Push.
   - name: Alertas
     description: Reportes de pérdida, estado y avistamientos.
 security:
@@ -123,6 +125,26 @@ paths:
       responses:
         '200':
           description: Ubicación guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActualizacionCompleta' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
+  /owners/me/push-subscription:
+    put:
+      tags: [Notificaciones]
+      operationId: guardarSuscripcionPush
+      summary: Guardar la suscripción Web Push del usuario autenticado
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SuscripcionPush' }
+      responses:
+        '200':
+          description: Suscripción guardada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ActualizacionCompleta' }
@@ -372,6 +394,19 @@ components:
         latitud: { type: number, minimum: -90, maximum: 90 }
         longitud: { type: number, minimum: -180, maximum: 180 }
         radioKm: { type: number, minimum: 0.5, maximum: 20 }
+    SuscripcionPush:
+      type: object
+      additionalProperties: false
+      required: [endpoint, keys]
+      properties:
+        endpoint: { type: string, format: uri, maxLength: 2048 }
+        keys:
+          type: object
+          additionalProperties: false
+          required: [p256dh, auth]
+          properties:
+            p256dh: { type: string, minLength: 1, maxLength: 256 }
+            auth: { type: string, minLength: 1, maxLength: 256 }
     ActualizacionCompleta:
       type: object
       required: [estado]

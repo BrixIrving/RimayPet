@@ -21,5 +21,5 @@ Entrega de alertas a los usuarios dentro del radio, mediante el worker y Web Pus
 - [ ] T-NOT-01 Migración `notificaciones` y repositorios `pg`
 - [ ] T-NOT-02 Despachador de PostgreSQL con `SKIP LOCKED`, reintentos y eventos fallidos (CA-NOT-04, 06)
 - [ ] T-NOT-03 Adaptador `ServicioWebPush` y simulador
-- [ ] T-NOT-04 Ruta de suscripción (CA-NOT-01)
+- [x] T-NOT-04 Ruta de suscripción (CA-NOT-01)
 - [ ] T-NOT-05 Pruebas de integración de idempotencia y de caída del worker (CA-NOT-03, 05)

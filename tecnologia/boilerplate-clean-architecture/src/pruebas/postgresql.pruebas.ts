@@ -9,6 +9,7 @@ import { ReporteMascotaPerdida } from "../modulos/alertas/dominio/reporte.ts";
 import { crearEvento } from "../compartido/eventos/evento.ts";
 import { generateKeyPairSync } from "node:crypto";
 import { crearAplicacionPg } from "../composicion.ts";
+import { ServicioPushSimulado } from "../modulos/notificaciones/infraestructura/servicio-push-simulado.ts";
 
 const habilitada = Boolean(process.env.DATABASE_URL);
 const suite = habilitada ? describe : describe.skip;
@@ -143,6 +144,114 @@ suite("Integración PostgreSQL y PostGIS", () => {
         await app.pool.query(`DELETE FROM identidad.usuarios WHERE id = $1`, [idUsuario]);
       }
       await app.pool.end();
+    }
+  });
+
+  async function crearEventoNotificacion(idEvento: string): Promise<{ reportante: string; destinatario: string }> {
+    const reportante = randomUUID();
+    const destinatario = randomUUID();
+    await pool.query(
+      `INSERT INTO perfiles.propietarios (id, nombre, ubicacion, radio_km, alertas_activas)
+       VALUES ($1, 'Vecina de prueba', ST_SetSRID(ST_MakePoint(-74.22, -13.16),4326)::geography, 5, TRUE)`,
+      [destinatario],
+    );
+    await pool.query(
+      `INSERT INTO compartido.bandeja_salida (id, tipo, datos, ocurrio_en, id_correlacion)
+       VALUES ($1, 'MascotaPerdidaReportada', $2::jsonb, NOW(), $1)`,
+      [idEvento, JSON.stringify({ idPropietario: reportante, nombreMascota: "Luna", latitud: -13.16, longitud: -74.22, radioKm: 5 })],
+    );
+    return { reportante, destinatario };
+  }
+
+  async function limpiarEventoNotificacion(idEvento: string, destinatario: string): Promise<void> {
+    await pool.query("DELETE FROM compartido.eventos_procesados WHERE consumidor = $1 AND id_evento = $2", ["notificaciones", idEvento]);
+    await pool.query("DELETE FROM compartido.bandeja_salida WHERE id = $1", [idEvento]);
+    await pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [destinatario]);
+  }
+
+  test("CA-NOT-03: PostgreSQL registra un evento procesado y repetir el despacho no duplica envíos", async () => {
+    const idEvento = randomUUID();
+    const push = new ServicioPushSimulado();
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, push);
+    const { destinatario } = await crearEventoNotificacion(idEvento);
+    try {
+      expect(await app.despachador.despacharPendientes()).toBe(1);
+      expect(await app.despachador.despacharPendientes()).toBe(0);
+      expect(await app.notificaciones.procesar({ id: idEvento, tipo: "MascotaPerdidaReportada", datos: { idPropietario: randomUUID(), nombreMascota: "Luna", latitud: -13.16, longitud: -74.22, radioKm: 5 }, ocurrioEn: new Date().toISOString() })).toBe(0);
+      expect(push.enviados.map((e) => e.idUsuario)).toEqual([destinatario]);
+      const procesado = await pool.query("SELECT 1 FROM compartido.eventos_procesados WHERE consumidor = $1 AND id_evento = $2", ["notificaciones", idEvento]);
+      expect(procesado.rowCount).toBe(1);
+    } finally {
+      await limpiarEventoNotificacion(idEvento, destinatario);
+      await app.pool.end();
+    }
+  });
+
+  test("CA-NOT-04: PostgreSQL aplica retroceso exponencial y falla el evento tras cinco intentos", async () => {
+    const idEvento = randomUUID();
+    const push = new ServicioPushSimulado(true);
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, push);
+    const { destinatario } = await crearEventoNotificacion(idEvento);
+    try {
+      await app.despachador.despacharPendientes();
+      const primerIntento = await pool.query<{ intentos: number; estado: string; disponible_en: Date }>("SELECT intentos, estado, disponible_en FROM compartido.bandeja_salida WHERE id = $1", [idEvento]);
+      expect(primerIntento.rows[0]).toMatchObject({ intentos: 1, estado: "pendiente" });
+      expect(primerIntento.rows[0]!.disponible_en.getTime()).toBeGreaterThan(Date.now());
+      for (let intento = 1; intento < 5; intento++) {
+        await pool.query("UPDATE compartido.bandeja_salida SET disponible_en = NOW() - interval '1 second' WHERE id = $1", [idEvento]);
+        await app.despachador.despacharPendientes();
+      }
+      const fallido = await pool.query<{ intentos: number; estado: string }>("SELECT intentos, estado FROM compartido.bandeja_salida WHERE id = $1", [idEvento]);
+      expect(fallido.rows[0]).toEqual({ intentos: 5, estado: "fallido" });
+    } finally {
+      await limpiarEventoNotificacion(idEvento, destinatario);
+      await app.pool.end();
+    }
+  });
+
+  test("CA-NOT-05: tras detener y reiniciar el worker un evento pendiente se entrega sin pérdida", async () => {
+    const idEvento = randomUUID();
+    const pushCaido = new ServicioPushSimulado(true);
+    const appCaido = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, pushCaido);
+    const { destinatario } = await crearEventoNotificacion(idEvento);
+    let appReiniciado: Awaited<ReturnType<typeof crearAplicacionPg>> | undefined;
+    try {
+      expect(await appCaido.despachador.despacharPendientes()).toBe(0);
+      const pendiente = await pool.query("SELECT intentos, estado FROM compartido.bandeja_salida WHERE id = $1", [idEvento]);
+      expect(pendiente.rows[0]).toEqual({ intentos: 1, estado: "pendiente" });
+      await appCaido.pool.end();
+      await pool.query("UPDATE compartido.bandeja_salida SET disponible_en = NOW() - interval '1 second' WHERE id = $1", [idEvento]);
+      const pushRecuperado = new ServicioPushSimulado();
+      appReiniciado = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, pushRecuperado);
+      expect(await appReiniciado.despachador.despacharPendientes()).toBe(1);
+      expect(pushRecuperado.enviados.map((e) => e.idUsuario)).toEqual([destinatario]);
+    } finally {
+      if (appReiniciado) await appReiniciado.pool.end();
+      await limpiarEventoNotificacion(idEvento, destinatario);
+      if (!appReiniciado) await appCaido.pool.end();
+    }
+  });
+
+  test("CA-NOT-06: dos workers PostgreSQL concurrentes reclaman el evento sin duplicar el envío", async () => {
+    const idEvento = randomUUID();
+    class PushLento extends ServicioPushSimulado {
+      override async enviar(idUsuario: string, titulo: string, cuerpo: string): Promise<void> {
+        await new Promise((resolver) => setTimeout(resolver, 150));
+        await super.enviar(idUsuario, titulo, cuerpo);
+      }
+    }
+    const push = new PushLento();
+    const appA = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, push);
+    const appB = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, push);
+    const { destinatario } = await crearEventoNotificacion(idEvento);
+    try {
+      const resultados = await Promise.all([appA.despachador.despacharPendientes(), appB.despachador.despacharPendientes()]);
+      expect(resultados.reduce((total, actual) => total + actual, 0)).toBe(1);
+      expect(push.enviados.map((e) => e.idUsuario)).toEqual([destinatario]);
+    } finally {
+      await limpiarEventoNotificacion(idEvento, destinatario);
+      await appA.pool.end();
+      await appB.pool.end();
     }
   });
 });
