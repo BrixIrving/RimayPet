@@ -4,19 +4,23 @@ import { CrearPropietario, FijarUbicacionYRadio, RegistrarMascota } from "./apli
 import { RepositorioPerfilesMemoria } from "./infraestructura/repositorio-perfiles-memoria.ts";
 import type { RepositorioPerfiles } from "./aplicacion/ports/repositorio-perfiles.ts";
 import { ControladorPerfiles } from "./presentacion/controlador-perfiles.ts";
+import type { EventoDominio } from "../../compartido/eventos/evento.ts";
+import type { RegistroProcesados } from "../../compartido/eventos/idempotencia.ts";
+import { RegistroProcesadosMemoria } from "../../compartido/eventos/idempotencia.ts";
 
 export type { MascotaDto };
 export interface PerfilesFachada {
   controlador: ControladorPerfiles;
+  consumirUsuarioRegistrado(evento: EventoDominio): Promise<void>;
   crearPropietario(id: string, nombre: string): Promise<void>;
   registrarMascota(idPropietario: string, nombre: string, especie: string): Promise<{ id: string }>;
   fijarUbicacionYRadio(idPropietario: string, latitud: number, longitud: number, radioKm: number): Promise<void>;
   obtenerMascota(id: string): Promise<MascotaDto | null>;
   destinatariosEnRadio(latitud: number, longitud: number, radioKm: number): Promise<string[]>;
 }
-export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPerfiles = new RepositorioPerfilesMemoria()): PerfilesFachada {
+export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPerfiles = new RepositorioPerfilesMemoria(), procesados: RegistroProcesados = new RegistroProcesadosMemoria()): PerfilesFachada {
   const crear = new CrearPropietario(repo), registrar = new RegistrarMascota(repo, generarId), fijar = new FijarUbicacionYRadio(repo);
-  const operaciones: Omit<PerfilesFachada, "controlador"> = {
+  const operaciones: Omit<PerfilesFachada, "controlador" | "consumirUsuarioRegistrado"> = {
     crearPropietario: async (id, nombre) => { await crear.ejecutar(id, nombre); },
     registrarMascota: (p, n, e) => registrar.ejecutar(p, n, e),
     fijarUbicacionYRadio: (p, la, lo, r) => fijar.ejecutar(p, la, lo, r),
@@ -26,5 +30,16 @@ export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPe
     },
     destinatariosEnRadio: async (la, lo, r) => (await repo.propietariosCercanos(la, lo, r)).map((p) => p.id),
   };
-  return { ...operaciones, controlador: new ControladorPerfiles(operaciones) };
+  return {
+    ...operaciones,
+    controlador: new ControladorPerfiles(operaciones),
+    async consumirUsuarioRegistrado(evento) {
+      if (await procesados.yaProcesado("perfiles", evento.id)) return;
+      const datos = evento.datos as { idUsuario?: unknown; nombre?: unknown; correo?: unknown };
+      if (typeof datos.idUsuario !== "string") throw new Error("El evento UsuarioRegistrado no tiene idUsuario.");
+      const nombre = typeof datos.nombre === "string" ? datos.nombre : typeof datos.correo === "string" ? datos.correo.split("@")[0]! : "Dueño";
+      await crear.ejecutar(datos.idUsuario, nombre);
+      await procesados.marcar("perfiles", evento.id);
+    },
+  };
 }

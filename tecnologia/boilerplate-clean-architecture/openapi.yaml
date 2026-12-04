@@ -66,7 +66,7 @@ paths:
               type: object
               required: [refreshToken]
               properties:
-                refreshToken: { type: string }
+                refreshToken: { type: string, minLength: 32 }
       responses:
         '200':
           description: Tokens nuevos
@@ -78,6 +78,7 @@ paths:
     post:
       tags: [Identidad]
       summary: Cerrar sesión (revoca el token de renovación)
+      security: []
       requestBody:
         required: true
         content:
@@ -86,7 +87,7 @@ paths:
               type: object
               required: [refreshToken]
               properties:
-                refreshToken: { type: string }
+                refreshToken: { type: string, minLength: 32 }
       responses:
         '204': { description: Sesión cerrada }
         '401': { $ref: '#/components/responses/NoAutenticado' }
@@ -377,11 +378,10 @@ components:
         instance: { type: string }
     Registro:
       type: object
-      required: [correo, contrasena, nombre]
+      required: [correo, contrasena]
       properties:
         correo: { type: string, format: email }
         contrasena: { type: string, minLength: 10 }
-        nombre: { type: string }
     Credenciales:
       type: object
       required: [correo, contrasena]
@@ -390,16 +390,16 @@ components:
         contrasena: { type: string }
     Usuario:
       type: object
+      required: [id, correo, rol]
       properties:
         id: { type: string, format: uuid }
         correo: { type: string, format: email }
-        nombre: { type: string }
+        rol: { type: string, enum: [usuario, moderador, administrador] }
     Tokens:
       type: object
       properties:
         accessToken: { type: string, description: JWT RS256 de 15 minutos }
         refreshToken: { type: string, description: Token opaco de 7 días }
-        expiraEn: { type: integer, example: 900 }
     Ubicacion:
       type: object
       required: [latitud, longitud, radioKm]

@@ -1,0 +1,90 @@
+
+> rimaypet-boilerplate-clean-architecture@0.1.0 test
+> node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand
+
+(node:10972) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+--------------------------------------------|---------|----------|---------|---------|-------------------
+File                                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+--------------------------------------------|---------|----------|---------|---------|-------------------
+All files                                   |   68.05 |    60.94 |   72.72 |   68.91 |                   
+ src                                        |   56.45 |    56.36 |   47.05 |      60 |                   
+  api.ts                                    |   65.85 |    59.59 |   66.66 |   73.21 | 60-70,74-81       
+  composicion.ts                            |   45.71 |       60 |      50 |   44.82 | 45-61             
+  trabajador.ts                             |       0 |        0 |       0 |       0 | 6-10              
+ src/compartido/bd                          |    3.12 |        0 |       0 |    3.44 |                   
+  migraciones.ts                            |    3.22 |        0 |       0 |    3.57 | 10-51             
+  pool.ts                                   |       0 |      100 |       0 |       0 | 5                 
+ src/compartido/eventos                     |   58.82 |       55 |   56.75 |    55.4 |                   
+  bandeja-memoria.ts                        |   94.73 |    66.66 |     100 |     100 | 14-18             
+  bandeja-pg.ts                             |       0 |        0 |       0 |       0 | 17-85             
+  despachador.ts                            |     100 |     87.5 |     100 |     100 | 29                
+  evento.ts                                 |     100 |      100 |     100 |     100 |                   
+  idempotencia-pg.ts                        |       0 |        0 |       0 |       0 | 8-20              
+  idempotencia.ts                           |     100 |      100 |     100 |     100 |                   
+  unidad-de-trabajo-pg.ts                   |       0 |      100 |       0 |       0 | 9-46              
+  unidad-de-trabajo.ts                      |     100 |      100 |     100 |     100 |                   
+ src/modulos/alertas                        |     100 |      100 |     100 |     100 |                   
+  index.ts                                  |     100 |      100 |     100 |     100 |                   
+ src/modulos/alertas/aplicacion             |    92.1 |    81.25 |     100 |     100 |                   
+  casos-de-uso.ts                           |    92.1 |    81.25 |     100 |     100 | 39,41,69          
+ src/modulos/alertas/dominio                |   94.59 |    92.85 |     100 |     100 |                   
+  errores.ts                                |     100 |      100 |     100 |     100 |                   
+  radio-busqueda.ts                         |     100 |      100 |     100 |     100 |                   
+  reporte.ts                                |   89.47 |    83.33 |     100 |     100 | 28-29             
+  ubicacion.ts                              |     100 |      100 |     100 |     100 |                   
+ src/modulos/alertas/infraestructura        |      35 |       20 |      50 |    37.5 |                   
+  consulta-mascotas-perfiles.ts             |     100 |      100 |     100 |     100 |                   
+  repositorio-reportes-memoria.ts           |     100 |      100 |     100 |     100 |                   
+  repositorio-reportes-pg.ts                |    7.14 |        0 |       0 |    9.09 | 8-10,17-33        
+ src/modulos/alertas/presentacion           |    82.6 |    83.33 |      80 |   76.92 |                   
+  controlador-alertas.ts                    |    82.6 |    83.33 |      80 |   76.92 | 21-22,32          
+ src/modulos/identidad                      |     100 |      100 |     100 |     100 |                   
+  index.ts                                  |     100 |      100 |     100 |     100 |                   
+ src/modulos/identidad/aplicacion           |   89.58 |       75 |     100 |   94.73 |                   
+  casos-de-uso.ts                           |   89.58 |       75 |     100 |   94.73 | 29-30             
+ src/modulos/identidad/dominio              |     100 |    91.66 |     100 |     100 |                   
+  contrasena.ts                             |     100 |      100 |     100 |     100 |                   
+  correo-electronico.ts                     |     100 |      100 |     100 |     100 |                   
+  errores.ts                                |     100 |      100 |     100 |     100 |                   
+  usuario.ts                                |     100 |       75 |     100 |     100 | 17                
+ src/modulos/identidad/infraestructura      |   55.05 |    42.55 |   65.71 |   59.72 |                   
+  emisor-tokens-jose.ts                     |    87.5 |       75 |     100 |     100 | 27                
+  hasheador-argon2id.ts                     |     100 |      100 |     100 |     100 |                   
+  repositorios-memoria.ts                   |   90.24 |    80.95 |   93.75 |     100 | 9,14-23,36        
+  repositorios-pg.ts                        |       0 |        0 |       0 |       0 | 8-71              
+  tokens-renovacion.ts                      |     100 |      100 |     100 |     100 |                   
+ src/modulos/identidad/presentacion         |   86.27 |    72.72 |     100 |   90.62 |                   
+  controlador-identidad.ts                  |   85.71 |    72.22 |     100 |   88.46 | 41,50-51          
+  filtro-autenticacion.ts                   |   88.88 |       75 |     100 |     100 | 12                
+ src/modulos/mensajeria                     |       0 |      100 |     100 |       0 |                   
+  index.ts                                  |       0 |      100 |     100 |       0 | 3                 
+ src/modulos/notificaciones                 |     100 |      100 |     100 |     100 |                   
+  index.ts                                  |     100 |      100 |     100 |     100 |                   
+ src/modulos/notificaciones/aplicacion      |     100 |      100 |     100 |     100 |                   
+  casos-de-uso.ts                           |     100 |      100 |     100 |     100 |                   
+ src/modulos/notificaciones/infraestructura |     100 |      100 |     100 |     100 |                   
+  servicio-push-simulado.ts                 |     100 |      100 |     100 |     100 |                   
+ src/modulos/perfiles                       |      95 |    58.33 |     100 |     100 |                   
+  index.ts                                  |      95 |    58.33 |     100 |     100 | 29,39-40          
+ src/modulos/perfiles/aplicacion            |   86.66 |       50 |     100 |     100 |                   
+  casos-de-uso.ts                           |   86.66 |       50 |     100 |     100 | 15-27             
+ src/modulos/perfiles/dominio               |    90.9 |    84.61 |     100 |   93.75 |                   
+  errores.ts                                |     100 |      100 |     100 |     100 |                   
+  propietario.ts                            |   86.66 |       75 |     100 |      90 | 27                
+  radio-alerta.ts                           |     100 |      100 |     100 |     100 |                   
+ src/modulos/perfiles/infraestructura       |   48.48 |    28.57 |   53.33 |   48.27 |                   
+  distancia.ts                              |     100 |      100 |     100 |     100 |                   
+  repositorio-perfiles-memoria.ts           |    90.9 |    66.66 |     100 |     100 | 9-14              
+  repositorio-perfiles-pg.ts                |       0 |        0 |       0 |       0 | 9-48              
+ src/modulos/perfiles/presentacion          |   73.33 |    76.92 |     100 |   69.23 |                   
+  controlador-perfiles.ts                   |   73.33 |    76.92 |     100 |   69.23 | 12,14,18,26       
+ src/modulos/publicaciones                  |       0 |      100 |     100 |       0 |                   
+  index.ts                                  |       0 |      100 |     100 |       0 | 3                 
+--------------------------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 1 skipped, 8 passed, 8 of 9 total
+Tests:       6 skipped, 42 passed, 48 total
+Snapshots:   0 total
+Time:        6.749 s
+Ran all test suites.

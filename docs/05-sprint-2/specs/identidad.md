@@ -24,11 +24,13 @@ Registro, inicio y cierre de sesión seguros, tokens y filtro de autenticación.
 - **Eventos:** `UsuarioRegistrado` (consumido por Perfiles para crear el perfil de dueño).
 
 ## Tareas técnicas
-- [ ] T-IDE-01 Dominio y reglas con pruebas (CA-IDE-01, 02)
-- [ ] T-IDE-02 Casos de uso con adaptadores en memoria (CA-IDE-03 a 06)
-- [ ] T-IDE-03 Adaptadores Argon2id y jose
+- [x] T-IDE-01 Dominio y reglas con pruebas (CA-IDE-01, 02)
+- [x] T-IDE-02 Casos de uso con adaptadores en memoria (CA-IDE-03 a 06)
+- [x] T-IDE-03 Adaptadores Argon2id y jose
 - [ ] T-IDE-04 Repositorios PostgreSQL y migración `identidad`
-- [ ] T-IDE-05 Controlador, rutas y esquemas `zod`
-- [ ] T-IDE-06 Filtro JWT y límite de tasa (CA-IDE-07, 08)
-- [ ] T-IDE-07 Evento `UsuarioRegistrado` y consumidor en Perfiles (CA-IDE-09)
+- [x] T-IDE-05 Controlador, rutas y esquemas `zod`
+- [x] T-IDE-06 Filtro JWT y límite de tasa (CA-IDE-07, 08)
+- [x] T-IDE-07 Evento `UsuarioRegistrado` y consumidor en Perfiles (CA-IDE-09)
 - [ ] T-IDE-08 Pruebas de integración y contrato; actualizar `openapi.yaml`
+
+> T-IDE-04 y T-IDE-08 quedan pendientes de ejecutar contra PostgreSQL real. Las pruebas de integración están en `src/pruebas/postgresql.pruebas.ts`; requieren `DATABASE_URL`.

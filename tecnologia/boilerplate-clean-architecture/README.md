@@ -1,14 +1,24 @@
 # Boilerplate Clean Architecture · RimayPet
 
-Ejemplo ejecutable del **monolito modular con Clean Architecture** de RimayPet. Implementa el corte vertical del primer sprint: reportar una mascota perdida y avisar a los usuarios cercanos (módulos Perfiles, Alertas y Notificaciones, más el núcleo compartido con la bandeja de salida). Los módulos Identidad, Publicaciones y Mensajería tienen su estructura lista y se implementan en los siguientes sprints.
+Ejemplo ejecutable del **monolito modular con Clean Architecture** de RimayPet. Implementa autenticación, perfiles, alertas y notificaciones con el núcleo compartido y la bandeja de salida.
 
 No necesita instalar dependencias: solo **Node.js 22.18 o superior** (ejecuta TypeScript directamente).
 
 ```bash
-npm test          # 25 pruebas, incluidas las reglas de arquitectura
+npm test          # pruebas Jest con cobertura y reglas de arquitectura
 npm run demo      # reportar una mascota perdida y avisar a los usuarios cercanos
 npm run api       # API en http://localhost:3000 (salud en /health/live)
+npm run claves:desarrollo # genera un par RSA local ignorado por Git
 ```
+
+Para habilitar JWT en el desarrollo local, carga las claves generadas antes de iniciar la API:
+
+```powershell
+. .\.dev-keys\cargar-claves.ps1
+npm run api
+```
+
+La aplicación lee las claves desde `JWT_PRIVATE_KEY` y `JWT_PUBLIC_KEY`. La clave privada local permanece en `.dev-keys/`, excluida del control de versiones. Producción debe inyectar ambas variables desde un gestor de secretos.
 
 ## Estructura
 

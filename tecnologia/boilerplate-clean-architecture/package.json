@@ -8,7 +8,8 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "demo": "node src/demo.ts",
     "api": "node src/api.ts",
-    "trabajador": "node src/trabajador.ts"
+    "trabajador": "node src/trabajador.ts",
+    "claves:desarrollo": "node scripts/crear-claves-desarrollo.mjs"
   },
   "engines": {
     "node": ">=22.18"
