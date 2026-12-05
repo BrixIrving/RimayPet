@@ -9,6 +9,8 @@
     "demo": "node src/demo.ts",
     "api": "node --env-file-if-exists=.env src/api.ts",
     "trabajador": "node --env-file-if-exists=.env src/trabajador.ts",
+    "seed:p7": "node --env-file-if-exists=.env scripts/seed-p7.ts",
+    "analizar:p7": "node --env-file-if-exists=.env scripts/analizar-bd-cache-p7.ts",
     "claves:desarrollo": "node scripts/crear-claves-desarrollo.mjs"
   },
   "engines": {
