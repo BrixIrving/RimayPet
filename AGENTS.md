@@ -14,7 +14,7 @@ RimayPet es una red social para dueños de mascotas de Ayacucho con alerta geolo
 - Reglas **R1 a R6** (ver `.agents/rules/arquitectura.md`). Las pruebas de arquitectura (`src/pruebas/arquitectura.pruebas.ts`) **nunca se debilitan ni se borran para hacer pasar un cambio**: se corrige el código.
 
 ## Tecnologías permitidas (no agregues otras sin pedir permiso)
-Node.js 22 y TypeScript (modo estricto, ESM), Express, `pg`, `jose` (JWT RS256), `argon2` (Argon2id), `ws`, `web-push`, `pino`, `zod`, `@aws-sdk/client-s3` (Cloudflare R2), `swagger-ui-express` y `yaml` o `js-yaml` (OpenAPI), Jest con `ts-jest` o `@swc/jest`, `supertest`, `@redocly/cli` (validar OpenAPI), PostgreSQL 16 con PostGIS, Docker y Docker Compose, GitHub Actions, k6.
+Node.js 24 y TypeScript (modo estricto, ESM), Express, `pg`, `jose` (JWT RS256), `argon2` (Argon2id), `ws`, `web-push`, `pino`, `zod`, `@aws-sdk/client-s3` (Cloudflare R2), `swagger-ui-express` y `yaml` o `js-yaml` (OpenAPI), Jest con `ts-jest` o `@swc/jest`, `supertest`, `@redocly/cli` (validar OpenAPI), PostgreSQL 19 con PostGIS, Docker y Docker Compose, GitHub Actions, k6.
 
 ## Cómo trabajar (SDD)
 1. Lee la especificación de la funcionalidad. Cada criterio de aceptación tiene un ID (por ejemplo `CA-ALE-03`).

@@ -2,7 +2,7 @@
 
 Ejemplo ejecutable del **monolito modular con Clean Architecture** de RimayPet. Implementa autenticación, perfiles, alertas y notificaciones con el núcleo compartido y la bandeja de salida.
 
-No necesita instalar dependencias: solo **Node.js 22.18 o superior** (ejecuta TypeScript directamente).
+No necesita instalar dependencias: solo **Node.js 24 o superior** (ejecuta TypeScript directamente).
 
 ```bash
 npm test          # pruebas Jest con cobertura y reglas de arquitectura

@@ -12,7 +12,7 @@
     "claves:desarrollo": "node scripts/crear-claves-desarrollo.mjs"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   },
   "dependencies": {
     "argon2": "^0.45.2",
