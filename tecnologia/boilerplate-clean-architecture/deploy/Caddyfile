@@ -17,6 +17,10 @@
       lb_policy least_conn
     }
   }
+  # /metrics queda accesible solo desde la red interna de cada réplica.
+  handle /metrics {
+    respond "Not Found" 404
+  }
   handle {
     respond "RimayPet" 200
   }

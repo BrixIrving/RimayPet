@@ -6,6 +6,7 @@ import { UnidadDeTrabajoMemoria } from "../compartido/eventos/unidad-de-trabajo.
 import { BandejaMemoria } from "../compartido/eventos/bandeja-memoria.ts";
 import { RegistrarAvistamiento } from "../modulos/alertas/aplicacion/casos-de-uso.ts";
 import { ReporteMascotaPerdida } from "../modulos/alertas/dominio/reporte.ts";
+import { CacheEstadoMemoria } from "../modulos/alertas/infraestructura/cache-estado-memoria.ts";
 
 async function escenario() {
   const app = crearAplicacion();
@@ -24,6 +25,36 @@ describe("Casos de uso de Alertas", () => {
     expect(pendientes).toHaveLength(1);
     expect(pendientes[0]!.evento.tipo).toBe("MascotaPerdidaReportada");
     expect((await app.alertas.controlador.getEstado((r.cuerpo as { id: string }).id)).estado).toBe(200);
+  });
+
+  test("CA-ALE-09: el estado público no devuelve descripción, propietario ni ubicación", async () => {
+    const { app, idMascota } = await escenario();
+    const reporte = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos, descripcion: "dato privado" });
+    const estado = await app.alertas.controlador.getEstado((reporte.cuerpo as { id: string }).id);
+    expect(Object.keys(estado.cuerpo as object).sort()).toEqual(["estado", "id", "nombreMascota"]);
+    expect(JSON.stringify(estado.cuerpo)).not.toMatch(/privado|ana|latitud|longitud/i);
+  });
+
+  test("CA-ALE-10: cambiar el estado invalida la copia local del estado público", async () => {
+    const { app, idMascota } = await escenario();
+    const reporte = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos });
+    const id = (reporte.cuerpo as { id: string }).id;
+    await app.alertas.controlador.getEstado(id);
+    expect((await app.alertas.controlador.getEstado(id)).cuerpo).toMatchObject({ estado: "perdida" });
+    expect(app.alertas.cacheEstado.metricas().aciertos).toBe(1);
+    expect((await app.alertas.controlador.patchEstado("ana", id, { estado: "encontrada" })).estado).toBe(200);
+    expect((await app.alertas.controlador.getEstado(id)).cuerpo).toMatchObject({ estado: "encontrada" });
+    expect(app.alertas.cacheEstado.metricas().invalidaciones).toBe(1);
+  });
+
+  test("CA-ALE-10: el estado público vence a los quince segundos", () => {
+    let ahora = 0;
+    const cache = new CacheEstadoMemoria(15_000, () => ahora);
+    cache.guardar({ id: "r1", nombreMascota: "Luna", estado: "perdida" });
+    expect(cache.obtener("r1")?.estado).toBe("perdida");
+    ahora = 15_000;
+    expect(cache.obtener("r1")).toBeUndefined();
+    expect(cache.metricas()).toMatchObject({ aciertos: 1, fallos: 1 });
   });
 
   test("un usuario no puede reportar la mascota de otro (403)", async () => {

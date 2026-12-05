@@ -11,6 +11,12 @@ tags:
     description: Registro, sesión y tokens.
   - name: Perfiles
     description: Mascotas y ubicación del propietario.
+  - name: Publicaciones
+    description: Publicaciones, seguimientos y feed por cursor.
+  - name: Medios
+    description: Carga de medios local o a R2.
+  - name: Métricas
+    description: Contadores internos de caché.
   - name: Notificaciones
     description: Suscripciones a avisos Web Push.
   - name: Alertas
@@ -151,6 +157,114 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/NoValido' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
+  /media/upload-url:
+    post:
+      tags: [Medios]
+      operationId: crearUrlSubidaMedia
+      summary: Crear URL temporal para una imagen permitida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaSubida' }
+      responses:
+        '200':
+          description: URL temporal de subida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UrlSubida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+  /media/local/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    put:
+      tags: [Medios]
+      operationId: guardarMedioLocal
+      summary: Recibir una carga temporal firmada en modo local
+      security: []
+      parameters:
+        - { name: tipo, in: query, required: true, schema: { type: string } }
+        - { name: tamanio, in: query, required: true, schema: { type: integer } }
+        - { name: vence, in: query, required: true, schema: { type: integer } }
+        - { name: firma, in: query, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        '204': { description: Medio guardado }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '413': { description: Medio mayor al máximo permitido }
+    get:
+      tags: [Medios]
+      operationId: obtenerMedioLocal
+      summary: Obtener un medio local guardado
+      security: []
+      responses:
+        '200': { description: "Medio local, con su tipo original" }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /posts:
+    post:
+      tags: [Publicaciones]
+      operationId: crearPublicacion
+      summary: Publicar texto o medios en una mascota propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NuevaPublicacion' }
+      responses:
+        '201':
+          description: Publicación creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Publicacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/NoValido' }
+  /follows/{petId}:
+    parameters:
+      - name: petId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Publicaciones]
+      operationId: seguirMascota
+      summary: Seguir una mascota
+      responses:
+        '204': { description: Seguimiento creado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    delete:
+      tags: [Publicaciones]
+      operationId: dejarDeSeguirMascota
+      summary: Dejar de seguir una mascota
+      responses:
+        '204': { description: Seguimiento eliminado }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /feed:
+    get:
+      tags: [Publicaciones]
+      operationId: consultarFeed
+      summary: Consultar publicaciones recientes con cursor keyset
+      parameters:
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Página de publicaciones
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaFeed' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
   /alerts:
     post:
       tags: [Alertas]
@@ -284,6 +398,20 @@ paths:
           content:
             text/html:
               schema: { type: string }
+  /metrics:
+    get:
+      tags: [Métricas]
+      operationId: metricasCache
+      summary: Contadores internos Prometheus de las cachés
+      security: []
+      servers:
+        - url: http://localhost:3000
+      responses:
+        '200':
+          description: Contadores de aciertos, fallos e invalidaciones
+          content:
+            text/plain:
+              schema: { type: string }
 components:
   securitySchemes:
     bearerAuth:
@@ -407,6 +535,47 @@ components:
           properties:
             p256dh: { type: string, minLength: 1, maxLength: 256 }
             auth: { type: string, minLength: 1, maxLength: 256 }
+    NuevaSubida:
+      type: object
+      additionalProperties: false
+      required: [tipo, tamanio]
+      properties:
+        tipo: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        tamanio: { type: integer, minimum: 1, maximum: 10485760 }
+    UrlSubida:
+      type: object
+      required: [url, mediaUrl, expiraEnSegundos]
+      properties:
+        url: { type: string, format: uri }
+        mediaUrl: { type: string, format: uri }
+        headers: { type: object, additionalProperties: { type: string } }
+        expiraEnSegundos: { type: integer }
+    NuevaPublicacion:
+      type: object
+      additionalProperties: false
+      required: [idMascota]
+      properties:
+        idMascota: { type: string, format: uuid }
+        texto: { type: string, maxLength: 5000, default: '' }
+        medios:
+          type: array
+          maxItems: 10
+          items: { type: string, format: uri }
+    Publicacion:
+      type: object
+      required: [id, idMascota, texto, medios, creadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        idMascota: { type: string, format: uuid }
+        texto: { type: string }
+        medios: { type: array, items: { type: string, format: uri } }
+        creadoEn: { type: string, format: date-time }
+    PaginaFeed:
+      type: object
+      required: [publicaciones, siguienteCursor]
+      properties:
+        publicaciones: { type: array, items: { $ref: '#/components/schemas/Publicacion' } }
+        siguienteCursor: { type: string, nullable: true }
     ActualizacionCompleta:
       type: object
       required: [estado]

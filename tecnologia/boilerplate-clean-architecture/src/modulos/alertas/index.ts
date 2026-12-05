@@ -7,10 +7,13 @@ import { ConsultaMascotasPerfiles } from "./infraestructura/consulta-mascotas-pe
 import type { PerfilesFachada } from "../perfiles/index.ts";
 import type { UnidadDeTrabajo } from "../../compartido/eventos/unidad-de-trabajo.ts";
 import type { RepositorioReportes } from "./aplicacion/ports.ts";
+import type { CacheEstado, NotificadorCacheEstado } from "./aplicacion/ports.ts";
+import { CacheEstadoMemoria } from "./infraestructura/cache-estado-memoria.ts";
 
-export interface AlertasFachada { controlador: ControladorAlertas; }
-export function crearModuloAlertas(o: { perfiles: PerfilesFachada; uow: UnidadDeTrabajo; generarId: () => string; ahora: () => string; repositorio?: RepositorioReportes }): AlertasFachada {
+export interface AlertasFachada { controlador: ControladorAlertas; cacheEstado: CacheEstado; }
+export function crearModuloAlertas(o: { perfiles: PerfilesFachada; uow: UnidadDeTrabajo; generarId: () => string; ahora: () => string; repositorio?: RepositorioReportes; cacheEstado?: CacheEstado; notificadorCache?: NotificadorCacheEstado }): AlertasFachada {
   const repositorio = o.repositorio ?? new RepositorioReportesMemoria();
-  const d: Dependencias = { repositorio, mascotas: new ConsultaMascotasPerfiles(o.perfiles), uow: o.uow, generarId: o.generarId, ahora: o.ahora };
-  return { controlador: new ControladorAlertas(new ReportarMascotaPerdida(d), new ActualizarEstadoReporte(d), new ConsultarEstado(repositorio), new RegistrarAvistamiento(d)) };
+  const cacheEstado = o.cacheEstado ?? new CacheEstadoMemoria();
+  const d: Dependencias = { repositorio, mascotas: new ConsultaMascotasPerfiles(o.perfiles), uow: o.uow, generarId: o.generarId, ahora: o.ahora, cacheEstado, notificadorCache: o.notificadorCache };
+  return { cacheEstado, controlador: new ControladorAlertas(new ReportarMascotaPerdida(d), new ActualizarEstadoReporte(d), new ConsultarEstado(repositorio, cacheEstado), new RegistrarAvistamiento(d)) };
 }

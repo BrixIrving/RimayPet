@@ -8,13 +8,19 @@ import { generateKeyPairSync } from "node:crypto";
 import { crearAplicacion } from "../composicion.ts";
 import { crearServidor } from "../api.ts";
 import { EmisorTokensJose } from "../modulos/identidad/infraestructura/emisor-tokens-jose.ts";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const rsa = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
 const emisor = new EmisorTokensJose(rsa.privateKey, rsa.publicKey);
 async function crearCuenta(app: ReturnType<typeof crearAplicacion>): Promise<string> {
-  await app.identidad!.controlador.postRegistro({ correo: "ana@example.com", contrasena: "contraseña-segura-123" });
+  return crearCuentaPara(app, "ana@example.com");
+}
+async function crearCuentaPara(app: ReturnType<typeof crearAplicacion>, correo: string): Promise<string> {
+  await app.identidad!.controlador.postRegistro({ correo, contrasena: "contraseña-segura-123" });
   await app.despachador.despacharPendientes();
-  const login = await app.identidad!.controlador.postLogin({ correo: "ana@example.com", contrasena: "contraseña-segura-123" }, "192.0.2.10");
+  const login = await app.identidad!.controlador.postLogin({ correo, contrasena: "contraseña-segura-123" }, "192.0.2.10");
   return (login.cuerpo as { accessToken: string }).accessToken;
 }
 
@@ -94,11 +100,17 @@ describe("API HTTP de RimayPet", () => {
       "/pets": ["post"],
       "/owners/me/location": ["put"],
       "/owners/me/push-subscription": ["put"],
+      "/media/upload-url": ["post"],
+      "/media/local/{id}": ["get", "put"],
+      "/posts": ["post"],
+      "/follows/{petId}": ["delete", "post"],
+      "/feed": ["get"],
       "/alerts": ["post"],
       "/alerts/{id}/status": ["get", "patch"],
       "/alerts/{id}/sightings": ["post"],
       "/health/live": ["get"],
       "/health/ready": ["get"],
+      "/metrics": ["get"],
       "/docs": ["get"],
       "/docs/": ["get"],
     });
@@ -155,6 +167,76 @@ describe("API HTTP de RimayPet", () => {
     expect(respuesta.body).toEqual({ estado: "actualizado" });
     const invalida = await request(servidor).put("/api/v1/owners/me/push-subscription").set("authorization", `Bearer ${accessToken}`).send({ endpoint: "no-url", keys: {} });
     expect(invalida.status).toBe(422);
+  });
+
+  test("CA-PUB-01: entrega URL de carga local firmada y limita tipo y tamaño", async () => {
+    const directorio = await mkdtemp(join(tmpdir(), "rimaypet-pub-"));
+    const directorioAnterior = process.env.LOCAL_MEDIA_DIR;
+    process.env.LOCAL_MEDIA_DIR = directorio;
+    try {
+      const app = crearAplicacion({ emisorIdentidad: emisor });
+      const token = await crearCuenta(app);
+      const servidor = crearServidor(app);
+      const rechazada = await request(servidor).post("/api/v1/media/upload-url").set("authorization", `Bearer ${token}`).send({ tipo: "application/pdf", tamanio: 10 });
+      expect(rechazada.status).toBe(422);
+      const demasiadoGrande = await request(servidor).post("/api/v1/media/upload-url").set("authorization", `Bearer ${token}`).send({ tipo: "image/jpeg", tamanio: 10 * 1024 * 1024 + 1 });
+      expect(demasiadoGrande.status).toBe(422);
+      const subida = await request(servidor).post("/api/v1/media/upload-url").set("authorization", `Bearer ${token}`).send({ tipo: "image/jpeg", tamanio: 4 });
+      expect(subida.status).toBe(200);
+      expect(subida.body.expiraEnSegundos).toBe(300);
+      const url = new URL(subida.body.url as string);
+      const carga = await request(servidor).put(`${url.pathname}${url.search}`).set("content-type", "image/jpeg").send(Buffer.from("abcd"));
+      expect(carga.status).toBe(204);
+      const medio = await request(servidor).get(new URL(subida.body.mediaUrl as string).pathname);
+      expect(medio.status).toBe(200);
+      expect(medio.body).toEqual(Buffer.from("abcd"));
+    } finally {
+      if (directorioAnterior === undefined) delete process.env.LOCAL_MEDIA_DIR;
+      else process.env.LOCAL_MEDIA_DIR = directorioAnterior;
+      await rm(directorio, { recursive: true, force: true });
+    }
+  });
+
+  test("CA-PUB-02: solo el dueño publica en la mascota y la bandeja guarda PublicacionCreada", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const autor = await crearCuentaPara(app, "autor-pub@example.com");
+    const intruso = await crearCuentaPara(app, "intruso-pub@example.com");
+    const mascota = await request(servidor).post("/api/v1/pets").set("authorization", `Bearer ${autor}`).send({ nombre: "Luna", especie: "gato" });
+    const cuerpo = { idMascota: mascota.body.id, texto: "Paseo por el parque", medios: [] };
+    expect((await request(servidor).post("/api/v1/posts").set("authorization", `Bearer ${intruso}`).send(cuerpo)).status).toBe(403);
+    const creada = await request(servidor).post("/api/v1/posts").set("authorization", `Bearer ${autor}`).send(cuerpo);
+    expect(creada.status).toBe(201);
+    expect(app.bandeja.pendientes(20).some((e) => e.evento.tipo === "PublicacionCreada")).toBe(true);
+  });
+
+  test("CA-PUB-03, CA-PUB-04 y CA-PUB-06: seguir, paginar sin duplicados e invalidar cache-aside local", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const autor = await crearCuentaPara(app, "autor-feed@example.com");
+    const lector = await crearCuentaPara(app, "lector-feed@example.com");
+    const mascota = await request(servidor).post("/api/v1/pets").set("authorization", `Bearer ${autor}`).send({ nombre: "Michi", especie: "gato" });
+    expect((await request(servidor).post(`/api/v1/follows/${mascota.body.id}`).set("authorization", `Bearer ${lector}`)).status).toBe(204);
+    const primeraLectura = await request(servidor).get("/api/v1/feed").set("authorization", `Bearer ${lector}`);
+    expect(primeraLectura.body.publicaciones).toEqual([]);
+    for (const texto of ["uno", "dos", "tres"]) {
+      expect((await request(servidor).post("/api/v1/posts").set("authorization", `Bearer ${autor}`).send({ idMascota: mascota.body.id, texto })).status).toBe(201);
+    }
+    const pagina1 = await request(servidor).get("/api/v1/feed?limit=2").set("authorization", `Bearer ${lector}`);
+    const pagina2 = await request(servidor).get(`/api/v1/feed?limit=2&cursor=${encodeURIComponent(pagina1.body.siguienteCursor)}`).set("authorization", `Bearer ${lector}`);
+    expect(pagina1.body.publicaciones).toHaveLength(2);
+    expect(pagina2.body.publicaciones).toHaveLength(1);
+    expect(pagina1.body.publicaciones[0].creadoEn >= pagina1.body.publicaciones[1].creadoEn).toBe(true);
+    expect(new Set([...pagina1.body.publicaciones, ...pagina2.body.publicaciones].map((p) => p.id)).size).toBe(3);
+    await request(servidor).get("/api/v1/feed?limit=2").set("authorization", `Bearer ${lector}`);
+    const metricas = await request(servidor).get("/metrics");
+    expect(metricas.text).toMatch(/rimaypet_feed_cache_hits_total 1/);
+    expect(metricas.text).toMatch(/rimaypet_feed_cache_misses_total 3/);
+    expect(metricas.text).toMatch(/rimaypet_feed_cache_invalidations_total 4/);
+    expect(metricas.text).toMatch(/rimaypet_feed_db_queries_total 3/);
+    expect(metricas.text).toMatch(/rimaypet_feed_db_query_duration_ms_total \d+/);
+    expect((await request(servidor).delete(`/api/v1/follows/${mascota.body.id}`).set("authorization", `Bearer ${lector}`)).status).toBe(204);
+    expect((await request(servidor).get("/api/v1/feed").set("authorization", `Bearer ${lector}`)).body.publicaciones).toEqual([]);
   });
 });
 

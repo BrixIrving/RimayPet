@@ -99,7 +99,7 @@ suite("Integración PostgreSQL y PostGIS", () => {
 
   test("CA-IDE-01, CA-IDE-02 y CA-IDE-09: PostgreSQL persiste el usuario único y el evento en una transacción", async () => {
     const claves = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
-    const app = await crearAplicacionPg(process.env.DATABASE_URL!, { privada: claves.privateKey, publica: claves.publicKey });
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, { privada: claves.privateKey, publica: claves.publicKey }, new ServicioPushSimulado());
     const correo = `ide-${randomUUID()}@example.com`;
     let idUsuario = "";
     try {
@@ -121,7 +121,7 @@ suite("Integración PostgreSQL y PostGIS", () => {
 
   test("CA-IDE-05 y CA-IDE-06: PostgreSQL rota refresh y revoca la familia ante su reutilización", async () => {
     const claves = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
-    const app = await crearAplicacionPg(process.env.DATABASE_URL!, { privada: claves.privateKey, publica: claves.publicKey });
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, { privada: claves.privateKey, publica: claves.publicKey }, new ServicioPushSimulado());
     const correo = `ide-${randomUUID()}@example.com`;
     let idUsuario = "";
     try {
@@ -250,6 +250,100 @@ suite("Integración PostgreSQL y PostGIS", () => {
       expect(push.enviados.map((e) => e.idUsuario)).toEqual([destinatario]);
     } finally {
       await limpiarEventoNotificacion(idEvento, destinatario);
+      await appA.pool.end();
+      await appB.pool.end();
+    }
+  });
+
+  test("CA-PUB-06: una publicación en réplica A invalida el feed cacheado de la réplica B mediante NOTIFY", async () => {
+    const idAutor = randomUUID(); const idLector = randomUUID();
+    const servicio = new ServicioPushSimulado();
+    const appA = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, servicio, { escucharInvalidaciones: true });
+    const appB = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, servicio, { escucharInvalidaciones: true });
+    let idMascota: string | undefined; let idPublicacion: string | undefined;
+    try {
+      await appA.perfiles.crearPropietario(idAutor, "Publicador de integración");
+      idMascota = (await appA.perfiles.registrarMascota(idAutor, "Luna", "gato")).id;
+      expect((await appA.publicaciones.controlador.postSeguir(idLector, idMascota)).estado).toBe(204);
+      for (let intento = 0; intento < 100 && appB.publicaciones.cache.metricas().invalidaciones === 0; intento++)
+        await new Promise((resolver) => setTimeout(resolver, 20));
+      expect(appB.publicaciones.cache.metricas().invalidaciones).toBeGreaterThan(0);
+      const inicial = await appB.publicaciones.controlador.getFeed(idLector, undefined, 20);
+      expect((inicial.cuerpo as { publicaciones: unknown[] }).publicaciones).toHaveLength(0);
+      expect(appB.publicaciones.cache.metricas().fallos).toBe(1);
+      const invalidacionesPrevias = appB.publicaciones.cache.metricas().invalidaciones;
+
+      const creada = await appA.publicaciones.controlador.postPublicacion(idAutor, { idMascota, texto: "Publicación desde A", medios: [] });
+      expect(creada.estado).toBe(201);
+      idPublicacion = (creada.cuerpo as { id: string }).id;
+      for (let intento = 0; intento < 100 && appB.publicaciones.cache.metricas().invalidaciones <= invalidacionesPrevias; intento++)
+        await new Promise((resolver) => setTimeout(resolver, 20));
+      expect(appB.publicaciones.cache.metricas().invalidaciones).toBeGreaterThan(invalidacionesPrevias);
+      const actualizado = await appB.publicaciones.controlador.getFeed(idLector, undefined, 20);
+      expect((actualizado.cuerpo as { publicaciones: Array<{ id: string }> }).publicaciones.map((p) => p.id)).toEqual([idPublicacion]);
+      expect(appB.publicaciones.cache.metricas().fallos).toBe(2);
+    } finally {
+      if (idPublicacion) await appA.pool.query("DELETE FROM compartido.bandeja_salida WHERE datos->>'idPublicacion' = $1", [idPublicacion]);
+      if (idMascota) {
+        await appA.pool.query("DELETE FROM publicaciones.seguimientos WHERE id_mascota = $1", [idMascota]);
+        await appA.pool.query("DELETE FROM publicaciones.publicaciones WHERE id_mascota = $1", [idMascota]);
+        await appA.pool.query("DELETE FROM perfiles.mascotas WHERE id = $1", [idMascota]);
+      }
+      await appA.pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [idAutor]);
+      await appA.listenerCache?.cerrar();
+      await appB.listenerCache?.cerrar();
+      await appA.pool.end();
+      await appB.pool.end();
+    }
+  });
+
+  test("CA-PUB-04 y CA-PUB-05: PostgreSQL pagina por created_at e id sin repetir filas", async () => {
+    const idAutor = randomUUID(); const idLector = randomUUID(); const idMascota = randomUUID();
+    await pool.query("INSERT INTO perfiles.propietarios (id, nombre) VALUES ($1, 'Autor de cursor')", [idAutor]);
+    await pool.query("INSERT INTO perfiles.mascotas (id, id_propietario, nombre, especie) VALUES ($1, $2, 'Luna', 'gato')", [idMascota, idAutor]);
+    await pool.query("INSERT INTO publicaciones.seguimientos (id_seguidor, id_mascota) VALUES ($1, $2)", [idLector, idMascota]);
+    const ids = [randomUUID(), randomUUID(), randomUUID()];
+    try {
+      for (const [index, id] of ids.entries()) await pool.query("INSERT INTO publicaciones.publicaciones (id, id_mascota, id_autor, texto, creado_en) VALUES ($1, $2, $3, $4, NOW() - ($5::integer * interval '1 second'))", [id, idMascota, idAutor, `publicación ${index}`, index]);
+      const app = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, new ServicioPushSimulado());
+      try {
+        const p1 = await app.publicaciones.controlador.getFeed(idLector, undefined, 2);
+        const pagina1 = p1.cuerpo as { publicaciones: Array<{ id: string }>; siguienteCursor: string };
+        const p2 = await app.publicaciones.controlador.getFeed(idLector, pagina1.siguienteCursor, 2);
+        const todos = [...pagina1.publicaciones, ...(p2.cuerpo as { publicaciones: Array<{ id: string }> }).publicaciones];
+        expect(todos).toHaveLength(3);
+        expect(new Set(todos.map((p) => p.id)).size).toBe(3);
+      } finally { await app.pool.end(); }
+    } finally {
+      await pool.query("DELETE FROM publicaciones.seguimientos WHERE id_seguidor = $1 AND id_mascota = $2", [idLector, idMascota]);
+      await pool.query("DELETE FROM publicaciones.publicaciones WHERE id_mascota = $1", [idMascota]);
+      await pool.query("DELETE FROM perfiles.mascotas WHERE id = $1", [idMascota]);
+      await pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [idAutor]);
+    }
+  });
+
+  test("CA-ALE-10: el cambio de estado en réplica A invalida el estado público cacheado en réplica B", async () => {
+    const id = randomUUID(); const idMascota = randomUUID(); const idPropietario = randomUUID();
+    const servicio = new ServicioPushSimulado();
+    const appA = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, servicio, { escucharInvalidaciones: true });
+    const appB = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, servicio, { escucharInvalidaciones: true });
+    await pool.query(
+      `INSERT INTO alertas.reportes (id, id_mascota, id_propietario, nombre_mascota, descripcion, ubicacion, radio_km, estado)
+       VALUES ($1, $2, $3, 'Luna', 'texto privado', ST_SetSRID(ST_MakePoint(-74.22, -13.16),4326)::geography, 3, 'perdida')`,
+      [id, idMascota, idPropietario],
+    );
+    try {
+      expect((await appB.alertas.controlador.getEstado(id)).cuerpo).toMatchObject({ id, estado: "perdida" });
+      expect((await appA.alertas.controlador.patchEstado(idPropietario, id, { estado: "encontrada" })).estado).toBe(200);
+      for (let intento = 0; intento < 100 && appB.alertas.cacheEstado.metricas().invalidaciones === 0; intento++)
+        await new Promise((resolver) => setTimeout(resolver, 20));
+      expect(appB.alertas.cacheEstado.metricas().invalidaciones).toBeGreaterThan(0);
+      expect((await appB.alertas.controlador.getEstado(id)).cuerpo).toMatchObject({ id, estado: "encontrada" });
+    } finally {
+      await pool.query("DELETE FROM compartido.bandeja_salida WHERE datos->>'idReporte' = $1", [id]);
+      await pool.query("DELETE FROM alertas.reportes WHERE id = $1", [id]);
+      await appA.listenerCache?.cerrar();
+      await appB.listenerCache?.cerrar();
       await appA.pool.end();
       await appB.pool.end();
     }

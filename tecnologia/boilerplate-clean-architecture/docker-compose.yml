@@ -30,6 +30,13 @@ services:
     cpus: 0.6
     mem_limit: 1536m
     depends_on: { postgres: { condition: service_healthy } }
+    volumes: ["localmedia:/tmp/rimaypet-media"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
 
   api-b:
     image: rimaypet:dev
@@ -39,7 +46,14 @@ services:
     command: ["node", "src/api.ts"]
     cpus: 0.3
     mem_limit: 1536m
-    depends_on: { postgres: { condition: service_healthy }, api-a: { condition: service_started } }
+    depends_on: { postgres: { condition: service_healthy } }
+    volumes: ["localmedia:/tmp/rimaypet-media"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
 
   worker:
     image: rimaypet:dev
@@ -57,7 +71,10 @@ services:
     volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro"]
     cpus: 0.1
     mem_limit: 256m
-    depends_on: [api-a, api-b]
+    depends_on:
+      api-a: { condition: service_healthy }
+      api-b: { condition: service_healthy }
 
 volumes:
   pgdata:
+  localmedia:

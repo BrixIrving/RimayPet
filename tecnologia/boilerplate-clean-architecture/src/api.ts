@@ -43,6 +43,29 @@ export function crearServidor(app: AplicacionHttp): Express {
     try { await app.pool.query("SELECT 1"); res.status(200).json({ estado: "ok" }); }
     catch { problema(res, 503, "Servicio no disponible", "La base de datos no está disponible.", "/health/ready"); }
   });
+  servidor.get("/metrics", (_req, res) => {
+    const feed = app.publicaciones.cache.metricas();
+    const estado = app.alertas.cacheEstado.metricas();
+    res.type("text/plain; version=0.0.4; charset=utf-8").send([
+      "# TYPE rimaypet_feed_cache_hits_total counter",
+      `rimaypet_feed_cache_hits_total ${feed.aciertos}`,
+      "# TYPE rimaypet_feed_cache_misses_total counter",
+      `rimaypet_feed_cache_misses_total ${feed.fallos}`,
+      "# TYPE rimaypet_feed_cache_invalidations_total counter",
+      `rimaypet_feed_cache_invalidations_total ${feed.invalidaciones}`,
+      "# TYPE rimaypet_feed_db_queries_total counter",
+      `rimaypet_feed_db_queries_total ${feed.consultas}`,
+      "# TYPE rimaypet_feed_db_query_duration_ms_total counter",
+      `rimaypet_feed_db_query_duration_ms_total ${feed.duracionConsultaMs}`,
+      "# TYPE rimaypet_alert_status_cache_hits_total counter",
+      `rimaypet_alert_status_cache_hits_total ${estado.aciertos}`,
+      "# TYPE rimaypet_alert_status_cache_misses_total counter",
+      `rimaypet_alert_status_cache_misses_total ${estado.fallos}`,
+      "# TYPE rimaypet_alert_status_cache_invalidations_total counter",
+      `rimaypet_alert_status_cache_invalidations_total ${estado.invalidaciones}`,
+      "",
+    ].join("\n"));
+  });
 
   const identidad = app.identidad;
   const controladorIdentidad = identidad?.controlador;
@@ -81,6 +104,37 @@ export function crearServidor(app: AplicacionHttp): Express {
   servidor.put("/api/v1/owners/me/push-subscription", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.notificaciones.controlador.putSuscripcion(res.locals.usuarioId as string, req.body));
   });
+  servidor.post("/api/v1/media/upload-url", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.publicaciones.controlador.postUrlSubida(req.body));
+  });
+  servidor.put("/api/v1/media/local/:id", express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "10mb" }), async (req, res) => {
+    const almacen = app.publicaciones.almacen;
+    const tipo = typeof req.query.tipo === "string" ? req.query.tipo : "";
+    const tamanio = Number(req.query.tamanio); const vence = Number(req.query.vence);
+    const firma = typeof req.query.firma === "string" ? req.query.firma : "";
+    const contenido = req.body instanceof Uint8Array ? req.body : new Uint8Array();
+    if (!almacen.guardarLocal || req.get("content-type") !== tipo || !await almacen.guardarLocal(String(req.params.id), tipo, tamanio, vence, firma, contenido)) {
+      problema(res, 403, "URL no válida", "La URL de subida es inválida, venció o ya fue utilizada.", req.originalUrl); return;
+    }
+    res.sendStatus(204);
+  });
+  servidor.get("/api/v1/media/local/:id", async (req, res) => {
+    const medio = await app.publicaciones.almacen.leerLocal?.(String(req.params.id));
+    if (!medio) { problema(res, 404, "No encontrado", "El medio no existe.", req.originalUrl); return; }
+    res.type(medio.tipo).send(Buffer.from(medio.contenido));
+  });
+  servidor.post("/api/v1/posts", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.publicaciones.controlador.postPublicacion(res.locals.usuarioId as string, req.body));
+  });
+  servidor.post("/api/v1/follows/:petId", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.publicaciones.controlador.postSeguir(res.locals.usuarioId as string, String(req.params.petId)));
+  });
+  servidor.delete("/api/v1/follows/:petId", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.publicaciones.controlador.deleteSeguir(res.locals.usuarioId as string, String(req.params.petId)));
+  });
+  servidor.get("/api/v1/feed", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.publicaciones.controlador.getFeed(res.locals.usuarioId as string, req.query.cursor, req.query.limit));
+  });
   servidor.post("/api/v1/alerts", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.alertas.controlador.postAlerta(res.locals.usuarioId as string, req.body));
   });
@@ -113,8 +167,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const publica = process.env.JWT_PUBLIC_KEY;
   if (process.env.DATABASE_URL && (!privada || !publica)) throw new Error("JWT_PRIVATE_KEY y JWT_PUBLIC_KEY deben configurarse para iniciar la API.");
   const iniciar = process.env.DATABASE_URL
-    ? crearAplicacionPg(process.env.DATABASE_URL, privada && publica ? { privada, publica } : undefined)
+    ? crearAplicacionPg(process.env.DATABASE_URL, privada && publica ? { privada, publica } : undefined, undefined, { escucharInvalidaciones: true })
     : Promise.resolve(crearAplicacion({ emisorIdentidad: privada && publica ? new EmisorTokensJose(privada, publica) : undefined }));
-  void iniciar.then((app) => crearServidor(app).listen(puerto, () => console.log(`API escuchando en el puerto ${puerto}`)))
-    .catch(() => { console.error("No se pudo iniciar la API."); process.exitCode = 1; });
+  void iniciar.then((app) => {
+    const servidor = crearServidor(app).listen(puerto, () => console.log(`API escuchando en el puerto ${puerto}`));
+    const detener = () => servidor.close(() => {
+      if ("pool" in app) void app.listenerCache?.cerrar().finally(() => app.pool.end());
+    });
+    process.once("SIGINT", detener);
+    process.once("SIGTERM", detener);
+  }).catch(() => { console.error("No se pudo iniciar la API."); process.exitCode = 1; });
 }

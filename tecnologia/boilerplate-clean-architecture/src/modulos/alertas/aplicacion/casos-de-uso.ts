@@ -1,14 +1,14 @@
 import { ReporteMascotaPerdida } from "../dominio/reporte.ts";
 import type { EstadoReporte } from "../dominio/reporte.ts";
 import { ErrorDeAutorizacion, ErrorDeDominio, ReporteNoEncontrado } from "../dominio/errores.ts";
-import type { ConsultaMascotas, RepositorioReportes } from "./ports.ts";
+import type { CacheEstado, ConsultaMascotas, NotificadorCacheEstado, RepositorioReportes } from "./ports.ts";
 import type { UnidadDeTrabajo } from "../../../compartido/eventos/unidad-de-trabajo.ts";
 import { crearEvento } from "../../../compartido/eventos/evento.ts";
 import { Ubicacion } from "../dominio/ubicacion.ts";
 
 export interface Dependencias {
   repositorio: RepositorioReportes; mascotas: ConsultaMascotas; uow: UnidadDeTrabajo;
-  generarId: () => string; ahora: () => string;
+  generarId: () => string; ahora: () => string; cacheEstado?: CacheEstado; notificadorCache?: NotificadorCacheEstado;
 }
 export interface ReportarDto { idPropietario: string; idMascota: string; descripcion?: string; latitud: number; longitud: number; radioKm?: number; }
 
@@ -43,17 +43,23 @@ export class ActualizarEstadoReporte {
     await this.#d.uow.ejecutar(async (tx) => {
       await this.#d.repositorio.guardar(reporte, tx);
       tx.publicar(crearEvento("EstadoReporteCambiado", { idReporte: reporte.id, estado: reporte.estado }, this.#d.generarId(), this.#d.ahora()));
+      await this.#d.notificadorCache?.notificar(tx, reporte.id);
     });
+    this.#d.cacheEstado?.invalidar(reporte.id);
     return { id: reporte.id, estado: reporte.estado };
   }
 }
 export class ConsultarEstado {
-  #repo: RepositorioReportes;
-  constructor(repo: RepositorioReportes) { this.#repo = repo; }
+  #repo: RepositorioReportes; #cache?: CacheEstado;
+  constructor(repo: RepositorioReportes, cache?: CacheEstado) { this.#repo = repo; this.#cache = cache; }
   async ejecutar(id: string): Promise<{ id: string; nombreMascota: string; estado: EstadoReporte }> {
+    const cache = this.#cache?.obtener(id);
+    if (cache) return cache as { id: string; nombreMascota: string; estado: EstadoReporte };
     const r = await this.#repo.buscarPorId(id);
     if (!r) throw new ReporteNoEncontrado(id);
-    return { id: r.id, nombreMascota: r.nombreMascota, estado: r.estado };
+    const valor = { id: r.id, nombreMascota: r.nombreMascota, estado: r.estado };
+    this.#cache?.guardar(valor);
+    return valor;
   }
 }
 
