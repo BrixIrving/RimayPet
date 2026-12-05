@@ -1,0 +1,26 @@
+
+> rimaypet-boilerplate-clean-architecture@0.1.0 seed:k6
+> node --env-file-if-exists=.env k6/sembrar-usuarios.mjs
+
+Sembrando 2000 usuarios en http://localhost:8080 (corrida 20261205195750, concurrencia 8)
+Usuarios preparados: 100/2000
+Usuarios preparados: 200/2000
+Usuarios preparados: 300/2000
+Usuarios preparados: 400/2000
+Usuarios preparados: 500/2000
+Usuarios preparados: 600/2000
+Usuarios preparados: 700/2000
+Usuarios preparados: 800/2000
+Usuarios preparados: 900/2000
+Usuarios preparados: 1000/2000
+Usuarios preparados: 1100/2000
+Usuarios preparados: 1200/2000
+Usuarios preparados: 1300/2000
+Usuarios preparados: 1400/2000
+Usuarios preparados: 1500/2000
+Usuarios preparados: 1600/2000
+Usuarios preparados: 1700/2000
+Usuarios preparados: 1800/2000
+Usuarios preparados: 1900/2000
+Usuarios preparados: 2000/2000
+Archivos locales listos: 2000 tokens/mascotas, 10 alertas.

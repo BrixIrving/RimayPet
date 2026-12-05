@@ -1,0 +1,98 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: k6/smoke.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 5 max VUs, 45s max duration (incl. graceful stop):
+              * default: 5 looping VUs for 15s (gracefulStop: 30s)
+
+
+running (01.0s), 5/5 VUs, 1349 complete and 0 interrupted iterations
+default   [   7% ] 5 VUs  01.0s/15s
+
+running (02.0s), 5/5 VUs, 2615 complete and 0 interrupted iterations
+default   [  13% ] 5 VUs  02.0s/15s
+
+running (03.0s), 5/5 VUs, 4299 complete and 0 interrupted iterations
+default   [  20% ] 5 VUs  03.0s/15s
+
+running (04.0s), 5/5 VUs, 5692 complete and 0 interrupted iterations
+default   [  27% ] 5 VUs  04.0s/15s
+
+running (05.0s), 5/5 VUs, 7136 complete and 0 interrupted iterations
+default   [  33% ] 5 VUs  05.0s/15s
+
+running (06.0s), 5/5 VUs, 8646 complete and 0 interrupted iterations
+default   [  40% ] 5 VUs  06.0s/15s
+
+running (07.0s), 5/5 VUs, 10010 complete and 0 interrupted iterations
+default   [  47% ] 5 VUs  07.0s/15s
+
+running (08.0s), 5/5 VUs, 11353 complete and 0 interrupted iterations
+default   [  53% ] 5 VUs  08.0s/15s
+
+running (09.0s), 5/5 VUs, 12696 complete and 0 interrupted iterations
+default   [  60% ] 5 VUs  09.0s/15s
+
+running (10.0s), 5/5 VUs, 14454 complete and 0 interrupted iterations
+default   [  67% ] 5 VUs  10.0s/15s
+
+running (11.0s), 5/5 VUs, 15642 complete and 0 interrupted iterations
+default   [  73% ] 5 VUs  11.0s/15s
+
+running (12.0s), 5/5 VUs, 16958 complete and 0 interrupted iterations
+default   [  80% ] 5 VUs  12.0s/15s
+
+running (13.0s), 5/5 VUs, 18388 complete and 0 interrupted iterations
+default   [  87% ] 5 VUs  13.0s/15s
+
+running (14.0s), 5/5 VUs, 19884 complete and 0 interrupted iterations
+default   [  93% ] 5 VUs  14.0s/15s
+
+running (15.0s), 5/5 VUs, 21500 complete and 0 interrupted iterations
+default   [ 100% ] 5 VUs  15.0s/15s
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 43010   2866.859212/s
+    checks_succeeded...: 100.00% 43010 out of 43010
+    checks_failed......: 0.00%   0 out of 43010
+
+    ✓ vivo (200)
+    ✓ lista (200)
+
+    HTTP
+    http_req_duration..............: avg=1.64ms min=0s med=1.53ms max=67.78ms  p(90)=2.77ms p(95)=3.41ms
+      { expected_response:true }...: avg=1.64ms min=0s med=1.53ms max=67.78ms  p(90)=2.77ms p(95)=3.41ms
+    http_req_failed................: 0.00%  0 out of 43010
+    http_reqs......................: 43010  2866.859212/s
+
+    EXECUTION
+    iteration_duration.............: avg=3.47ms min=0s med=2.97ms max=110.94ms p(90)=5.04ms p(95)=6.02ms
+    iterations.....................: 21505  1433.429606/s
+    vus............................: 5      min=5          max=5
+    vus_max........................: 5      min=5          max=5
+
+    NETWORK
+    data_received..................: 9.7 MB 648 kB/s
+    data_sent......................: 3.5 MB 234 kB/s
+
+
+
+
+running (15.0s), 0/5 VUs, 21505 complete and 0 interrupted iterations
+default ✓ [ 100% ] 5 VUs  15s

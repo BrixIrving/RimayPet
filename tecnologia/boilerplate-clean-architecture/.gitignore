@@ -4,3 +4,7 @@ node_modules/
 .DS_Store
 coverage/
 .dev-keys/
+k6/tokens.json
+k6/alertas.json
+k6/mascotas.json
+.tools/
