@@ -10,6 +10,7 @@ import { crearEvento } from "../compartido/eventos/evento.ts";
 import { generateKeyPairSync } from "node:crypto";
 import { crearAplicacionPg } from "../composicion.ts";
 import { ServicioPushSimulado } from "../modulos/notificaciones/infraestructura/servicio-push-simulado.ts";
+import { RepositorioSuscripcionesPushPg } from "../modulos/notificaciones/infraestructura/repositorio-suscripciones-pg.ts";
 
 const habilitada = Boolean(process.env.DATABASE_URL);
 const suite = habilitada ? describe : describe.skip;
@@ -121,6 +122,21 @@ suite("Integración PostgreSQL y PostGIS", () => {
       await pool.query("DELETE FROM compartido.eventos_procesados WHERE consumidor = 'perfiles' AND id_evento = $1", [idEvento]);
       await pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [idUsuario]);
       await app.pool.end();
+    }
+  });
+
+  test("CA-NOT-01: el repositorio PostgreSQL guarda, actualiza, lista y elimina suscripciones", async () => {
+    const idUsuario = `not-${randomUUID()}`;
+    const endpoint = `https://push.example.test/${randomUUID()}`;
+    const repo = new RepositorioSuscripcionesPushPg(pool);
+    try {
+      await repo.guardar(idUsuario, { endpoint, keys: { p256dh: "clave-publica-1", auth: "secreto-1" } });
+      await repo.guardar(idUsuario, { endpoint, keys: { p256dh: "clave-publica-2", auth: "secreto-2" } });
+      expect(await repo.listar(idUsuario)).toEqual([{ endpoint, keys: { p256dh: "clave-publica-2", auth: "secreto-2" } }]);
+      await repo.eliminar(endpoint);
+      expect(await repo.listar(idUsuario)).toEqual([]);
+    } finally {
+      await repo.eliminar(endpoint);
     }
   });
 
