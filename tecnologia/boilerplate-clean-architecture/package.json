@@ -5,10 +5,10 @@
   "description": "RimayPet: monolito modular con Clean Architecture (corte vertical de Alertas).",
   "type": "module",
   "scripts": {
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "demo": "node src/demo.ts",
-    "api": "node src/api.ts",
-    "trabajador": "node src/trabajador.ts",
+    "api": "node --env-file-if-exists=.env src/api.ts",
+    "trabajador": "node --env-file-if-exists=.env src/trabajador.ts",
     "claves:desarrollo": "node scripts/crear-claves-desarrollo.mjs"
   },
   "engines": {
