@@ -1,0 +1,116 @@
+
+> rimaypet-boilerplate-clean-architecture@0.1.0 test
+> node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand src/pruebas/postgresql.pruebas.ts
+
+(node:352) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+--------------------------------------------|---------|----------|---------|---------|-------------------------
+File                                        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s       
+--------------------------------------------|---------|----------|---------|---------|-------------------------
+All files                                   |   47.98 |    36.37 |   52.35 |    51.1 |                         
+ src                                        |    11.6 |    10.31 |   12.28 |    12.2 |                         
+  api.ts                                    |       0 |        0 |       0 |       0 | 14-185                  
+  composicion.ts                            |   44.82 |    33.33 |      50 |   46.66 | 38-52,78-79,85-87,93-97 
+  trabajador.ts                             |       0 |        0 |       0 |       0 | 5-25                    
+ src/compartido/bd                          |   71.87 |       60 |     100 |   68.96 |                         
+  migraciones.ts                            |   70.96 |       60 |     100 |   67.85 | 34-43                   
+  pool.ts                                   |     100 |      100 |     100 |     100 |                         
+ src/compartido/eventos                     |   54.13 |    52.77 |   43.18 |   59.09 |                         
+  bandeja-memoria.ts                        |       0 |        0 |       0 |       0 | 5-27                    
+  bandeja-pg.ts                             |   65.38 |    66.66 |    37.5 |   65.38 | 39-55,94-95,100-126     
+  despachador.ts                            |      50 |       50 |     100 |      50 | 26-37                   
+  evento.ts                                 |     100 |      100 |     100 |     100 |                         
+  idempotencia-pg.ts                        |     100 |      100 |     100 |     100 |                         
+  idempotencia.ts                           |       0 |      100 |       0 |       0 | 7-12                    
+  listener-cache-postgres.ts                |   77.77 |       70 |      80 |   93.75 | 22                      
+  unidad-de-trabajo-pg.ts                   |   90.47 |      100 |   66.66 |      95 | 18                      
+  unidad-de-trabajo.ts                      |       0 |      100 |       0 |       0 | 18-30                   
+ src/modulos/alertas                        |     100 |       75 |     100 |     100 |                         
+  index.ts                                  |     100 |       75 |     100 |     100 | 15                      
+ src/modulos/alertas/aplicacion             |   62.06 |    41.93 |   81.81 |   72.34 |                         
+  casos-de-uso.ts                           |   62.06 |    41.93 |   81.81 |   72.34 | 37-42,85-93             
+ src/modulos/alertas/dominio                |   64.86 |    71.42 |   66.66 |   81.81 |                         
+  errores.ts                                |       0 |      100 |       0 |       0 | 2-8                     
+  radio-busqueda.ts                         |   83.33 |    66.66 |     100 |   83.33 | 10                      
+  reporte.ts                                |   78.94 |    66.66 |     100 |     100 | 28-35                   
+  ubicacion.ts                              |   66.66 |       80 |     100 |     100 | 7-8                     
+ src/modulos/alertas/infraestructura        |   65.38 |    53.57 |      70 |   67.56 |                         
+  cache-estado-memoria.ts                   |   84.21 |     62.5 |     100 |      80 | 13-14                   
+  consulta-mascotas-perfiles.ts             |     100 |      100 |     100 |     100 |                         
+  notificador-cache-estado-pg.ts            |   66.66 |       50 |     100 |     100 | 7                       
+  repositorio-reportes-memoria.ts           |       0 |        0 |       0 |       0 | 6-21                    
+  repositorio-reportes-pg.ts                |    87.5 |       75 |     100 |     100 | 19,33-36                
+ src/modulos/alertas/presentacion           |      44 |    36.36 |      80 |   33.33 |                         
+  controlador-alertas.ts                    |      44 |    36.36 |      80 |   33.33 | 14,16,20-24,28-34       
+ src/modulos/identidad                      |   66.66 |      100 |      50 |   66.66 |                         
+  index.ts                                  |   66.66 |      100 |      50 |   66.66 | 16                      
+ src/modulos/identidad/aplicacion           |   85.41 |     62.5 |     100 |   94.73 |                         
+  casos-de-uso.ts                           |   85.41 |     62.5 |     100 |   94.73 | 29-30                   
+ src/modulos/identidad/dominio              |   85.71 |       75 |     100 |     100 |                         
+  contrasena.ts                             |   66.66 |       75 |     100 |     100 | 6                       
+  correo-electronico.ts                     |      75 |       75 |     100 |     100 | 7                       
+  errores.ts                                |     100 |      100 |     100 |     100 |                         
+  usuario.ts                                |     100 |       75 |     100 |     100 | 17                      
+ src/modulos/identidad/infraestructura      |   42.69 |    27.65 |   51.42 |   52.77 |                         
+  emisor-tokens-jose.ts                     |      50 |        0 |      75 |   57.14 | 26-28                   
+  hasheador-argon2id.ts                     |     100 |      100 |     100 |     100 |                         
+  repositorios-memoria.ts                   |       0 |        0 |       0 |       0 | 6-56                    
+  repositorios-pg.ts                        |   82.85 |    59.09 |     100 |     100 | 8-15,24-38,43-49        
+  tokens-renovacion.ts                      |     100 |      100 |     100 |     100 |                         
+ src/modulos/identidad/presentacion         |   62.74 |     40.9 |   85.71 |   68.75 |                         
+  controlador-identidad.ts                  |    73.8 |       50 |     100 |   80.76 | 29,41,49-51             
+  filtro-autenticacion.ts                   |   11.11 |        0 |      50 |   16.66 | 10-14                   
+ src/modulos/mensajeria                     |       0 |      100 |     100 |       0 |                         
+  index.ts                                  |       0 |      100 |     100 |       0 | 3                       
+ src/modulos/notificaciones                 |     100 |       50 |     100 |     100 |                         
+  index.ts                                  |     100 |       50 |     100 |     100 | 20                      
+ src/modulos/notificaciones/aplicacion      |   92.85 |      100 |      80 |   88.88 |                         
+  casos-de-uso.ts                           |     100 |      100 |     100 |     100 |                         
+  suscripciones.ts                          |      50 |      100 |      50 |      50 | 7                       
+ src/modulos/notificaciones/infraestructura |   39.39 |       30 |   46.66 |    42.3 |                         
+  repositorio-suscripciones-memoria.ts      |       0 |        0 |       0 |       0 | 5-13                    
+  repositorio-suscripciones-pg.ts           |     100 |      100 |     100 |     100 |                         
+  servicio-push-simulado.ts                 |     100 |      100 |     100 |     100 |                         
+  servicio-web-push.ts                      |   14.28 |        0 |       0 |   15.38 | 16-39                   
+ src/modulos/notificaciones/presentacion    |   28.57 |        0 |      50 |   33.33 |                         
+  controlador-notificaciones.ts             |   28.57 |        0 |      50 |   33.33 | 14-17                   
+ src/modulos/perfiles                       |   83.33 |    41.66 |      70 |   83.33 |                         
+  index.ts                                  |   83.33 |    41.66 |      70 |   83.33 | 29,34-35                
+ src/modulos/perfiles/aplicacion            |   37.93 |     5.55 |      70 |   43.47 |                         
+  casos-de-uso.ts                           |   37.93 |     5.55 |      70 |   43.47 | 28-30,39-44,52-55       
+ src/modulos/perfiles/dominio               |   77.27 |    76.92 |      80 |   81.25 |                         
+  errores.ts                                |       0 |      100 |       0 |       0 | 2                       
+  propietario.ts                            |   86.66 |       75 |     100 |      90 | 27                      
+  radio-alerta.ts                           |      80 |       80 |     100 |      80 | 10                      
+ src/modulos/perfiles/infraestructura       |   48.48 |    47.61 |   46.66 |   51.72 |                         
+  distancia.ts                              |       0 |      100 |       0 |       0 | 3-6                     
+  repositorio-perfiles-memoria.ts           |       0 |        0 |       0 |       0 | 6-16                    
+  repositorio-perfiles-pg.ts                |     100 |    83.33 |     100 |     100 | 30-38                   
+ src/modulos/perfiles/presentacion          |    3.44 |        0 |      20 |       4 |                         
+  controlador-perfiles.ts                   |    3.44 |        0 |      20 |       4 | 11-46                   
+ src/modulos/publicaciones                  |     100 |       75 |     100 |     100 |                         
+  index.ts                                  |     100 |       75 |     100 |     100 | 16                      
+ src/modulos/publicaciones/aplicacion       |   82.97 |    69.23 |      75 |   84.84 |                         
+  casos-de-uso.ts                           |   82.97 |    69.23 |      75 |   84.84 | 40-44,68                
+ src/modulos/publicaciones/dominio          |      75 |    73.68 |     100 |   84.61 |                         
+  publicacion.ts                            |      75 |    73.68 |     100 |   84.61 | 32,34                   
+ src/modulos/publicaciones/infraestructura  |   33.03 |       30 |   37.14 |   30.76 |                         
+  almacen-medios.ts                         |    9.43 |    10.52 |   11.11 |    4.87 | 16-83                   
+  cache-feed-memoria.ts                     |   90.47 |    66.66 |     100 |   81.81 | 15-16                   
+  notificador-cache-feed-memoria.ts         |       0 |        0 |       0 |       0 |                         
+  notificador-cache-feed-pg.ts              |   66.66 |       50 |     100 |     100 | 7                       
+  repositorio-publicaciones-memoria.ts      |       0 |        0 |       0 |       0 | 7-18                    
+  repositorio-publicaciones-pg.ts           |   68.75 |    68.75 |   83.33 |   84.61 | 27-28                   
+ src/modulos/publicaciones/presentacion     |   51.42 |    41.37 |   66.66 |      50 |                         
+  controlador-publicaciones.ts              |   51.42 |    41.37 |   66.66 |      50 | 16,20-24,31-41          
+--------------------------------------------|---------|----------|---------|---------|-------------------------
+Jest: Coverage for lines (0%) does not meet "D:\Laboratorio de Arquitectura de Software\RimayPet\tecnologia\boilerplate-clean-architecture\src\modulos\perfiles\dominio\errores.ts" threshold (80%)
+Jest: Coverage for lines (0%) does not meet "D:\Laboratorio de Arquitectura de Software\RimayPet\tecnologia\boilerplate-clean-architecture\src\modulos\alertas\dominio\errores.ts" threshold (80%)
+Jest: Coverage for lines (43.47%) does not meet "D:\Laboratorio de Arquitectura de Software\RimayPet\tecnologia\boilerplate-clean-architecture\src\modulos\perfiles\aplicacion\casos-de-uso.ts" threshold (80%)
+Jest: Coverage for lines (72.34%) does not meet "D:\Laboratorio de Arquitectura de Software\RimayPet\tecnologia\boilerplate-clean-architecture\src\modulos\alertas\aplicacion\casos-de-uso.ts" threshold (80%)
+Jest: Coverage for lines (50%) does not meet "D:\Laboratorio de Arquitectura de Software\RimayPet\tecnologia\boilerplate-clean-architecture\src\modulos\notificaciones\aplicacion\suscripciones.ts" threshold (80%)
+Test Suites: 1 passed, 1 total
+Tests:       16 passed, 16 total
+Snapshots:   0 total
+Time:        5.86 s
+Ran all test suites matching src/pruebas/postgresql.pruebas.ts.
