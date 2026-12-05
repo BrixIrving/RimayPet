@@ -1,0 +1,123 @@
+# npm audit report
+
+glob  <=14.0.5
+Severity: moderate
+Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal - https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
+Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces - https://github.com/advisories/GHSA-c6wh-w8c3-cv3g
+Depends on vulnerable versions of minimatch
+fix available via `npm audit fix --force`
+Will install jest@30.5.2, which is outside the stated dependency range
+node_modules/@jest/core/node_modules/glob
+node_modules/@jest/reporters/node_modules/test-exclude/node_modules/glob
+node_modules/glob
+node_modules/jest-config/node_modules/test-exclude/node_modules/glob
+node_modules/jest-runner/node_modules/glob
+node_modules/jest-runtime/node_modules/test-exclude/node_modules/glob
+node_modules/jest-snapshot/node_modules/glob
+  @jest/reporters  >=25.1.0
+  Depends on vulnerable versions of @jest/transform
+  Depends on vulnerable versions of glob
+  node_modules/@jest/reporters
+    @jest/core  >=25.1.0
+    Depends on vulnerable versions of @jest/reporters
+    Depends on vulnerable versions of @jest/transform
+    Depends on vulnerable versions of jest-config
+    Depends on vulnerable versions of jest-resolve-dependencies
+    Depends on vulnerable versions of jest-runner
+    Depends on vulnerable versions of jest-runtime
+    Depends on vulnerable versions of jest-snapshot
+    node_modules/@jest/core
+      jest  30.0.0-alpha.1 - 30.4.2
+      Depends on vulnerable versions of @jest/core
+      Depends on vulnerable versions of jest-cli
+      node_modules/jest
+  jest-config  >=25.1.0
+  Depends on vulnerable versions of babel-jest
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of jest-circus
+  Depends on vulnerable versions of jest-runner
+  node_modules/jest-config
+    jest-cli  30.0.0-alpha.1 - 30.4.2
+    Depends on vulnerable versions of @jest/core
+    Depends on vulnerable versions of jest-config
+    node_modules/jest-cli
+  jest-runtime  >=25.1.0
+  Depends on vulnerable versions of @jest/globals
+  Depends on vulnerable versions of @jest/transform
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of jest-snapshot
+  node_modules/jest-runtime
+    jest-circus  >=27.0.0-next.0
+    Depends on vulnerable versions of @jest/expect
+    Depends on vulnerable versions of jest-runtime
+    Depends on vulnerable versions of jest-snapshot
+    node_modules/jest-circus
+    jest-runner  >=27.0.0-next.0
+    Depends on vulnerable versions of @jest/transform
+    Depends on vulnerable versions of jest-runtime
+    node_modules/jest-runner
+  test-exclude  >=5.2.0
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of glob
+  Depends on vulnerable versions of minimatch
+  node_modules/@jest/core/node_modules/test-exclude
+  node_modules/@jest/reporters/node_modules/test-exclude
+  node_modules/jest-config/node_modules/test-exclude
+  node_modules/jest-runner/node_modules/test-exclude
+  node_modules/jest-runtime/node_modules/test-exclude
+  node_modules/jest-snapshot/node_modules/test-exclude
+  node_modules/test-exclude
+    babel-plugin-istanbul  >=5.1.2
+    Depends on vulnerable versions of test-exclude
+    Depends on vulnerable versions of test-exclude
+    node_modules/@jest/core/node_modules/babel-plugin-istanbul
+    node_modules/@jest/reporters/node_modules/babel-plugin-istanbul
+    node_modules/babel-plugin-istanbul
+    node_modules/jest-config/node_modules/babel-plugin-istanbul
+    node_modules/jest-runner/node_modules/babel-plugin-istanbul
+    node_modules/jest-runtime/node_modules/babel-plugin-istanbul
+    node_modules/jest-snapshot/node_modules/babel-plugin-istanbul
+      @jest/transform  >=25.1.0
+      Depends on vulnerable versions of babel-plugin-istanbul
+      Depends on vulnerable versions of babel-plugin-istanbul
+      node_modules/@jest/core/node_modules/@jest/transform
+      node_modules/@jest/reporters/node_modules/@jest/transform
+      node_modules/@jest/transform
+      node_modules/jest-config/node_modules/@jest/transform
+      node_modules/jest-runner/node_modules/@jest/transform
+      node_modules/jest-runtime/node_modules/@jest/transform
+      node_modules/jest-snapshot/node_modules/@jest/transform
+        jest-snapshot  >=27.0.0-next.0
+        Depends on vulnerable versions of @jest/transform
+        node_modules/jest-snapshot
+          @jest/expect  *
+          Depends on vulnerable versions of jest-snapshot
+          node_modules/@jest/expect
+            @jest/globals  >=28.0.0-alpha.0
+            Depends on vulnerable versions of @jest/expect
+            node_modules/@jest/globals
+          jest-resolve-dependencies  >=27.0.0-next.0
+          Depends on vulnerable versions of jest-snapshot
+          node_modules/jest-resolve-dependencies
+      babel-jest  >=25.1.0
+      Depends on vulnerable versions of @jest/transform
+      Depends on vulnerable versions of babel-plugin-istanbul
+      node_modules/jest-config/node_modules/babel-jest
+
+minimatch  7.0.0 - 11.0.7
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+fix available via `npm audit fix --force`
+Will install jest@30.5.2, which is outside the stated dependency range
+node_modules/glob/node_modules/minimatch
+node_modules/minimatch
+
+18 moderate severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+npm_audit_exit_code=1

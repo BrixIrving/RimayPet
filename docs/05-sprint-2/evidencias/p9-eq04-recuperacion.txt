@@ -1,0 +1,8 @@
+boilerplate-clean-architecture-api-a-1
+post_kill_state=exited restart_policy=unless-stopped
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 
+ Container boilerplate-clean-architecture-api-a-1 Starting 
+ Container boilerplate-clean-architecture-api-a-1 Started 
+manual_recovery_status=healthy seconds=6.003

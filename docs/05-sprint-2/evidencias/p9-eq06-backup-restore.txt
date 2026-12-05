@@ -1,0 +1,12 @@
+ORIGINAL:
+usuarios=2009
+reportes=613
+publicaciones=2
+outbox=2625
+RESTAURADA:
+usuarios=2009
+reportes=613
+publicaciones=2
+outbox=2625
+dump_restore_seconds=12.125
+temporary_database_and_dump_removed=true

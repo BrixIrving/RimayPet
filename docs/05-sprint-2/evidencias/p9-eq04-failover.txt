@@ -1,0 +1,8 @@
+base=http://localhost:8081
+concurrencia=20
+solicitudes=7914
+fallidas=237
+porcentaje_fallidas=2.995
+p95_ms=182
+kill_api_a=2026-12-05T21:43:12.754Z
+recuperacion_api_a_segundos=NO_RECUPERADA

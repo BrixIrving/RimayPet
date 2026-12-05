@@ -1,0 +1,8 @@
+base=http://localhost:8081
+concurrencia=20
+solicitudes=3404
+fallidas=59
+porcentaje_fallidas=1.733
+p95_ms=190
+inicio=2026-12-05T21:57:40.970Z
+fin=2026-12-05T21:58:13.138Z

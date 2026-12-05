@@ -4,11 +4,11 @@ Ejecutar comandos desde `tecnologia/boilerplate-clean-architecture`, salvo que s
 
 ## EQ-01 — Carga y caída de réplica
 
-1. Levantar `docker compose up --build -d` y confirmar `docker compose ps` con `api-a`, `api-b`, `caddy`, `worker` y `postgres` saludables.
+1. Generar claves de desarrollo no versionadas con `npm run claves:desarrollo`. Levantar `docker compose up --build -d` y confirmar `docker compose ps` con `api-a`, `api-b`, `caddy`, `worker` y `postgres` saludables. Los servicios en Compose deben usar `DATABASE_URL` con host `postgres`, no `localhost`.
 2. Desde una máquina distinta del host de la API: `k6 run k6/smoke.js` y `k6 run k6/carga-progresiva.js`; recopilar `docker stats --no-stream` por separado para contenedores API y PostgreSQL.
 3. Mientras k6 mantiene carga: `docker kill boilerplate-clean-architecture-api-a-1` (confirmar el nombre real con `docker compose ps --format json`); observar `/health/ready`, errores y reparto hasta que Compose reinicie el servicio. Registrar hora de kill, exclusión y recuperación.
 
-En P9 no se ejecutó `docker kill`: la precondición no se cumplía. El estado de Compose consultado solo contenía PostgreSQL.
+P9 sí ejecutó la caída bajo carga con Caddy en el puerto alternativo 8081. Resultado: 3318 solicitudes, 41 fallidas (1,236 %), p95 195 ms. El contenedor no se reinició automáticamente con `restart: unless-stopped` después de `docker kill`; el procedimiento `scripts/p9-eq04-recovery.ps1` lo reinició con Compose y midió readiness en 6,003 s. Se conservan en la plantilla los primeros intentos y sus salidas, incluidas las fallidas.
 
 ## EQ-02 — Caché del feed
 
@@ -28,11 +28,12 @@ No ejecutado porque `api-a`, `api-b` y Caddy no estaban iniciados en el entorno 
 
 - Recuperación del worker: usar las pruebas de PostgreSQL `npm test -- --runInBand src/pruebas/postgresql.pruebas.ts`. Se ejecutaron en P9 y pasaron los casos de reintento, recuperación y dos workers.
 - Push simulado: `npm test -- --runInBand src/pruebas/notificaciones.pruebas.ts`; valida error 503 temporal y limpieza de suscripción 410 sin conectarse a un proveedor externo.
-- Caída operativa: con Compose saludable, crear una alerta bajo `SIMULAR_PUSH_CAIDO=true` (según configuración del proyecto), comprobar que la API contesta, inspeccionar el evento pendiente, reiniciar `worker` y confirmar entrega única. Medir p95 de POST y anotar intentos hasta fallo final. La revisión P9 ejecutó la batería automatizada, no una caída de contenedor bajo carga.
+- Caída operativa del worker: `& .\scripts\p9-worker-recovery.ps1`; prueba real en Compose detiene el worker, comprueba health 200, inserta un evento `UsuarioRegistrado` aislado y mide hasta procesarlo tras reiniciar.
+- Push simulado: `& .\scripts\p9-push-outage.ps1` intenta forzar errores en el worker. La salida P9 registró `procesado|0`, por lo que no demuestra que el adaptador push recibiera la llamada; investigar/ajustar los destinatarios o el evento antes de usarla como prueba de outage. Los cinco reintentos sí están verificados por `src/pruebas/postgresql.pruebas.ts`. No se midió p95 de POST bajo fallo push.
 
 ## EQ-06 — Restauración de respaldo
 
-Antes de probar, habilitar el job de respaldo y elegir una base aislada con espacio suficiente. Crear un dump con `docker compose exec -T postgres pg_dump -U postgres -Fc rimaypet > rimaypet-eq06.dump`; cronometrar `docker compose exec -T postgres createdb -U postgres rimaypet_restore` y `docker compose exec -T postgres pg_restore -U postgres -d rimaypet_restore < rimaypet-eq06.dump`; verificar migraciones y conteos funcionales. Registrar antigüedad del último dump como RPO y el tiempo hasta health-ready como RTO. Borrar luego el dump de prueba y la base aislada conforme a la política local.
+Ejecutar `& .\scripts\p9-eq06-backup-restore.ps1`: crea un dump completo temporal dentro del contenedor PostgreSQL, restaura a `rimaypet_eq06_restore`, compara conteos operativos y elimina dump/base temporales. P9 midió 12,125 s y coincidencia de los conteos muestreados. Esto acredita la mecánica de restore/RTO local, no la existencia de respaldo nocturno ni el RPO de 24 h.
 
 Este procedimiento solo se podrá ejecutar tras configurar y tener un respaldo real. En P9 no había respaldo/Object Storage configurado, por lo que no se intentó presentar un dump ad hoc como recuperación ante desastre.
 
@@ -52,4 +53,4 @@ Ejecutar `npm test -- --runInBand src/pruebas/alertas-casos-de-uso.pruebas.ts sr
 
 ## EQ-10 — Reconstrucción de entorno
 
-En host limpio con Docker Compose instalado y secretos preparados fuera del repositorio: `docker compose config --quiet`; `docker compose up --build -d`; `docker compose ps`; esperar readiness, correr migraciones y `npm test -- --runInBand src/pruebas/api.pruebas.ts src/pruebas/postgresql.pruebas.ts`. Cronometrar desde configuración limpia hasta todas las comprobaciones de salud. No ejecutar sobre un volumen de producción. P9 solo construyó la imagen Docker; no hubo host limpio ni entorno completo listo, por lo que EQ-10 queda sin medir.
+Ejecutar `& .\scripts\p9-reconstruccion.ps1`: crea un proyecto Compose y volumen nuevos, usa puertos aislados, espera `/health/ready`, verifica las siete migraciones y limpia exclusivamente el proyecto/volúmenes temporales al salir. P9 llegó a readiness en 19,626 s. El ensayo usó Docker Desktop y claves de desarrollo; repetir en Oracle/host limpio para validar infraestructura y secretos de producción.

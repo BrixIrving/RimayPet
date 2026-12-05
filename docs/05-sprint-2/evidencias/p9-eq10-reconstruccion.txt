@@ -1,0 +1,125 @@
+ Image rimaypet:dev Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 655B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 435B 0.0s done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:24-slim
+#3 DONE 1.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 73B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 8.68kB 0.0s done
+#5 DONE 0.0s
+
+#6 [deps 1/4] FROM docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
+#6 resolve docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f 0.0s done
+#6 DONE 0.0s
+
+#7 [deps 3/4] COPY package*.json ./
+#7 CACHED
+
+#8 [deps 4/4] RUN npm ci --omit=dev
+#8 CACHED
+
+#9 [stage-1 3/6] COPY --from=deps /app/node_modules ./node_modules
+#9 CACHED
+
+#10 [stage-1 4/6] COPY package.json openapi.yaml ./
+#10 CACHED
+
+#11 [deps 2/4] WORKDIR /app
+#11 CACHED
+
+#12 [stage-1 5/6] COPY src ./src
+#12 CACHED
+
+#13 [stage-1 6/6] COPY migrations ./migrations
+#13 CACHED
+
+#14 exporting to image
+#14 exporting layers done
+#14 exporting manifest sha256:0ae1e24e182feaa8606922badd849ea674a928f5f3c4e3b80c04af562273b8b8 0.0s done
+#14 exporting config sha256:365ed6bdbc3405633012c52cdf6012a9b71f9f97f93f8d4618bb51d85334f3ae 0.0s done
+#14 exporting attestation manifest sha256:ff721e6e2bb0c25540985074bba6c9223431fb3c7e60f8d13eca29c809cd98cc 0.0s done
+#14 exporting manifest list sha256:dfc0d4593eb8e49d705805cc0767fba0f355c841e385b4cdaff16af92af4e417 0.0s done
+#14 naming to docker.io/library/rimaypet:dev done
+#14 unpacking to docker.io/library/rimaypet:dev done
+#14 DONE 0.2s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+ Image rimaypet:dev Built 
+ Volume rimaypet-eq10-165631_localmedia Creating 
+ Volume rimaypet-eq10-165631_pgdata Creating 
+ Network rimaypet-eq10-165631_default Creating 
+ Volume rimaypet-eq10-165631_pgdata Created 
+ Volume rimaypet-eq10-165631_localmedia Created 
+ Network rimaypet-eq10-165631_default Created 
+ Container rimaypet-eq10-165631-postgres-1 Creating 
+ Container rimaypet-eq10-165631-postgres-1 Created 
+ Container rimaypet-eq10-165631-api-b-1 Creating 
+ Container rimaypet-eq10-165631-api-a-1 Creating 
+ Container rimaypet-eq10-165631-api-b-1 Created 
+ Container rimaypet-eq10-165631-api-a-1 Created 
+ Container rimaypet-eq10-165631-worker-1 Creating 
+ Container rimaypet-eq10-165631-caddy-1 Creating 
+ Container rimaypet-eq10-165631-worker-1 Created 
+ Container rimaypet-eq10-165631-caddy-1 Created 
+ Container rimaypet-eq10-165631-postgres-1 Starting 
+ Container rimaypet-eq10-165631-postgres-1 Started 
+ Container rimaypet-eq10-165631-postgres-1 Waiting 
+ Container rimaypet-eq10-165631-postgres-1 Healthy 
+ Container rimaypet-eq10-165631-api-b-1 Starting 
+ Container rimaypet-eq10-165631-api-a-1 Starting 
+ Container rimaypet-eq10-165631-api-b-1 Started 
+ Container rimaypet-eq10-165631-api-b-1 Waiting 
+ Container rimaypet-eq10-165631-api-a-1 Started 
+ Container rimaypet-eq10-165631-worker-1 Starting 
+ Container rimaypet-eq10-165631-api-a-1 Waiting 
+ Container rimaypet-eq10-165631-worker-1 Started 
+ Container rimaypet-eq10-165631-api-b-1 Healthy 
+ Container rimaypet-eq10-165631-api-a-1 Healthy 
+ Container rimaypet-eq10-165631-caddy-1 Starting 
+ Container rimaypet-eq10-165631-caddy-1 Started 
+NAME                              IMAGE                    COMMAND                  SERVICE    CREATED          STATUS                    PORTS
+rimaypet-eq10-165631-api-a-1      rimaypet:dev             "docker-entrypoint.s…"   api-a      16 seconds ago   Up 8 seconds (healthy)    3000/tcp
+rimaypet-eq10-165631-api-b-1      rimaypet:dev             "docker-entrypoint.s…"   api-b      16 seconds ago   Up 8 seconds (healthy)    3000/tcp
+rimaypet-eq10-165631-caddy-1      caddy:2                  "caddy run --config …"   caddy      15 seconds ago   Up 2 seconds              0.0.0.0:8283->80/tcp, [::]:8283->80/tcp
+rimaypet-eq10-165631-postgres-1   postgis/postgis:19-3.7   "docker-entrypoint.s…"   postgres   16 seconds ago   Up 14 seconds (healthy)   0.0.0.0:5643->5432/tcp, [::]:5643->5432/tcp
+rimaypet-eq10-165631-worker-1     rimaypet:dev             "docker-entrypoint.s…"   worker     15 seconds ago   Up 8 seconds              3000/tcp
+7
+reconstruction_status=ready seconds=19.626
+ Container rimaypet-eq10-165631-caddy-1 Stopping 
+ Container rimaypet-eq10-165631-worker-1 Stopping 
+ Container rimaypet-eq10-165631-caddy-1 Stopped 
+ Container rimaypet-eq10-165631-caddy-1 Removing 
+ Container rimaypet-eq10-165631-caddy-1 Removed 
+ Container rimaypet-eq10-165631-api-b-1 Stopping 
+ Container rimaypet-eq10-165631-worker-1 Stopped 
+ Container rimaypet-eq10-165631-worker-1 Removing 
+ Container rimaypet-eq10-165631-worker-1 Removed 
+ Container rimaypet-eq10-165631-api-a-1 Stopping 
+ Container rimaypet-eq10-165631-api-b-1 Stopped 
+ Container rimaypet-eq10-165631-api-b-1 Removing 
+ Container rimaypet-eq10-165631-api-b-1 Removed 
+ Container rimaypet-eq10-165631-api-a-1 Stopped 
+ Container rimaypet-eq10-165631-api-a-1 Removing 
+ Container rimaypet-eq10-165631-api-a-1 Removed 
+ Container rimaypet-eq10-165631-postgres-1 Stopping 
+ Container rimaypet-eq10-165631-postgres-1 Stopped 
+ Container rimaypet-eq10-165631-postgres-1 Removing 
+ Container rimaypet-eq10-165631-postgres-1 Removed 
+ Volume rimaypet-eq10-165631_localmedia Removing 
+ Volume rimaypet-eq10-165631_pgdata Removing 
+ Network rimaypet-eq10-165631_default Removing 
+ Volume rimaypet-eq10-165631_localmedia Removed 
+ Volume rimaypet-eq10-165631_pgdata Removed 
+ Network rimaypet-eq10-165631_default Removed 
+isolated_project_cleanup_exit=0

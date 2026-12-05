@@ -1,0 +1,22 @@
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-api-a-1 Running 
+ Container boilerplate-clean-architecture-worker-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 
+ Container boilerplate-clean-architecture-worker-1 Stopping 
+ Container boilerplate-clean-architecture-worker-1 Stopped 
+INSERT 0 1
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-api-a-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 
+ Container boilerplate-clean-architecture-worker-1 Starting 
+ Container boilerplate-clean-architecture-worker-1 Started 
+api_health_during_worker_outage=200
+estado_antes_reinicio=pendiente
+estado_despues_reinicio=procesado propietarios_creados=1 evento_procesado_unico=1 seconds=2.005 event_id=p9-eq05-20261205170510
+ Container boilerplate-clean-architecture-api-a-1 Running 
+ Container boilerplate-clean-architecture-worker-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 
