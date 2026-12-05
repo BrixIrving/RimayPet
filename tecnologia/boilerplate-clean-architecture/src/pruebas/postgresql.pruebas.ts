@@ -37,6 +37,41 @@ suite("Integración PostgreSQL y PostGIS", () => {
     expect(Number(resultado.rows[0].eventos)).toBe(0);
   });
 
+  test("CA-ALE-06: Idempotency-Key concurrente crea un solo reporte y un solo evento", async () => {
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, new ServicioPushSimulado());
+    const idPropietario = `ale-${randomUUID()}`;
+    const clave = `idempotencia-${randomUUID()}`;
+    let idMascota: string | undefined;
+    let idReporte: string | undefined;
+    try {
+      await app.perfiles.crearPropietario(idPropietario, "Prueba");
+      idMascota = (await app.perfiles.registrarMascota(idPropietario, "Luna", "perro")).id;
+      const cuerpo = { idMascota, latitud: -13.16, longitud: -74.22, radioKm: 3 };
+      const [a, b] = await Promise.all([
+        app.alertas.controlador.postAlerta(idPropietario, cuerpo, clave),
+        app.alertas.controlador.postAlerta(idPropietario, cuerpo, clave),
+      ]);
+      expect(a.estado).toBe(201);
+      expect(b.estado).toBe(201);
+      idReporte = (a.cuerpo as { id: string }).id;
+      expect((b.cuerpo as { id: string }).id).toBe(idReporte);
+      const cantidades = await pool.query(
+        `SELECT (SELECT count(*) FROM alertas.reportes WHERE clave_idempotencia = $1) AS reportes,
+                (SELECT count(*) FROM compartido.bandeja_salida WHERE tipo = 'MascotaPerdidaReportada' AND datos->>'idReporte' = $2) AS eventos`,
+        [clave, idReporte],
+      );
+      expect(cantidades.rows[0]).toEqual({ reportes: "1", eventos: "1" });
+    } finally {
+      if (idReporte) {
+        await pool.query("DELETE FROM compartido.bandeja_salida WHERE datos->>'idReporte' = $1", [idReporte]);
+        await pool.query("DELETE FROM alertas.reportes WHERE id = $1", [idReporte]);
+      }
+      if (idMascota) await pool.query("DELETE FROM perfiles.mascotas WHERE id = $1", [idMascota]);
+      await pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [idPropietario]);
+      await app.pool.end();
+    }
+  });
+
   test("CA-PER-05: ST_DWithin aplica el menor radio del reporte y del usuario", async () => {
     const id = `prueba-${randomUUID()}`;
     const repo = new RepositorioPerfilesPg(pool);

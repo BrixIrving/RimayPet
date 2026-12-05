@@ -15,14 +15,18 @@ const columnas = `id, id_mascota, id_propietario, nombre_mascota, descripcion, S
 export class RepositorioReportesPg implements RepositorioReportes {
   #pool: Pool;
   constructor(pool: Pool) { this.#pool = pool; }
-  async guardar(r: ReporteMascotaPerdida, tx: ContextoTx): Promise<void> {
+  async guardar(r: ReporteMascotaPerdida, tx: ContextoTx, claveIdempotencia?: string): Promise<void> {
     if (!tx.consulta) throw new Error("RepositorioReportesPg requiere una UnidadDeTrabajo PostgreSQL.");
     await tx.consulta(
-      `INSERT INTO alertas.reportes (id, id_mascota, id_propietario, nombre_mascota, descripcion, ubicacion, radio_km, estado)
-       VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($6, $7), 4326)::geography, $8, $9)
+      `INSERT INTO alertas.reportes (id, id_mascota, id_propietario, nombre_mascota, descripcion, ubicacion, radio_km, estado, clave_idempotencia)
+       VALUES ($1, $2, $3, $4, $5, ST_SetSRID(ST_MakePoint($6, $7), 4326)::geography, $8, $9, $10)
        ON CONFLICT (id) DO UPDATE SET descripcion = EXCLUDED.descripcion, ubicacion = EXCLUDED.ubicacion, radio_km = EXCLUDED.radio_km, estado = EXCLUDED.estado`,
-      [r.id, r.idMascota, r.idPropietario, r.nombreMascota, r.descripcion, r.ubicacion.longitud, r.ubicacion.latitud, r.radio.km, r.estado],
+      [r.id, r.idMascota, r.idPropietario, r.nombreMascota, r.descripcion, r.ubicacion.longitud, r.ubicacion.latitud, r.radio.km, r.estado, claveIdempotencia ?? null],
     );
+  }
+  async buscarPorClaveIdempotencia(idPropietario: string, clave: string): Promise<ReporteMascotaPerdida | null> {
+    const q = await this.#pool.query<FilaReporte>(`SELECT ${columnas} FROM alertas.reportes WHERE id_propietario = $1 AND clave_idempotencia = $2`, [idPropietario, clave]);
+    return q.rows[0] ? mapear(q.rows[0]) : null;
   }
   async buscarPorId(id: string): Promise<ReporteMascotaPerdida | null> {
     const q = await this.#pool.query<FilaReporte>(`SELECT ${columnas} FROM alertas.reportes WHERE id = $1`, [id]);

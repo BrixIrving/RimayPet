@@ -10,23 +10,37 @@ export interface Dependencias {
   repositorio: RepositorioReportes; mascotas: ConsultaMascotas; uow: UnidadDeTrabajo;
   generarId: () => string; ahora: () => string; cacheEstado?: CacheEstado; notificadorCache?: NotificadorCacheEstado;
 }
-export interface ReportarDto { idPropietario: string; idMascota: string; descripcion?: string; latitud: number; longitud: number; radioKm?: number; }
+export interface ReportarDto { idPropietario: string; idMascota: string; descripcion?: string; latitud: number; longitud: number; radioKm?: number; claveIdempotencia?: string; }
 
 /** HU04: reportar una mascota perdida. Guarda el reporte y el evento en la misma transacción. */
 export class ReportarMascotaPerdida {
   #d: Dependencias;
   constructor(d: Dependencias) { this.#d = d; }
   async ejecutar(dto: ReportarDto): Promise<{ id: string; estado: EstadoReporte }> {
+    const clave = dto.claveIdempotencia?.trim();
+    if (clave && this.#d.repositorio.buscarPorClaveIdempotencia) {
+      const existente = await this.#d.repositorio.buscarPorClaveIdempotencia(dto.idPropietario, clave);
+      if (existente) return { id: existente.id, estado: existente.estado };
+    }
     const mascota = await this.#d.mascotas.obtenerMascota(dto.idMascota);
     if (!mascota || mascota.idPropietario !== dto.idPropietario) throw new ErrorDeAutorizacion("La mascota no pertenece al usuario.");
     const reporte = ReporteMascotaPerdida.crear({ ...dto, id: this.#d.generarId(), nombreMascota: mascota.nombre });
-    await this.#d.uow.ejecutar(async (tx) => {
-      await this.#d.repositorio.guardar(reporte, tx);
-      tx.publicar(crearEvento("MascotaPerdidaReportada", {
-        idReporte: reporte.id, idPropietario: reporte.idPropietario, nombreMascota: reporte.nombreMascota,
-        latitud: reporte.ubicacion.latitud, longitud: reporte.ubicacion.longitud, radioKm: reporte.radio.km,
-      }, this.#d.generarId(), this.#d.ahora()));
-    });
+    try {
+      await this.#d.uow.ejecutar(async (tx) => {
+        await this.#d.repositorio.guardar(reporte, tx, clave);
+        tx.publicar(crearEvento("MascotaPerdidaReportada", {
+          idReporte: reporte.id, idPropietario: reporte.idPropietario, nombreMascota: reporte.nombreMascota,
+          latitud: reporte.ubicacion.latitud, longitud: reporte.ubicacion.longitud, radioKm: reporte.radio.km,
+        }, this.#d.generarId(), this.#d.ahora()));
+      });
+    } catch (error) {
+      const pgCode = (error as { code?: unknown })?.code;
+      if (clave && pgCode === "23505" && this.#d.repositorio.buscarPorClaveIdempotencia) {
+        const existente = await this.#d.repositorio.buscarPorClaveIdempotencia(dto.idPropietario, clave);
+        if (existente) return { id: existente.id, estado: existente.estado };
+      }
+      throw error;
+    }
     return { id: reporte.id, estado: reporte.estado };
   }
 }

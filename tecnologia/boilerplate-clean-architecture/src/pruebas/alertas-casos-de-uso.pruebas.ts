@@ -27,6 +27,15 @@ describe("Casos de uso de Alertas", () => {
     expect((await app.alertas.controlador.getEstado((r.cuerpo as { id: string }).id)).estado).toBe(200);
   });
 
+  test("CA-ALE-06: una clave repetida devuelve el reporte existente sin repetir el evento", async () => {
+    const { app, idMascota } = await escenario();
+    const primera = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos }, "clave-ale-06");
+    const segunda = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos }, "clave-ale-06");
+    expect(primera.estado).toBe(201);
+    expect(segunda.cuerpo).toEqual(primera.cuerpo);
+    expect(app.bandeja.pendientes(10).filter((x) => x.evento.tipo === "MascotaPerdidaReportada")).toHaveLength(1);
+  });
+
   test("CA-ALE-09: el estado público no devuelve descripción, propietario ni ubicación", async () => {
     const { app, idMascota } = await escenario();
     const reporte = await app.alertas.controlador.postAlerta("ana", { idMascota, ...datos, descripcion: "dato privado" });

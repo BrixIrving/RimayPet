@@ -136,7 +136,7 @@ export function crearServidor(app: AplicacionHttp): Express {
     responderControlador(res, req, await app.publicaciones.controlador.getFeed(res.locals.usuarioId as string, req.query.cursor, req.query.limit));
   });
   servidor.post("/api/v1/alerts", requerirAutenticacion, async (req, res) => {
-    responderControlador(res, req, await app.alertas.controlador.postAlerta(res.locals.usuarioId as string, req.body));
+    responderControlador(res, req, await app.alertas.controlador.postAlerta(res.locals.usuarioId as string, req.body, req.get("Idempotency-Key")));
   });
   servidor.get("/api/v1/alerts/:id/status", async (req, res) => {
     responderControlador(res, req, await app.alertas.controlador.getEstado(String(req.params.id)));

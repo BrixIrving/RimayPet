@@ -9,8 +9,10 @@ export class ControladorAlertas {
   constructor(reportar: ReportarMascotaPerdida, actualizar: ActualizarEstadoReporte, consultar: ConsultarEstado, avistamiento: RegistrarAvistamiento) {
     this.#reportar = reportar; this.#actualizar = actualizar; this.#consultar = consultar; this.#avistamiento = avistamiento;
   }
-  async postAlerta(idUsuario: string, cuerpo: any): Promise<Respuesta> {
-    try { return { estado: 201, cuerpo: await this.#reportar.ejecutar({ ...cuerpo, idPropietario: idUsuario }) }; }
+  async postAlerta(idUsuario: string, cuerpo: any, claveIdempotencia?: string): Promise<Respuesta> {
+    if (claveIdempotencia !== undefined && (claveIdempotencia.trim().length === 0 || claveIdempotencia.length > 255))
+      return { estado: 422, cuerpo: { type: "about:blank", title: "Datos no válidos", status: 422, detail: "Idempotency-Key debe contener entre 1 y 255 caracteres." } };
+    try { return { estado: 201, cuerpo: await this.#reportar.ejecutar({ ...cuerpo, idPropietario: idUsuario, claveIdempotencia }) }; }
     catch (e) { return this.#error(e); }
   }
   async patchEstado(idUsuario: string, idReporte: string, cuerpo: any): Promise<Respuesta> {

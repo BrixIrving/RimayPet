@@ -270,6 +270,12 @@ paths:
       tags: [Alertas]
       operationId: reportarMascotaPerdida
       summary: Crear un reporte de mascota perdida
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Clave opcional; repetirla para el mismo usuario devuelve el reporte ya creado.
+          schema: { type: string, minLength: 1, maxLength: 255 }
       requestBody:
         required: true
         content:

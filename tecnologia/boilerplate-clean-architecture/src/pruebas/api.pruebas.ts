@@ -50,6 +50,20 @@ describe("API HTTP de RimayPet", () => {
     expect(estado.status).toBe(200);
   });
 
+  test("CA-ALE-06: Idempotency-Key repetida devuelve el mismo reporte sin duplicar el evento", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const accessToken = await crearCuentaPara(app, "idempotencia-alerta@example.com");
+    const mascota = await request(servidor).post("/api/v1/pets").set("authorization", `Bearer ${accessToken}`).send({ nombre: "Canela", especie: "perro" });
+    const cuerpo = { idMascota: mascota.body.id, latitud: -13.16, longitud: -74.22, radioKm: 3 };
+    const primera = await request(servidor).post("/api/v1/alerts").set("authorization", `Bearer ${accessToken}`).set("Idempotency-Key", "alerta-prueba-1").send(cuerpo);
+    const segunda = await request(servidor).post("/api/v1/alerts").set("authorization", `Bearer ${accessToken}`).set("Idempotency-Key", "alerta-prueba-1").send(cuerpo);
+    expect(primera.status).toBe(201);
+    expect(segunda.status).toBe(201);
+    expect(segunda.body.id).toBe(primera.body.id);
+    expect(app.bandeja.todos().filter((e) => e.evento.tipo === "MascotaPerdidaReportada")).toHaveLength(1);
+  });
+
   test("CA-PER-01 y CA-PER-03: la API registra mascotas y ubicación del dueño", async () => {
     const app = crearAplicacion({ emisorIdentidad: emisor });
     const accessToken = await crearCuenta(app);
