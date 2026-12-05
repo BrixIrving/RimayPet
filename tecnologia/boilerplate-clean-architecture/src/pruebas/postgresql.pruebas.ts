@@ -103,6 +103,27 @@ suite("Integración PostgreSQL y PostGIS", () => {
     } finally { cliente.release(); }
   });
 
+  test("CA-PER-07: recibir UsuarioRegistrado repetido crea un solo perfil de propietario", async () => {
+    const idUsuario = `per-${randomUUID()}`;
+    const idEvento = randomUUID();
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, new ServicioPushSimulado());
+    const evento = crearEvento("UsuarioRegistrado", { idUsuario, nombre: "Dueño de prueba" }, idEvento, new Date().toISOString());
+    try {
+      await app.perfiles.consumirUsuarioRegistrado(evento);
+      await app.perfiles.consumirUsuarioRegistrado(evento);
+      const datos = await pool.query(
+        `SELECT (SELECT count(*) FROM perfiles.propietarios WHERE id = $1) AS propietarios,
+                (SELECT count(*) FROM compartido.eventos_procesados WHERE consumidor = 'perfiles' AND id_evento = $2) AS procesados`,
+        [idUsuario, idEvento],
+      );
+      expect(datos.rows[0]).toEqual({ propietarios: "1", procesados: "1" });
+    } finally {
+      await pool.query("DELETE FROM compartido.eventos_procesados WHERE consumidor = 'perfiles' AND id_evento = $1", [idEvento]);
+      await pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [idUsuario]);
+      await app.pool.end();
+    }
+  });
+
   test("CA-ALE-08: el avistamiento y su evento se guardan juntos", async () => {
     const idReporte = randomUUID();
     const idAvistamiento = randomUUID();

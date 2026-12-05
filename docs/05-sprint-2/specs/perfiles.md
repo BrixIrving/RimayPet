@@ -23,7 +23,7 @@ Dueños, mascotas, ubicación aproximada y radio de alerta. Depende de Identidad
 - [x] T-PER-01 Migración `perfiles` con PostGIS e índice GiST
 - [x] T-PER-02 Repositorio `pg` y pruebas de integración (CA-PER-05, 06)
 - [ ] T-PER-03 Casos de uso y rutas `/pets` y `/owners/me/location` (CA-PER-01 a 04)
-- [ ] T-PER-04 Consumidor de `UsuarioRegistrado` idempotente (CA-PER-07)
+- [x] T-PER-04 Consumidor de `UsuarioRegistrado` idempotente (CA-PER-07)
 - [ ] T-PER-05 Pruebas de contrato y actualización de `openapi.yaml`
 
-> T-PER-01 y T-PER-02 verificados contra PostgreSQL con PostGIS: `CA-PER-05` y `CA-PER-06` pasaron. T-PER-03 a 05 siguen pendientes de completar sus criterios asociados.
+> T-PER-01 y T-PER-02 verificados contra PostgreSQL con PostGIS. `CA-PER-07` pasó con entrega duplicada de `UsuarioRegistrado`; T-PER-03 y T-PER-05 quedan pendientes de completar su contrato.
