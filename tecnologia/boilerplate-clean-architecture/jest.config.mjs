@@ -22,6 +22,10 @@ export default {
     "!src/pruebas/**/*.ts",
     "!src/demo.ts",
   ],
+  coverageThreshold: {
+    "src/**/dominio/**/*.ts": { lines: 80 },
+    "src/**/aplicacion/**/*.ts": { lines: 80 },
+  },
   coverageDirectory: "coverage",
   coverageReporters: ["text", "html", "lcov"],
 };
