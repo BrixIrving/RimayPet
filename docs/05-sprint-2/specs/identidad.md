@@ -27,10 +27,10 @@ Registro, inicio y cierre de sesión seguros, tokens y filtro de autenticación.
 - [x] T-IDE-01 Dominio y reglas con pruebas (CA-IDE-01, 02)
 - [x] T-IDE-02 Casos de uso con adaptadores en memoria (CA-IDE-03 a 06)
 - [x] T-IDE-03 Adaptadores Argon2id y jose
-- [ ] T-IDE-04 Repositorios PostgreSQL y migración `identidad`
+- [x] T-IDE-04 Repositorios PostgreSQL y migración `identidad`
 - [x] T-IDE-05 Controlador, rutas y esquemas `zod`
 - [x] T-IDE-06 Filtro JWT y límite de tasa (CA-IDE-07, 08)
 - [x] T-IDE-07 Evento `UsuarioRegistrado` y consumidor en Perfiles (CA-IDE-09)
-- [ ] T-IDE-08 Pruebas de integración y contrato; actualizar `openapi.yaml`
+- [x] T-IDE-08 Pruebas de integración y contrato; actualizar `openapi.yaml`
 
-> T-IDE-04 y T-IDE-08 quedan pendientes de ejecutar contra PostgreSQL real. Las pruebas de integración están en `src/pruebas/postgresql.pruebas.ts`; requieren `DATABASE_URL`.
+> T-IDE-04 y T-IDE-08 verificados con PostgreSQL: registro único, evento transaccional, rotación/revocación de refresh y pruebas de contrato pasaron.

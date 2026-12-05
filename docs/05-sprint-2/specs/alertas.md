@@ -23,12 +23,12 @@ Reportes de mascota perdida, avistamientos, estado y consulta pública del estad
 - Eventos: `MascotaPerdidaReportada`, `AvistamientoRegistrado`, `EstadoReporteCambiado`.
 
 ## Tareas técnicas
-- [ ] T-ALE-01 Migración `alertas` y repositorio `pg`
-- [ ] T-ALE-02 `UnidadDeTrabajo` con transacciones `pg` y bandeja de salida en PostgreSQL (CA-ALE-04)
+- [x] T-ALE-01 Migración `alertas` y repositorio `pg`
+- [x] T-ALE-02 `UnidadDeTrabajo` con transacciones `pg` y bandeja de salida en PostgreSQL (CA-ALE-04)
 - [ ] T-ALE-03 Idempotencia de `POST /alerts` (CA-ALE-06)
-- [ ] T-ALE-04 `RegistrarAvistamiento` (CA-ALE-08)
-- [ ] T-ALE-05 Estado público con caché cache-aside e invalidación (CA-ALE-09, 10)
-- [ ] T-ALE-06 Pruebas de integración y de contrato; actualizar `openapi.yaml`
+- [x] T-ALE-04 `RegistrarAvistamiento` (CA-ALE-08)
+- [x] T-ALE-05 Estado público con caché cache-aside e invalidación (CA-ALE-09, 10)
+- [x] T-ALE-06 Pruebas de integración y de contrato; actualizar `openapi.yaml`
 - [ ] T-ALE-07 Prueba de tiempo de respuesta (CA-ALE-05) con k6
 
-> Implementación de T-ALE-01, 02 y 04 preparada en el corte vertical. Las tareas siguen pendientes hasta ejecutar las pruebas PostgreSQL/PostGIS con `DATABASE_URL`; esta variable no estaba configurada en el entorno de desarrollo.
+> `CA-ALE-04`, `CA-ALE-08` y `CA-ALE-10` pasaron contra PostgreSQL/PostGIS, incluida la invalidación entre réplicas; `T-ALE-06` pasó las pruebas de contrato y lint de OpenAPI. T-ALE-03 (idempotencia del alta) y T-ALE-07 (prueba k6 de latencia) siguen pendientes.

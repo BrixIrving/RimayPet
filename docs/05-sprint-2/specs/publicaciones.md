@@ -20,9 +20,9 @@ Publicaciones, seguimientos y feed con paginación y caché. Depende de Perfiles
 - Evento `PublicacionCreada` para invalidar cachés.
 
 ## Tareas técnicas
-- [ ] T-PUB-01 Migración `publicaciones` e índices
-- [ ] T-PUB-02 Repositorio `pg` y consulta paginada por cursor (CA-PUB-04, 05)
+- [x] T-PUB-01 Migración `publicaciones` e índices
+- [x] T-PUB-02 Repositorio `pg` y consulta paginada por cursor (CA-PUB-04, 05)
 - [x] T-PUB-03 Casos de uso de publicar y seguir (CA-PUB-02, 03)
 - [x] T-PUB-04 Adaptador de medios (R2 y local) (CA-PUB-01)
-- [ ] T-PUB-05 Caché cache-aside con invalidación local y por `NOTIFY` (CA-PUB-06)
+- [x] T-PUB-05 Caché cache-aside con invalidación local y por `NOTIFY` (CA-PUB-06)
 - [x] T-PUB-06 Medición de aciertos y de tiempo de consulta (CA-PUB-05, 07)

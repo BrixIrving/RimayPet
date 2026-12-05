@@ -20,10 +20,10 @@ Dueños, mascotas, ubicación aproximada y radio de alerta. Depende de Identidad
 - Fachada: `obtenerMascota`, `obtenerPropietario`, `destinatariosEnRadio`, `crearPropietario`.
 
 ## Tareas técnicas
-- [ ] T-PER-01 Migración `perfiles` con PostGIS e índice GiST
-- [ ] T-PER-02 Repositorio `pg` y pruebas de integración (CA-PER-05, 06)
+- [x] T-PER-01 Migración `perfiles` con PostGIS e índice GiST
+- [x] T-PER-02 Repositorio `pg` y pruebas de integración (CA-PER-05, 06)
 - [ ] T-PER-03 Casos de uso y rutas `/pets` y `/owners/me/location` (CA-PER-01 a 04)
 - [ ] T-PER-04 Consumidor de `UsuarioRegistrado` idempotente (CA-PER-07)
 - [ ] T-PER-05 Pruebas de contrato y actualización de `openapi.yaml`
 
-> Implementación de T-PER-01 a 03 preparada en el corte vertical. Las tareas siguen pendientes hasta ejecutar las pruebas PostgreSQL/PostGIS con `DATABASE_URL`; esta variable no estaba configurada en el entorno de desarrollo.
+> T-PER-01 y T-PER-02 verificados contra PostgreSQL con PostGIS: `CA-PER-05` y `CA-PER-06` pasaron. T-PER-03 a 05 siguen pendientes de completar sus criterios asociados.
