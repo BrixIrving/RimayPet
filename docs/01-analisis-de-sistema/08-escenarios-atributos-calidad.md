@@ -28,7 +28,7 @@ Cada escenario tiene seis partes: fuente del estímulo, estímulo, artefacto, en
 | **Respuesta esperada** | Las lecturas repetidas se sirven desde la caché y la base de datos recibe menos consultas. |
 | **Medida** | **Propuesta por validar:** Acierto de caché de 70 % o más en lecturas del feed; consultas a la base de datos por debajo de 150 por segundo en el pico normal. |
 | **Verificación** | Contadores de aciertos y fallos de la caché y registros de consultas durante la prueba de carga. |
-| **Estado** | Pendiente de implementar la caché (siguiente sprint). |
+| **Estado** | Caché e instrumentación implementadas y probadas; el objetivo de acierto de 70 % y consultas bajo 150/s sigue pendiente de medir con k6 en carga normal desde otra máquina. |
 
 ## EQ-03. Escalabilidad: reparto entre réplicas
 
@@ -70,7 +70,7 @@ Cada escenario tiene seis partes: fuente del estímulo, estímulo, artefacto, en
 | **Respuesta esperada** | La API responde al usuario; los eventos esperan en la bandeja y se entregan al recuperarse el worker, con reintentos. |
 | **Medida** | **Propuesta por validar:** Respuesta al reportante en 1 s o menos (percentil 95), 0 eventos perdidos y hasta 5 reintentos antes de marcar el evento como fallido. |
 | **Verificación** | Pruebas automáticas del despachador y prueba de fallo con el servicio push simulado (ya incluidas en el corte vertical). |
-| **Estado** | Verificado con adaptadores en memoria; pendiente de repetir con PostgreSQL. |
+| **Estado** | Reintentos, recuperación del worker y exclusión entre workers verificados con PostgreSQL; el umbral de respuesta p95 ≤ 1 s sigue pendiente de la prueba k6 en despliegue. |
 
 ## EQ-06. Disponibilidad: recuperación ante pérdida de datos
 

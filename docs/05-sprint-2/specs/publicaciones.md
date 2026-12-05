@@ -25,4 +25,6 @@ Publicaciones, seguimientos y feed con paginación y caché. Depende de Perfiles
 - [x] T-PUB-03 Casos de uso de publicar y seguir (CA-PUB-02, 03)
 - [x] T-PUB-04 Adaptador de medios (R2 y local) (CA-PUB-01)
 - [x] T-PUB-05 Caché cache-aside con invalidación local y por `NOTIFY` (CA-PUB-06)
-- [x] T-PUB-06 Medición de aciertos y de tiempo de consulta (CA-PUB-05, 07)
+- [x] T-PUB-06 Instrumentación de aciertos y tiempo de consulta (CA-PUB-05, 07)
+
+> La instrumentación y la consulta por cursor están implementadas y probadas. El umbral de `CA-PUB-07` (70 % de aciertos en EQ-02) sigue pendiente de medir con k6 desde otra máquina y datos de carga.
