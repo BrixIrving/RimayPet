@@ -118,6 +118,43 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/NoValido' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
+  /pets/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Perfiles]
+      operationId: consultarMascotaPropia
+      summary: Consultar una mascota propia
+      responses:
+        '200':
+          description: Datos públicos de la mascota propia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mascota' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      tags: [Perfiles]
+      operationId: actualizarMascotaPropia
+      summary: Actualizar nombre o especie de una mascota propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActualizarMascota' }
+      responses:
+        '200':
+          description: Mascota actualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mascota' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
   /owners/me/location:
     put:
       tags: [Perfiles]
@@ -520,6 +557,20 @@ components:
       required: [id]
       properties:
         id: { type: string, format: uuid }
+    Mascota:
+      type: object
+      required: [id, nombre, especie]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        especie: { type: string }
+    ActualizarMascota:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        nombre: { type: string, minLength: 1 }
+        especie: { type: string, minLength: 1 }
     Ubicacion:
       type: object
       additionalProperties: false

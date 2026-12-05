@@ -1,6 +1,7 @@
 import { Mascota, Propietario } from "../dominio/propietario.ts";
 import { ErrorDePerfiles } from "../dominio/errores.ts";
 import type { RepositorioPerfiles } from "./ports/repositorio-perfiles.ts";
+import type { MascotaDto } from "../dominio/propietario.ts";
 
 export class CrearPropietario {
   #repo: RepositorioPerfiles;
@@ -16,6 +17,31 @@ export class RegistrarMascota {
     const m = new Mascota(this.#generarId(), nombre, idPropietario, especie);
     await this.#repo.guardarMascota(m);
     return { id: m.id };
+  }
+}
+
+/** Consulta una mascota únicamente para su propietario. */
+export class ConsultarMascotaPropia {
+  #repo: RepositorioPerfiles;
+  constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
+  async ejecutar(idPropietario: string, idMascota: string): Promise<MascotaDto | null> {
+    const mascota = await this.#repo.buscarMascota(idMascota);
+    if (!mascota || mascota.idPropietario !== idPropietario) return null;
+    return { id: mascota.id, nombre: mascota.nombre, idPropietario: mascota.idPropietario, especie: mascota.especie };
+  }
+}
+
+/** Actualiza únicamente campos de una mascota que pertenece al propietario. */
+export class ActualizarMascotaPropia {
+  #repo: RepositorioPerfiles;
+  constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
+  async ejecutar(idPropietario: string, idMascota: string, cambios: { nombre?: string; especie?: string }): Promise<MascotaDto | null> {
+    const mascota = await this.#repo.buscarMascota(idMascota);
+    if (!mascota || mascota.idPropietario !== idPropietario) return null;
+    const actualizada = new Mascota(mascota.id, cambios.nombre ?? mascota.nombre, mascota.idPropietario, cambios.especie ?? mascota.especie);
+    if (!actualizada.especie.trim()) throw new ErrorDePerfiles("La mascota necesita una especie.");
+    await this.#repo.guardarMascota(actualizada);
+    return { id: actualizada.id, nombre: actualizada.nombre, idPropietario: actualizada.idPropietario, especie: actualizada.especie };
   }
 }
 /** HU15: fijar la ubicación aproximada y el radio de alerta. */

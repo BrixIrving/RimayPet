@@ -76,6 +76,21 @@ describe("API HTTP de RimayPet", () => {
     expect(invalida.status).toBe(422);
   });
 
+  test("CA-PER-02: el dueño puede consultar y modificar su mascota, pero otro usuario recibe 404", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const tokenAna = await crearCuentaPara(app, "per02-ana@example.com");
+    const tokenLuis = await crearCuentaPara(app, "per02-luis@example.com");
+    const creada = await request(servidor).post("/api/v1/pets").set("authorization", `Bearer ${tokenAna}`).send({ nombre: "Canela", especie: "perro" });
+    const id = creada.body.id as string;
+    expect((await request(servidor).get(`/api/v1/pets/${id}`).set("authorization", `Bearer ${tokenAna}`)).body.nombre).toBe("Canela");
+    expect((await request(servidor).get(`/api/v1/pets/${id}`).set("authorization", `Bearer ${tokenLuis}`)).status).toBe(404);
+    expect((await request(servidor).patch(`/api/v1/pets/${id}`).set("authorization", `Bearer ${tokenLuis}`).send({ nombre: "Robada" })).status).toBe(404);
+    const actualizada = await request(servidor).patch(`/api/v1/pets/${id}`).set("authorization", `Bearer ${tokenAna}`).send({ nombre: "Canela II" });
+    expect(actualizada.status).toBe(200);
+    expect(actualizada.body).toMatchObject({ id, nombre: "Canela II", especie: "perro" });
+  });
+
   test("CA-IDE-01, CA-IDE-03, CA-IDE-05 y CA-IDE-06: rutas HTTP de registro, login, refresh y logout", async () => {
     const servidor = crearServidor(crearAplicacion({ emisorIdentidad: emisor }));
     const credenciales = { correo: "ruta@example.com", contrasena: "contraseña-segura-123" };
@@ -112,6 +127,7 @@ describe("API HTTP de RimayPet", () => {
       "/auth/refresh": ["post"],
       "/auth/logout": ["post"],
       "/pets": ["post"],
+      "/pets/{id}": ["get", "patch"],
       "/owners/me/location": ["put"],
       "/owners/me/push-subscription": ["put"],
       "/media/upload-url": ["post"],

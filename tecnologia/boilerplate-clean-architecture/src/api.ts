@@ -98,6 +98,12 @@ export function crearServidor(app: AplicacionHttp): Express {
   servidor.post("/api/v1/pets", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.postMascota(res.locals.usuarioId as string, req.body));
   });
+  servidor.get("/api/v1/pets/:id", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.perfiles.controlador.getMascota(res.locals.usuarioId as string, String(req.params.id)));
+  });
+  servidor.patch("/api/v1/pets/:id", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.perfiles.controlador.patchMascota(res.locals.usuarioId as string, String(req.params.id), req.body));
+  });
   servidor.put("/api/v1/owners/me/location", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.putUbicacion(res.locals.usuarioId as string, req.body));
   });

@@ -5,13 +5,33 @@ export interface RespuestaPerfiles { estado: number; cuerpo: unknown; }
 
 /** Controlador sin framework para los endpoints del módulo Perfiles. */
 export class ControladorPerfiles {
-  #perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio">;
-  constructor(perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio">) { this.#perfiles = perfiles; }
+  #perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "consultarMascotaPropia" | "actualizarMascotaPropia">;
+  constructor(perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "consultarMascotaPropia" | "actualizarMascotaPropia">) { this.#perfiles = perfiles; }
   async postMascota(idPropietario: string, cuerpo: { nombre?: unknown; especie?: unknown }): Promise<RespuestaPerfiles> {
     if (typeof cuerpo?.nombre !== "string" || typeof cuerpo?.especie !== "string" || !cuerpo.nombre.trim() || !cuerpo.especie.trim())
       return { estado: 422, cuerpo: { type: "about:blank", title: "Datos no válidos", status: 422, detail: "Nombre y especie son obligatorios." } };
     try { return { estado: 201, cuerpo: await this.#perfiles.registrarMascota(idPropietario, cuerpo.nombre, cuerpo.especie) }; }
     catch (error) { return this.#error(error); }
+  }
+  async getMascota(idPropietario: string, idMascota: string): Promise<RespuestaPerfiles> {
+    const mascota = await this.#perfiles.consultarMascotaPropia(idPropietario, idMascota);
+    if (!mascota) return { estado: 404, cuerpo: { type: "about:blank", title: "No encontrado", status: 404, detail: "No se encontró la mascota." } };
+    return { estado: 200, cuerpo: { id: mascota.id, nombre: mascota.nombre, especie: mascota.especie } };
+  }
+  async patchMascota(idPropietario: string, idMascota: string, cuerpo: { nombre?: unknown; especie?: unknown }): Promise<RespuestaPerfiles> {
+    const nombre = cuerpo?.nombre;
+    const especie = cuerpo?.especie;
+    if ((nombre !== undefined && (typeof nombre !== "string" || !nombre.trim())) ||
+        (especie !== undefined && (typeof especie !== "string" || !especie.trim())) ||
+        (nombre === undefined && especie === undefined))
+      return { estado: 422, cuerpo: { type: "about:blank", title: "Datos no válidos", status: 422, detail: "Indica un nombre o especie válidos para actualizar." } };
+    try {
+      const mascota = await this.#perfiles.actualizarMascotaPropia(idPropietario, idMascota, {
+        ...(typeof nombre === "string" ? { nombre } : {}), ...(typeof especie === "string" ? { especie } : {}),
+      });
+      if (!mascota) return { estado: 404, cuerpo: { type: "about:blank", title: "No encontrado", status: 404, detail: "No se encontró la mascota." } };
+      return { estado: 200, cuerpo: { id: mascota.id, nombre: mascota.nombre, especie: mascota.especie } };
+    } catch (error) { return this.#error(error); }
   }
   async putUbicacion(idPropietario: string, cuerpo: { latitud?: unknown; longitud?: unknown; radioKm?: unknown }): Promise<RespuestaPerfiles> {
     if (typeof cuerpo?.latitud !== "number" || typeof cuerpo?.longitud !== "number" || typeof cuerpo?.radioKm !== "number")

@@ -1,6 +1,6 @@
 // Fachada pública del módulo Perfiles: único punto de entrada para los demás módulos.
 import type { MascotaDto } from "./dominio/propietario.ts";
-import { CrearPropietario, FijarUbicacionYRadio, RegistrarMascota } from "./aplicacion/casos-de-uso.ts";
+import { ActualizarMascotaPropia, ConsultarMascotaPropia, CrearPropietario, FijarUbicacionYRadio, RegistrarMascota } from "./aplicacion/casos-de-uso.ts";
 import { RepositorioPerfilesMemoria } from "./infraestructura/repositorio-perfiles-memoria.ts";
 import type { RepositorioPerfiles } from "./aplicacion/ports/repositorio-perfiles.ts";
 import { ControladorPerfiles } from "./presentacion/controlador-perfiles.ts";
@@ -16,10 +16,13 @@ export interface PerfilesFachada {
   registrarMascota(idPropietario: string, nombre: string, especie: string): Promise<{ id: string }>;
   fijarUbicacionYRadio(idPropietario: string, latitud: number, longitud: number, radioKm: number): Promise<void>;
   obtenerMascota(id: string): Promise<MascotaDto | null>;
+  consultarMascotaPropia(idPropietario: string, idMascota: string): Promise<MascotaDto | null>;
+  actualizarMascotaPropia(idPropietario: string, idMascota: string, cambios: { nombre?: string; especie?: string }): Promise<MascotaDto | null>;
   destinatariosEnRadio(latitud: number, longitud: number, radioKm: number): Promise<string[]>;
 }
 export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPerfiles = new RepositorioPerfilesMemoria(), procesados: RegistroProcesados = new RegistroProcesadosMemoria()): PerfilesFachada {
   const crear = new CrearPropietario(repo), registrar = new RegistrarMascota(repo, generarId), fijar = new FijarUbicacionYRadio(repo);
+  const consultarPropia = new ConsultarMascotaPropia(repo), actualizarPropia = new ActualizarMascotaPropia(repo);
   const operaciones: Omit<PerfilesFachada, "controlador" | "consumirUsuarioRegistrado"> = {
     crearPropietario: async (id, nombre) => { await crear.ejecutar(id, nombre); },
     registrarMascota: (p, n, e) => registrar.ejecutar(p, n, e),
@@ -28,6 +31,8 @@ export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPe
       const m = await repo.buscarMascota(id);
       return m ? { id: m.id, nombre: m.nombre, idPropietario: m.idPropietario, especie: m.especie } : null;
     },
+    consultarMascotaPropia: (idPropietario, idMascota) => consultarPropia.ejecutar(idPropietario, idMascota),
+    actualizarMascotaPropia: (idPropietario, idMascota, cambios) => actualizarPropia.ejecutar(idPropietario, idMascota, cambios),
     destinatariosEnRadio: async (la, lo, r) => (await repo.propietariosCercanos(la, lo, r)).map((p) => p.id),
   };
   return {
