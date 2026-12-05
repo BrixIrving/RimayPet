@@ -1,0 +1,30 @@
+ Container boilerplate-clean-architecture-worker-1 Stopping 
+ Container boilerplate-clean-architecture-worker-1 Stopped 
+INSERT 0 1
+INSERT 0 1
+ Container boilerplate-clean-architecture-api-a-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 
+ Container boilerplate-clean-architecture-worker-1 Starting 
+ Container boilerplate-clean-architecture-worker-1 Started 
+api_health_during_push_outage=200
+eligible_recipients=1
+push_failure_state=fallido|5 elapsed_seconds=19.911
+ Container boilerplate-clean-architecture-worker-1 Stopping 
+ Container boilerplate-clean-architecture-worker-1 Stopped 
+UPDATE 1
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-api-a-1 Running 
+ Container boilerplate-clean-architecture-worker-1 Recreate 
+ Container boilerplate-clean-architecture-worker-1 Recreated 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 
+ Container boilerplate-clean-architecture-worker-1 Starting 
+ Container boilerplate-clean-architecture-worker-1 Started 
+push_recovery_state=procesado notification_processed_once=1 elapsed_seconds=5.742 event_id=p9-push-20261205184112
+ Container boilerplate-clean-architecture-postgres-1 Running 
+ Container boilerplate-clean-architecture-api-a-1 Running 
+ Container boilerplate-clean-architecture-worker-1 Running 
+ Container boilerplate-clean-architecture-postgres-1 Waiting 
+ Container boilerplate-clean-architecture-postgres-1 Healthy 

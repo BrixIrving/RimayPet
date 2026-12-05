@@ -1,0 +1,10 @@
+EQ-04: PASA
+base=http://localhost:8081
+concurrencia=20
+solicitudes=5790
+fallidas=0
+porcentaje_fallidas=0.000 umbral_menor_que=1
+p95_ms=59
+umbral_p95_ms=2000
+inicio=2026-12-05T23:45:37.562Z
+fin=2026-12-05T23:46:12.771Z

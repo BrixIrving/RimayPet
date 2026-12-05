@@ -4,21 +4,38 @@
   handle /api/* {
     reverse_proxy api-a:3000 api-b:3000 {
       lb_policy least_conn
-      lb_retries 2
-      lb_try_duration 3s
+      lb_retries 10
+      lb_try_duration 2s
+      lb_try_interval 100ms
+      lb_retry_match expression `{http.request.method} == "GET" && {rp.status_code} in [502,503,504]`
       health_uri /health/ready
-      health_interval 1s
+      health_interval 500ms
+      health_timeout 1s
       fail_duration 30s
+      max_fails 1
     }
   }
   handle /docs* {
-    reverse_proxy api-a:3000 api-b:3000
+    reverse_proxy api-a:3000 api-b:3000 {
+      lb_policy least_conn
+      lb_retries 10
+      lb_try_duration 2s
+      lb_try_interval 100ms
+      lb_retry_match expression `{http.request.method} == "GET" && {rp.status_code} in [502,503,504]`
+    }
   }
   handle /health/* {
     reverse_proxy api-a:3000 api-b:3000 {
       lb_policy least_conn
-      lb_retries 2
-      lb_try_duration 3s
+      lb_retries 10
+      lb_try_duration 2s
+      lb_try_interval 100ms
+      lb_retry_match expression `{http.request.method} == "GET" && {rp.status_code} in [502,503,504]`
+      health_uri /health/ready
+      health_interval 500ms
+      health_timeout 1s
+      fail_duration 30s
+      max_fails 1
     }
   }
   # /metrics queda accesible solo desde la red interna de cada réplica.
