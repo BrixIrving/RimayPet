@@ -12,7 +12,8 @@ Resultados observados el 2026-12-05. Las salidas completas están enlazadas desd
 | Límites configurados | Compose declara API A 0,6 CPU/1536 MB, API B 0,3 CPU/1536 MB, PostgreSQL 0,6 CPU/3 GB; worker 0,2 CPU/512 MB. En la inspección solo estaba activo PostgreSQL. |
 | Versiones | Node v24.11.0, npm 11.6.1; PostgreSQL 19.0 y PostGIS 3.7.0 en la evidencia P7; k6 no quedó en el PATH al revisar EQs (se reutiliza salida P8 ya guardada). |
 | Commit probado | `4b3f3b7` (HEAD al iniciar la revisión P9). |
-| Estado de servicios Docker | Únicamente `boilerplate-clean-architecture-postgres-1`, imagen `postgis/postgis:19-3.7`, saludable; API A/B, worker y Caddy no estaban levantados. |
+| Estado de servicios Docker inicial | En primera inspección P9 solo estaba PostgreSQL activo; las fallas EQ-04 se ejecutaron posteriormente tras levantar el stack. |
+| Revisión Docker posterior | 2026-12-05: Docker client/server 29.10.1, Linux amd64; Compose válido; api-a, api-b y PostgreSQL saludables; Caddy y worker activos; `/health/live` y `/health/ready` devolvieron 200; 7 migraciones registradas. Caddy publicado en 8081 porque 8080 está ocupado. |
 
 ## Escenarios EQ-01 a EQ-10
 
@@ -54,3 +55,4 @@ Para planes, buffers, tiempos reales y pool, consultar [bd-y-cache.md](evidencia
 - Las pruebas ejecutadas confirman seguridad de endpoints probados, atomicidad/recuperación de bandeja e idempotencia bajo las pruebas automatizadas.
 - Persisten pendientes de alta disponibilidad sin errores, WebSocket, RPO/schedule de respaldos, despliegue productivo y carga desde generador externo. La reconstrucción local completa sí llegó a readiness bajo el umbral.
 - `npm audit` falla por 18 avisos moderados. La prueba de cambiar Jest no limpió los avisos; no se conservó esa degradación de versión.
+- Comprobación Docker más reciente: `& .\scripts\p9-comprobar-docker.ps1`, código 0. Ver [p9-docker-recheck.txt](evidencias/p9-docker-recheck.txt). Esto confirma disponibilidad actual del stack, pero no vuelve verdes los escenarios de fallo anteriores ni valida infraestructura Oracle.

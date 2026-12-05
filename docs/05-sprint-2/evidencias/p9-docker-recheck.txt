@@ -1,0 +1,12 @@
+client=29.10.1 server=29.10.1 os=linux arch=amd64
+compose_config_exit=0
+NAME                                        IMAGE                    COMMAND                  SERVICE    CREATED             STATUS                   PORTS
+boilerplate-clean-architecture-api-a-1      rimaypet:dev             "docker-entrypoint.s…"   api-a      About an hour ago   Up 2 minutes (healthy)   3000/tcp
+boilerplate-clean-architecture-api-b-1      rimaypet:dev             "docker-entrypoint.s…"   api-b      About an hour ago   Up 2 minutes (healthy)   3000/tcp
+boilerplate-clean-architecture-caddy-1      caddy:2                  "caddy run --config …"   caddy      About an hour ago   Up 2 minutes             0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+boilerplate-clean-architecture-postgres-1   postgis/postgis:19-3.7   "docker-entrypoint.s…"   postgres   21 hours ago        Up 2 minutes (healthy)   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp
+boilerplate-clean-architecture-worker-1     rimaypet:dev             "docker-entrypoint.s…"   worker     40 minutes ago      Up 2 minutes             3000/tcp
+/health/live=200
+/health/ready=200
+PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+migrations=7
