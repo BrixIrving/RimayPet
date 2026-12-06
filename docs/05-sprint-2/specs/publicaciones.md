@@ -27,4 +27,4 @@ Publicaciones, seguimientos y feed con paginación y caché. Depende de Perfiles
 - [x] T-PUB-05 Caché cache-aside con invalidación local y por `NOTIFY` (CA-PUB-06)
 - [x] T-PUB-06 Instrumentación de aciertos y tiempo de consulta (CA-PUB-05, 07)
 
-> La instrumentación y la consulta por cursor están implementadas y probadas. El umbral de `CA-PUB-07` (70 % de aciertos en EQ-02) sigue pendiente de medir con k6 desde otra máquina y datos de carga.
+> La instrumentación y la consulta por cursor están implementadas y probadas. La k6 progresiva local (2000 VU máximo) se ejecutó, pero los contadores de caché acumulados no tenían baseline y no determinan el hit rate de esta carga. `CA-PUB-07` (≥70 % en EQ-02) sigue sin verificar; repetir desde otra máquina con métricas antes/después.

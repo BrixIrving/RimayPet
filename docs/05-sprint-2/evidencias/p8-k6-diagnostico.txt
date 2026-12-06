@@ -1,0 +1,24 @@
+Diagnóstico observado: k6 progresiva contra http://localhost:8081
+Fecha/hora local: 2026-12-05, ejecución de k6 18:54:31-19:21:03 -05
+
+Comando:
+  $env:BASE_URL='http://localhost:8081'; k6 run k6/carga-progresiva.js
+  salida completa: p8-k6-progresiva-completa.txt
+
+Resumen k6 real:
+  http_req_duration p(95)=1.19s; umbral p(95)<2s PASÓ
+  http_req_failed=3.69% (5626/152126); umbral rate<0.01 FALLÓ
+  respuestas no 200=4885; renovaciones aceptadas=3421/4162 (82%)
+  VUs máximo=2000; iteraciones=147964; código k6=99 (umbral cruzado)
+
+Diagnóstico de Caddy, comando `docker compose logs --since 35m caddy` y conteo con Select-String:
+  caddy_no_upstreams_events=5343
+  caddy_health_timeout_events=198
+  caddy_broken_pipe_events=4
+  Los logs observados incluyen respuestas 503 `no upstreams available` y timeouts del chequeo activo de `/health/ready` bajo la carga; el proxy dejó de considerar saludables ambas APIs por momentos. La carga se generó en el mismo host Windows que ejecutaba Docker y la aplicación, así que el efecto no se puede atribuir únicamente a capacidad del servicio.
+
+Métricas Prometheus consultadas después de la ejecución (contadores acumulados desde el inicio de cada API, no delta aislado de la prueba):
+  api-a: feed cache hits=21576, misses=26989, DB queries=26989; alert status hits=16503, misses=940
+  api-b: feed cache hits=23525, misses=27901, DB queries=27901; alert status hits=17541, misses=981
+
+Evaluación: falla el umbral de errores de EQ-01; pasa el umbral de p95 agregado. CPU por contenedor no se registró. No afirmar resultado de EQ-02/CA-PUB-07 con esos contadores, porque incluyen actividad anterior a la carga. Repetir desde otra máquina y capturar métricas antes/después para aislar cache hit rate.

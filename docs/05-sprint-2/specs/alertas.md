@@ -31,4 +31,4 @@ Reportes de mascota perdida, avistamientos, estado y consulta pública del estad
 - [x] T-ALE-06 Pruebas de integración y de contrato; actualizar `openapi.yaml`
 - [ ] T-ALE-07 Prueba de tiempo de respuesta (CA-ALE-05) con k6
 
-> `CA-ALE-04`, `CA-ALE-06`, `CA-ALE-08` y `CA-ALE-10` pasaron contra PostgreSQL/PostGIS, incluida la idempotencia concurrente y la invalidación entre réplicas; `T-ALE-06` pasó las pruebas de contrato y lint de OpenAPI. T-ALE-07 (prueba k6 de latencia) sigue pendiente: k6 y los datos de carga no están disponibles en este entorno.
+> `CA-ALE-04`, `CA-ALE-06`, `CA-ALE-08` y `CA-ALE-10` pasaron contra PostgreSQL/PostGIS, incluida la idempotencia concurrente y la invalidación entre réplicas; `T-ALE-06` pasó las pruebas de contrato y lint de OpenAPI. T-ALE-07 (prueba k6 de latencia de `POST /alerts`) sigue pendiente: k6 está disponible y el smoke pasó, pero la progresiva ejecutada solo consulta feed/estado/mascotas; falta medir el endpoint de alertas con `alerta-pico.js`.
