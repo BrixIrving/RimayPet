@@ -15,6 +15,15 @@
       max_fails 1
     }
   }
+  handle /ws {
+    reverse_proxy api-a:3000 api-b:3000 {
+      lb_policy least_conn
+      lb_retries 10
+      lb_try_duration 2s
+      lb_try_interval 100ms
+      lb_retry_match expression `{http.request.method} == "GET" && {rp.status_code} in [502,503,504]`
+    }
+  }
   handle /docs* {
     reverse_proxy api-a:3000 api-b:3000 {
       lb_policy least_conn
@@ -39,10 +48,13 @@
     }
   }
   # /metrics queda accesible solo desde la red interna de cada réplica.
-  handle /metrics {
+  @metrics path /metrics /metrics/*
+  handle @metrics {
     respond "Not Found" 404
   }
   handle {
-    respond "RimayPet" 200
+    root * /srv/web
+    try_files {path} /index.html
+    file_server
   }
 }

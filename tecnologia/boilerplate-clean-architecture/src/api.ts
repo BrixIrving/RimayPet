@@ -31,9 +31,13 @@ function responderControlador(res: Response, req: Request, respuesta: { estado: 
 }
 
 /** Express adapta HTTP a las fachadas y controladores; la lógica de dominio sigue fuera de Express. */
-export function crearServidor(app: AplicacionHttp): Express {
+export function crearServidor(app: AplicacionHttp, replicaId = process.env.REPLICA_ID ?? "a"): Express {
   const servidor = express();
   servidor.disable("x-powered-by");
+  servidor.use((_req, res, next) => {
+    res.setHeader("X-Replica-Id", replicaId);
+    next();
+  });
   servidor.use(express.json({ limit: "100kb" }));
   servidor.use("/docs", swaggerUi.serve, swaggerUi.setup(especificacionOpenApi, { swaggerOptions: { persistAuthorization: true } }));
 

@@ -2,7 +2,9 @@ openapi: 3.0.3
 info:
   title: API de RimayPet
   version: 0.3.0
-  description: API HTTP implementada por el adaptador Express de RimayPet.
+  description: >-
+    API HTTP implementada por el adaptador Express de RimayPet. Todas las
+    respuestas incluyen X-Replica-Id con el identificador de la réplica (a o b).
 servers:
   - url: http://localhost:3000/api/v1
     description: API local
@@ -413,7 +415,10 @@ paths:
       servers:
         - url: http://localhost:3000
       responses:
-        '200': { description: Proceso activo }
+        '200':
+          description: Proceso activo
+          headers:
+            X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
   /health/ready:
     get:
       tags: [Identidad]
@@ -423,7 +428,10 @@ paths:
       servers:
         - url: http://localhost:3000
       responses:
-        '200': { description: API lista }
+        '200':
+          description: API lista
+          headers:
+            X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
         '503': { $ref: '#/components/responses/NoDisponible' }
   /docs:
     get:
@@ -468,6 +476,10 @@ paths:
             text/plain:
               schema: { type: string }
 components:
+  headers:
+    X-Replica-Id:
+      description: Identificador de la réplica que atendió la solicitud.
+      schema: { type: string, enum: [a, b] }
   securitySchemes:
     bearerAuth:
       type: http
@@ -476,41 +488,57 @@ components:
   responses:
     NoAutenticado:
       description: Token ausente, inválido o vencido
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     Prohibido:
       description: El usuario no puede realizar esta operación
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     NoEncontrado:
       description: El recurso no existe
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     Conflicto:
       description: Ya existe una cuenta con ese correo
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     NoValido:
       description: Solicitud inválida
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     DemasiadasSolicitudes:
       description: Se superó el límite de intentos de inicio de sesión
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     NoDisponible:
       description: Persistencia o configuración requerida no disponible
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     ErrorInterno:
       description: Error interno no esperado
+      headers:
+        X-Replica-Id: { $ref: '#/components/headers/X-Replica-Id' }
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }

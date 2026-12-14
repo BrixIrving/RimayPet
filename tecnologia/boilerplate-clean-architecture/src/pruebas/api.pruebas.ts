@@ -25,6 +25,29 @@ async function crearCuentaPara(app: ReturnType<typeof crearAplicacion>, correo: 
 }
 
 describe("API HTTP de RimayPet", () => {
+  test("CA-INT-03: las respuestas identifican la réplica configurada y OpenAPI declara la cabecera", async () => {
+    const replicaAnterior = process.env.REPLICA_ID;
+    try {
+      for (const replicaId of ["a", "b"]) {
+        process.env.REPLICA_ID = replicaId;
+        const servidor = crearServidor(crearAplicacion());
+        const respuesta = await request(servidor).get("/health/live");
+        expect(respuesta.status).toBe(200);
+        expect(respuesta.headers["x-replica-id"]).toBe(replicaId);
+      }
+    } finally {
+      if (replicaAnterior === undefined) delete process.env.REPLICA_ID;
+      else process.env.REPLICA_ID = replicaAnterior;
+    }
+    const archivo = resolve(dirname(fileURLToPath(import.meta.url)), "../../openapi.yaml");
+    const contrato = parse(readFileSync(archivo, "utf8")) as {
+      components: { headers: Record<string, unknown> };
+      paths: { "/health/live": { get: { responses: { "200": { headers: Record<string, unknown> } } } } };
+    };
+    expect(contrato.components.headers["X-Replica-Id"]).toBeDefined();
+    expect(contrato.paths["/health/live"].get.responses["200"].headers["X-Replica-Id"]).toBeDefined();
+  });
+
   test("EQ: las rutas de salud responden 200", async () => {
     const servidor = crearServidor(crearAplicacion());
     const live = await request(servidor).get("/health/live");

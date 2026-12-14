@@ -1,0 +1,47 @@
+services:
+  api-a:
+    image: ${IMAGE:?IMAGE is required}
+    restart: unless-stopped
+    env_file: ${APP_ENV_FILE:-/etc/rimaypet/app.env}
+    environment:
+      PORT: "3000"
+      REPLICA_ID: a
+      NODE_ENV: production
+    cpus: 0.6
+    mem_limit: 1536m
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 25s
+
+  worker:
+    image: ${IMAGE:?IMAGE is required}
+    restart: unless-stopped
+    env_file: ${APP_ENV_FILE:-/etc/rimaypet/app.env}
+    environment:
+      NODE_ENV: production
+    command: ["node", "src/trabajador.ts"]
+    cpus: 0.2
+    mem_limit: 512m
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN is required}
+      API_B_UPSTREAM: ${API_B_PRIVATE_IP:?API_B_PRIVATE_IP is required}:3000
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile.production:/etc/caddy/Caddyfile:ro
+      - ./web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api-a: { condition: service_healthy }
+
+volumes:
+  caddy_data:
+  caddy_config:

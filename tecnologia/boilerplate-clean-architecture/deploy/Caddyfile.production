@@ -1,0 +1,25 @@
+{$DOMAIN} {
+	encode zstd gzip
+	@metrics path /metrics /metrics/*
+	handle @metrics {
+		respond "Not Found" 404
+	}
+	@api path /api/* /ws /docs* /health/*
+	handle @api {
+		reverse_proxy api-a:3000 {$API_B_UPSTREAM} {
+			lb_policy least_conn
+			lb_retries 5
+			lb_try_duration 2s
+			health_uri /health/ready
+			health_interval 10s
+			health_timeout 3s
+			fail_duration 30s
+			max_fails 2
+		}
+	}
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}
