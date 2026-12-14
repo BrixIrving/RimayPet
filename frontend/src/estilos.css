@@ -1,0 +1,253 @@
+:root {
+  --verde-principal: #1b6b3a;
+  --verde-oscuro: #134d29;
+  --verde-suave: #e6f4ec;
+  --fondo: #f6faf7;
+  --tarjeta: #ffffff;
+  --texto: #16241b;
+  --texto-secundario: #42594a;
+  --borde: #c7d9cd;
+  --error-fondo: #fdecec;
+  --error-texto: #8f1d1d;
+  --exito-fondo: #e6f4ec;
+  --exito-texto: #134d29;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--fondo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.contenedor {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.encabezado {
+  background-color: var(--verde-principal);
+  color: #ffffff;
+  padding: 0.75rem 1rem;
+}
+
+.encabezado-contenido {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.15rem;
+  min-height: 44px;
+}
+
+.marca img {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.enlace-nav,
+.boton-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+}
+
+.enlace-nav:hover,
+.boton-nav:hover {
+  background: var(--verde-oscuro);
+}
+
+.tarjeta {
+  background-color: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+h1,
+h2 {
+  margin-top: 0;
+  color: var(--texto);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.campo label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--texto);
+  background: #ffffff;
+}
+
+.fila-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .fila-doble {
+    grid-template-columns: 1fr;
+  }
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.boton-primario {
+  background-color: var(--verde-principal);
+  color: #ffffff;
+}
+
+.boton-primario:hover {
+  background-color: var(--verde-oscuro);
+}
+
+.boton-secundario {
+  background-color: var(--verde-suave);
+  color: var(--verde-oscuro);
+  border: 1px solid var(--borde);
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.aviso {
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.aviso-error {
+  background-color: var(--error-fondo);
+  color: var(--error-texto);
+  border: 1px solid #f5c2c2;
+}
+
+.aviso-exito {
+  background-color: var(--exito-fondo);
+  color: var(--exito-texto);
+  border: 1px solid var(--borde);
+}
+
+.lista-mascotas {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item-mascota {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.etiqueta-estado {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.estado-perdida {
+  background: #fdecec;
+  color: #8f1d1d;
+}
+
+.estado-avistada {
+  background: #fff4e0;
+  color: #7a4a00;
+}
+
+.estado-encontrada {
+  background: #e6f4ec;
+  color: #134d29;
+}
+
+.texto-ayuda {
+  font-size: 0.9rem;
+  color: var(--texto-secundario);
+  margin-top: 0.25rem;
+}

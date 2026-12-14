@@ -24,13 +24,13 @@ Cliente web mínimo para demostrar el flujo central: registrarse, iniciar sesió
 - **Diseño visual:** sencillo y coherente con el logotipo (verde); no hace falta más.
 
 ## Tareas técnicas
-- [ ] T-FRO-01 Crear el proyecto Vite con TypeScript, enrutador y configuración de PWA
-- [ ] T-FRO-02 Cliente de la API con renovación de token y manejo de errores en formato RFC 9457
-- [ ] T-FRO-03 Registro e inicio de sesión (CA-FRO-01, 02)
-- [ ] T-FRO-04 Rutas protegidas y contexto de sesión (CA-FRO-03)
-- [ ] T-FRO-05 Mascotas y ubicación (CA-FRO-04)
-- [ ] T-FRO-06 Reportar mascota perdida (CA-FRO-05)
-- [ ] T-FRO-07 Estado público de la alerta (CA-FRO-06)
-- [ ] T-FRO-08 Manifiesto, íconos y service worker (CA-FRO-07)
-- [ ] T-FRO-09 Pruebas con Vitest (CA-FRO-10)
-- [ ] T-FRO-10 Pantalla `/estado` opcional (CA-FRO-11)
+- [x] T-FRO-01 Crear el proyecto Vite con TypeScript, enrutador y configuración de PWA
+- [x] T-FRO-02 Cliente de la API con renovación de token y manejo de errores en formato RFC 9457
+- [x] T-FRO-03 Registro e inicio de sesión (CA-FRO-01, 02)
+- [x] T-FRO-04 Rutas protegidas y contexto de sesión (CA-FRO-03)
+- [x] T-FRO-05 Mascotas y ubicación (CA-FRO-04)
+- [x] T-FRO-06 Reportar mascota perdida (CA-FRO-05)
+- [x] T-FRO-07 Estado público de la alerta (CA-FRO-06)
+- [x] T-FRO-08 Manifiesto, íconos y service worker (CA-FRO-07)
+- [x] T-FRO-09 Pruebas con Vitest (CA-FRO-10)
+- [x] T-FRO-10 Pantalla `/estado` opcional (CA-FRO-11)
