@@ -37,6 +37,13 @@ export class RepositorioPerfilesPg implements RepositorioPerfiles {
     const f = r.rows[0];
     return f ? new Mascota(f.id, f.nombre, f.id_propietario, f.especie) : null;
   }
+  async listarMascotasPorPropietario(idPropietario: string): Promise<Mascota[]> {
+    const r = await this.#pool.query<FilaMascota>(
+      `SELECT id, id_propietario, nombre, especie FROM perfiles.mascotas WHERE id_propietario = $1 ORDER BY nombre ASC, id ASC`,
+      [idPropietario],
+    );
+    return r.rows.map((f) => new Mascota(f.id, f.nombre, f.id_propietario, f.especie));
+  }
   async propietariosCercanos(latitud: number, longitud: number, radioKm: number): Promise<Propietario[]> {
     const r = await this.#pool.query<FilaPropietario>(
       `SELECT p.id, p.nombre, ST_Y(p.ubicacion::geometry) AS latitud, ST_X(p.ubicacion::geometry) AS longitud, p.radio_km, p.alertas_activas

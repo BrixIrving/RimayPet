@@ -95,6 +95,9 @@ export function crearServidor(app: AplicacionHttp): Express {
     next();
   };
 
+  servidor.get("/api/v1/pets", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.perfiles.controlador.getMascotas(res.locals.usuarioId as string));
+  });
   servidor.post("/api/v1/pets", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.postMascota(res.locals.usuarioId as string, req.body));
   });

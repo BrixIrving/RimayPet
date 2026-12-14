@@ -100,6 +100,18 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '503': { $ref: '#/components/responses/NoDisponible' }
   /pets:
+    get:
+      tags: [Perfiles]
+      operationId: listarMascotasPropias
+      summary: Listar las mascotas del propietario autenticado
+      responses:
+        '200':
+          description: Lista de mascotas propias
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaMascotas' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '500': { $ref: '#/components/responses/ErrorInterno' }
     post:
       tags: [Perfiles]
       operationId: crearMascota
@@ -564,6 +576,13 @@ components:
         id: { type: string, format: uuid }
         nombre: { type: string }
         especie: { type: string }
+    ListaMascotas:
+      type: object
+      required: [mascotas]
+      properties:
+        mascotas:
+          type: array
+          items: { $ref: '#/components/schemas/Mascota' }
     ActualizarMascota:
       type: object
       minProperties: 1

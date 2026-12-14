@@ -20,6 +20,16 @@ export class RegistrarMascota {
   }
 }
 
+/** Lista únicamente las mascotas pertenecientes al propietario autenticado. */
+export class ListarMascotasPropias {
+  #repo: RepositorioPerfiles;
+  constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
+  async ejecutar(idPropietario: string): Promise<MascotaDto[]> {
+    const mascotas = await this.#repo.listarMascotasPorPropietario(idPropietario);
+    return mascotas.map((m) => ({ id: m.id, nombre: m.nombre, idPropietario: m.idPropietario, especie: m.especie }));
+  }
+}
+
 /** Consulta una mascota únicamente para su propietario. */
 export class ConsultarMascotaPropia {
   #repo: RepositorioPerfiles;

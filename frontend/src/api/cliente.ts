@@ -147,6 +147,11 @@ export class ClienteApi {
     }
   }
 
+  async listarMascotas(): Promise<Mascota[]> {
+    const res = await this.solicitar<{ mascotas: Mascota[] }>("/api/v1/pets", { method: "GET" });
+    return res.mascotas;
+  }
+
   async crearMascota(nombre: string, especie: string): Promise<{ id: string }> {
     return this.solicitar<{ id: string }>("/api/v1/pets", {
       method: "POST",

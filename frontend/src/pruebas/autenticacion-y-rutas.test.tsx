@@ -47,7 +47,8 @@ describe("Autenticación y protección de rutas", () => {
           JSON.stringify({ accessToken: "jwt-en-memoria", refreshToken: "refresh-en-session-1234567890123456" }),
           { status: 200 },
         ),
-      );
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ mascotas: [] }), { status: 200 }));
 
     renderApp("/login");
 

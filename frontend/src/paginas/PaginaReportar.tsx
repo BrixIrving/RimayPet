@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ErrorApi } from "../api/tipos";
@@ -6,9 +6,17 @@ import type { Alerta } from "../api/tipos";
 import { usarSesion } from "../sesion/SesionContexto";
 
 export function PaginaReportar() {
-  const { cliente, mascotas } = usarSesion();
+  const { cliente, mascotas, cargarMascotas } = usarSesion();
   const ubicacion = useLocation();
   const inicialId = (ubicacion.state as { idMascota?: string } | null)?.idMascota ?? mascotas[0]?.id ?? "";
+
+  useEffect(() => {
+    if (mascotas.length === 0) {
+      void cargarMascotas().catch(() => {
+        // Permite ingresar el ID manualmente si falla la carga.
+      });
+    }
+  }, [mascotas.length, cargarMascotas]);
 
   const [idMascota, setIdMascota] = useState(inicialId);
   const [descripcion, setDescripcion] = useState("");

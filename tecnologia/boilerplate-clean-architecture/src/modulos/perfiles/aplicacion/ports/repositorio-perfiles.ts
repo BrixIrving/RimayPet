@@ -5,6 +5,7 @@ export interface RepositorioPerfiles {
   buscarPropietario(id: string): Promise<Propietario | null> | Propietario | null;
   guardarMascota(m: Mascota): Promise<void> | void;
   buscarMascota(id: string): Promise<Mascota | null> | Mascota | null;
+  listarMascotasPorPropietario(idPropietario: string): Promise<Mascota[]> | Mascota[];
   /** Propietarios con alertas activas dentro de la distancia dada (PostGIS en producción). */
   propietariosCercanos(latitud: number, longitud: number, radioKm: number): Promise<Propietario[]> | Propietario[];
 }

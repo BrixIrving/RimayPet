@@ -17,6 +17,20 @@ describe("Controlador y dominio de Perfiles", () => {
     expect(r.cuerpo).toEqual({ id: "mascota-1" });
   });
 
+  test("CA-PER-02: GET de mascotas lista solo las mascotas del propietario autenticado", async () => {
+    let seq = 0;
+    const repo = new RepositorioPerfilesMemoria();
+    const perfiles = crearModuloPerfiles(() => `mascota-${++seq}`, repo);
+    await perfiles.crearPropietario("ana", "Ana");
+    await perfiles.crearPropietario("luis", "Luis");
+    await perfiles.controlador.postMascota("ana", { nombre: "Canela", especie: "perro" });
+    await perfiles.controlador.postMascota("luis", { nombre: "Mishi", especie: "gato" });
+
+    const r = await perfiles.controlador.getMascotas("ana");
+    expect(r.estado).toBe(200);
+    expect(r.cuerpo).toEqual({ mascotas: [{ id: "mascota-1", nombre: "Canela", especie: "perro" }] });
+  });
+
   test("CA-PER-03: PUT de ubicación rechaza radios fuera de 0,5 a 20 km", async () => {
     const { perfiles } = sistema();
     await perfiles.crearPropietario("ana", "Ana");

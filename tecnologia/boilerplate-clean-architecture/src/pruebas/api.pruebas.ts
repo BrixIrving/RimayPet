@@ -89,6 +89,17 @@ describe("API HTTP de RimayPet", () => {
     const actualizada = await request(servidor).patch(`/api/v1/pets/${id}`).set("authorization", `Bearer ${tokenAna}`).send({ nombre: "Canela II" });
     expect(actualizada.status).toBe(200);
     expect(actualizada.body).toMatchObject({ id, nombre: "Canela II", especie: "perro" });
+
+    const sinSesion = await request(servidor).get("/api/v1/pets");
+    expect(sinSesion.status).toBe(401);
+
+    const listaAna = await request(servidor).get("/api/v1/pets").set("authorization", `Bearer ${tokenAna}`);
+    expect(listaAna.status).toBe(200);
+    expect(listaAna.body).toEqual({ mascotas: [{ id, nombre: "Canela II", especie: "perro" }] });
+
+    const listaLuis = await request(servidor).get("/api/v1/pets").set("authorization", `Bearer ${tokenLuis}`);
+    expect(listaLuis.status).toBe(200);
+    expect(listaLuis.body).toEqual({ mascotas: [] });
   });
 
   test("CA-IDE-01, CA-IDE-03, CA-IDE-05 y CA-IDE-06: rutas HTTP de registro, login, refresh y logout", async () => {
@@ -126,7 +137,7 @@ describe("API HTTP de RimayPet", () => {
       "/auth/login": ["post"],
       "/auth/refresh": ["post"],
       "/auth/logout": ["post"],
-      "/pets": ["post"],
+      "/pets": ["get", "post"],
       "/pets/{id}": ["get", "patch"],
       "/owners/me/location": ["put"],
       "/owners/me/push-subscription": ["put"],

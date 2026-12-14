@@ -9,6 +9,9 @@ export class RepositorioPerfilesMemoria implements RepositorioPerfiles {
   buscarPropietario(id: string): Propietario | null { return this.#propietarios.get(id) ?? null; }
   guardarMascota(m: Mascota): void { this.#mascotas.set(m.id, m); }
   buscarMascota(id: string): Mascota | null { return this.#mascotas.get(id) ?? null; }
+  listarMascotasPorPropietario(idPropietario: string): Mascota[] {
+    return [...this.#mascotas.values()].filter((m) => m.idPropietario === idPropietario);
+  }
   propietariosCercanos(latitud: number, longitud: number, radioKm: number): Propietario[] {
     return [...this.#propietarios.values()].filter((p) => {
       if (!p.alertasActivas || p.latitud === undefined || p.longitud === undefined) return false;

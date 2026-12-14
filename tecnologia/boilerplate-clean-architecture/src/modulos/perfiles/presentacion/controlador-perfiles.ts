@@ -5,8 +5,15 @@ export interface RespuestaPerfiles { estado: number; cuerpo: unknown; }
 
 /** Controlador sin framework para los endpoints del módulo Perfiles. */
 export class ControladorPerfiles {
-  #perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "consultarMascotaPropia" | "actualizarMascotaPropia">;
-  constructor(perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "consultarMascotaPropia" | "actualizarMascotaPropia">) { this.#perfiles = perfiles; }
+  #perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "listarMascotasPropias" | "consultarMascotaPropia" | "actualizarMascotaPropia">;
+  constructor(perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "listarMascotasPropias" | "consultarMascotaPropia" | "actualizarMascotaPropia">) { this.#perfiles = perfiles; }
+  async getMascotas(idPropietario: string): Promise<RespuestaPerfiles> {
+    const mascotas = await this.#perfiles.listarMascotasPropias(idPropietario);
+    return {
+      estado: 200,
+      cuerpo: { mascotas: mascotas.map((m) => ({ id: m.id, nombre: m.nombre, especie: m.especie })) },
+    };
+  }
   async postMascota(idPropietario: string, cuerpo: { nombre?: unknown; especie?: unknown }): Promise<RespuestaPerfiles> {
     if (typeof cuerpo?.nombre !== "string" || typeof cuerpo?.especie !== "string" || !cuerpo.nombre.trim() || !cuerpo.especie.trim())
       return { estado: 422, cuerpo: { type: "about:blank", title: "Datos no válidos", status: 422, detail: "Nombre y especie son obligatorios." } };

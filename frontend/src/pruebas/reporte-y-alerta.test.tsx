@@ -28,11 +28,39 @@ describe("Formulario de reporte y estado público", () => {
     vi.restoreAllMocks();
   });
 
+  it("CA-FRO-04: /mascotas carga y lista las mascotas desde GET /api/v1/pets", async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ accessToken: "jwt-1", refreshToken: "refresh-rotado-12345678901234567890" }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ mascotas: [{ id: "m-1", nombre: "Canela", especie: "perro" }] }), { status: 200 }),
+      );
+
+    renderConSesion("/mascotas");
+    expect(await screen.findByText("Canela")).toBeInTheDocument();
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("/api/v1/pets");
+  });
+
   it("CA-FRO-05: valida el formulario de reporte cuando falta mascota o el radio está fuera de rango", async () => {
     const user = userEvent.setup();
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ accessToken: "jwt-1", refreshToken: "refresh-rotado-12345678901234567890" }),
+          { status: 200 },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ mascotas: [] }), { status: 200 }));
+
     renderConSesion("/reportar");
 
-    await user.click(screen.getByRole("button", { name: "Publicar alerta" }));
+    await user.click(await screen.findByRole("button", { name: "Publicar alerta" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/Selecciona o ingresa el ID/i);
 
     await user.type(screen.getByLabelText(/ID de la mascota/i), "11111111-1111-4111-8111-111111111111");
@@ -54,18 +82,19 @@ describe("Formulario de reporte y estado público", () => {
           { status: 200 },
         ),
       )
+      .mockResolvedValueOnce(new Response(JSON.stringify({ mascotas: [] }), { status: 200 }))
       .mockResolvedValueOnce(
         new Response(JSON.stringify({ id: "alerta-123", estado: "perdida" }), { status: 201 }),
       );
 
     renderConSesion("/reportar");
 
-    await user.type(screen.getByLabelText(/ID de la mascota/i), "11111111-1111-4111-8111-111111111111");
+    await user.type(await screen.findByLabelText(/ID de la mascota/i), "11111111-1111-4111-8111-111111111111");
     await user.click(screen.getByRole("button", { name: "Publicar alerta" }));
 
     expect(await screen.findByRole("status")).toHaveTextContent("/alerta/alerta-123");
-    const [, init] = fetchMock.mock.calls[1]!;
-    expect((init?.headers as Headers).get("Idempotency-Key")).toBeTruthy();
+    const alertaCall = fetchMock.mock.calls.find(([url]) => url === "/api/v1/alerts");
+    expect((alertaCall?.[1]?.headers as Headers).get("Idempotency-Key")).toBeTruthy();
   });
 
   it("CA-FRO-06: /alerta/:id es público y muestra el nombre y estado de la mascota", async () => {

@@ -28,6 +28,7 @@ export interface ValorSesion {
   autenticado: boolean;
   cliente: ClienteApi;
   mascotas: Mascota[];
+  cargarMascotas: () => Promise<void>;
   agregarMascotaLocal: (mascota: Mascota) => void;
   iniciarSesion: (correo: string, contrasena: string) => Promise<void>;
   cerrarSesion: () => Promise<void>;
@@ -70,6 +71,16 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
 
   const cliente = useMemo(() => new ClienteApi(almacen), [almacen]);
 
+  const cargarMascotas = useCallback(async () => {
+    const lista = await cliente.listarMascotas();
+    setMascotas(lista);
+    try {
+      window.sessionStorage.setItem(CLAVE_MASCOTAS, JSON.stringify(lista));
+    } catch {
+      // Ignorar si sessionStorage no está disponible.
+    }
+  }, [cliente]);
+
   const agregarMascotaLocal = useCallback((mascota: Mascota) => {
     setMascotas((prev) => {
       const sinDuplicado = prev.filter((m) => m.id !== mascota.id);
@@ -99,11 +110,12 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       autenticado,
       cliente,
       mascotas,
+      cargarMascotas,
       agregarMascotaLocal,
       iniciarSesion,
       cerrarSesion,
     }),
-    [autenticado, cliente, mascotas, agregarMascotaLocal, iniciarSesion, cerrarSesion],
+    [autenticado, cliente, mascotas, cargarMascotas, agregarMascotaLocal, iniciarSesion, cerrarSesion],
   );
 
   return <ContextoSesion.Provider value={valor}>{children}</ContextoSesion.Provider>;
