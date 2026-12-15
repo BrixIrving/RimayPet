@@ -60,8 +60,8 @@ ENV
 { comun
   echo "POSTGRES_PASSWORD=${PG_PASS}"
   echo "DATABASE_URL=postgres://postgres:${PG_PASS}@postgres:5432/rimaypet"
-  echo "BACKUP_MODE=local"
-  echo "# Para respaldos en Oracle Object Storage (BACKUP_MODE=oci), completa las variables OCI_* del archivo OPERACION-PRODUCCION.md"
+  echo "# BACKUP_MODE se define en .deploy.env de Compose (oci por defecto; valores: oci o local)."
+  echo "# En modo oci, completa las variables OCI_* del archivo OPERACION-PRODUCCION.md."
 } > "$SALIDA/app.env.b"
 
 chmod 600 "$SALIDA"/app.env.a "$SALIDA"/app.env.b "$SALIDA"/*.pem 2>/dev/null || true

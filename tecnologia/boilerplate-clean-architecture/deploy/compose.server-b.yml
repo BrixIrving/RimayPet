@@ -1,0 +1,60 @@
+services:
+  postgres:
+    image: postgis/postgis:19-3.7
+    restart: unless-stopped
+    env_file: ${APP_ENV_FILE:-/etc/rimaypet/app.env}
+    environment:
+      POSTGRES_DB: rimaypet
+    command: >
+      postgres -c shared_buffers=1GB -c effective_cache_size=3GB
+      -c work_mem=8MB -c max_connections=100
+    cpus: 0.6
+    mem_limit: 3g
+    ports: ["${DB_PRIVATE_IP:?DB_PRIVATE_IP is required}:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rimaypet"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api-b:
+    image: ${IMAGE:?IMAGE is required}
+    restart: unless-stopped
+    env_file: ${APP_ENV_FILE:-/etc/rimaypet/app.env}
+    environment:
+      PORT: "3000"
+      REPLICA_ID: b
+      NODE_ENV: production
+    cpus: 0.3
+    mem_limit: 1536m
+    ports: ["${API_B_PRIVATE_IP:?API_B_PRIVATE_IP is required}:3000:3000"]
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 25s
+
+  respaldo:
+    image: ${IMAGE:?IMAGE is required}-backup
+    restart: unless-stopped
+    env_file: ${APP_ENV_FILE:-/etc/rimaypet/app.env}
+    environment:
+      BACKUP_MODE: ${BACKUP_MODE:-oci}
+      BACKUP_DIR: /backups
+      BACKUP_INTERVAL_HOURS: 23
+      RPO_MAX_HOURS: 24
+    volumes: ["pgbackups:/backups"]
+    depends_on: { postgres: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "node", "scripts/verificar-rpo.mjs"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 5m
+
+volumes:
+  pgdata:
+  pgbackups:
