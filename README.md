@@ -1,4 +1,4 @@
-<p align="center"><img src="img/RimayPet_logo_icono.png" alt="Logo de RimayPet" width="160"></p>
+<p align="center"><img src="img/rimaypet-logo.png" alt="RimayPet" width="360"></p>
 
 # RimayPet · Arquitectura de software
 
