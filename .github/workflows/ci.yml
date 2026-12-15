@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
 
 defaults:
   run:
@@ -13,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:16-3.4
+        image: postgis/postgis:19-3.7
         env:
           POSTGRES_PASSWORD: prueba
           POSTGRES_DB: rimaypet_test
@@ -45,8 +46,26 @@ jobs:
           path: tecnologia/boilerplate-clean-architecture/coverage/
           if-no-files-found: warn
 
+  pwa:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Construir la PWA
+        run: npm run build
+      - name: Probar la PWA
+        run: npm test
+
   imagen:
-    needs: pruebas
+    needs: [pruebas, pwa]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

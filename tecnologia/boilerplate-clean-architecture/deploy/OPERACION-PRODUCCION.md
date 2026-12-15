@@ -16,7 +16,7 @@ La topología separa los dos hosts conforme a ADR-005/010: el servidor A corre A
 
 ## Despliegue
 
-El flujo publica imágenes para Arm64 y ejecuta `deploy/produccion.sh` desde `tecnologia/boilerplate-clean-architecture`. El script requiere que `frontend/dist` ya exista; copia su contenido a `/opt/rimaypet/web` del servidor A antes de recargar Caddy, de modo que la PWA esté disponible cuando se actualicen los servicios. Despliega B y luego A, verifica readiness en B y HTTPS en el dominio. Si el smoke check falla y hay una imagen anterior, restaura su SHA en ambos hosts. El primer despliegue no tiene imagen anterior a la cual volver.
+El workflow reutiliza CI, construye y prueba `frontend/`, y publica `frontend/dist/` como artefacto `pwa-dist`. El job de despliegue descarga ese artefacto en `frontend/dist` y ejecuta `deploy/produccion.sh` desde `tecnologia/boilerplate-clean-architecture`. El script requiere que `frontend/dist` exista; copia su contenido a `/opt/rimaypet/web` del servidor A antes de recargar Caddy, de modo que la PWA esté disponible cuando se actualicen los servicios. Despliega B y luego A, verifica readiness en B y HTTPS en el dominio. Si el smoke check falla y hay una imagen anterior, restaura su SHA en ambos hosts. El primer despliegue no tiene imagen anterior a la cual volver.
 
 El script conserva `BACKUP_MODE=oci` si no se define. Para seleccionar el almacenamiento local, invócalo con `BACKUP_MODE=local bash deploy/produccion.sh`. El modo `local` es útil para comprobaciones o almacenamiento en el volumen del servidor B; no sustituye la copia externa requerida para recuperación ante pérdida del host.
 

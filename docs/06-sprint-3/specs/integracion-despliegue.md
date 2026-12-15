@@ -33,7 +33,7 @@ Une la PWA, la API (dos réplicas), el worker y PostgreSQL en los dos servidores
 - [x] T-INT-03 Cabecera `X-Replica-Id` y prueba (CA-INT-03)
 - [x] T-INT-04 `BACKUP_MODE` parametrizable en el Compose de B (CA-INT-04)
 - [x] T-INT-05 `produccion.sh` copia la PWA (CA-INT-05)
-- [ ] T-INT-06 Flujo de GitHub Actions con la compilación de la PWA (CA-INT-05)
+- [x] T-INT-06 Flujo de GitHub Actions con la compilación de la PWA (CA-INT-05)
 - [x] T-INT-07 Probar todo en local con `docker compose` antes del servidor
 - [ ] T-INT-08 Primer despliegue real y `verificar-despliegue.sh` (CA-INT-02, 06, 07)
 - [x] T-INT-09 Revisión de secretos antes de cada commit (CA-INT-09)
