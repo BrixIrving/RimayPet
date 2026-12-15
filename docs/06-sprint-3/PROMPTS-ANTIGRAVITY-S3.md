@@ -13,7 +13,7 @@ Implementa docs/06-sprint-3/specs/frontend-pwa.md (T-FRO-01 a T-FRO-10) en la ca
 - Las llamadas usan rutas relativas /api/v1 (sin dirección de servidor ni CORS). En desarrollo, configura el proxy de Vite hacia http://localhost:8080 (el Caddy del Compose local).
 - Sigue exactamente el contrato de tecnologia/boilerplate-clean-architecture/openapi.yaml. Si falta algo, dímelo en vez de inventarlo.
 - Token de acceso en memoria y de renovación en sessionStorage; renovación automática con un solo reintento.
-- Textos en español, diseño para móvil, íconos de 192 y 512 px (usa img/rimaypet-logo.png como base) y manifiesto.
+- Textos en español, diseño para móvil, íconos de 192 y 512 px (usa img/RimayPet_logo_icono.png como base) y manifiesto.
 Criterio de terminado: `npm run build` y `npm test` en verde dentro de frontend/, y las pantallas funcionan contra el entorno local (`docker compose up`). Muéstrame la salida real y qué probaste a mano.
 ```
 

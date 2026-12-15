@@ -14,7 +14,7 @@ export function Encabezado() {
     <header className="encabezado">
       <div className="encabezado-contenido">
         <Link to={autenticado ? "/mascotas" : "/login"} className="marca">
-          <img src="/icons/icon-192.png" alt="Logo RimayPet" />
+          <img src="/icons/RimayPet_logo_icono-192.png" alt="Logo RimayPet" />
           <span>RimayPet</span>
         </Link>
         <nav className="navegacion" aria-label="Navegación principal">

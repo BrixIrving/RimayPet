@@ -7,7 +7,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icons/icon-192.png", "icons/icon-512.png"],
+      includeAssets: [
+        "icons/RimayPet_logo_icono.png",
+        "icons/RimayPet_logo_icono-192.png",
+        "icons/RimayPet_logo_icono-512.png",
+      ],
       manifest: {
         name: "RimayPet — Alertas de mascotas perdidas",
         short_name: "RimayPet",
@@ -20,13 +24,13 @@ export default defineConfig({
         background_color: "#f6faf7",
         icons: [
           {
-            src: "/icons/icon-192.png",
+            src: "/icons/RimayPet_logo_icono-192.png",
             sizes: "192x192",
             type: "image/png",
             purpose: "any maskable",
           },
           {
-            src: "/icons/icon-512.png",
+            src: "/icons/RimayPet_logo_icono-512.png",
             sizes: "512x512",
             type: "image/png",
             purpose: "any maskable",
