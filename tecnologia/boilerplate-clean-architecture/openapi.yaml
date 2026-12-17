@@ -243,6 +243,7 @@ paths:
       tags: [Perfiles]
       operationId: consultarPerfilPropio
       summary: Consultar el perfil y la ubicación propios
+      description: Si falta el perfil de una cuenta válida, se inicializa de forma idempotente usando el correo de Identidad.
       responses:
         '200':
           description: Perfil del propietario autenticado
@@ -250,7 +251,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PerfilPropietario' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
-        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '404':
+          description: No se encontró una cuenta válida asociada al token.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
     patch:
       tags: [Perfiles]
       operationId: actualizarPerfilPropio

@@ -6,6 +6,9 @@ export class RepositorioPerfilesMemoria implements RepositorioPerfiles {
   #propietarios = new Map<string, Propietario>();
   #mascotas = new Map<string, Mascota>();
   guardarPropietario(p: Propietario): void { this.#propietarios.set(p.id, p); }
+  crearPropietarioSiNoExiste(p: Propietario): void {
+    if (!this.#propietarios.has(p.id)) this.#propietarios.set(p.id, p);
+  }
   buscarPropietario(id: string): Propietario | null { return this.#propietarios.get(id) ?? null; }
   guardarMascota(m: Mascota): void { this.#mascotas.set(m.id, m); }
   buscarMascota(id: string): Mascota | null { return this.#mascotas.get(id) ?? null; }

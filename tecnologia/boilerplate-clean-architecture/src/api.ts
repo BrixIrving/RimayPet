@@ -130,7 +130,28 @@ export function crearServidor(app: AplicacionHttp, replicaId = process.env.REPLI
     responderControlador(res, req, await app.perfiles.controlador.putUbicacion(res.locals.usuarioId as string, req.body));
   });
   servidor.get("/api/v1/owners/me/profile", requerirAutenticacion, async (req, res) => {
-    responderControlador(res, req, await app.perfiles.controlador.getPerfil(res.locals.usuarioId as string));
+    const usuarioId = res.locals.usuarioId as string;
+    const perfil = await app.perfiles.controlador.getPerfil(usuarioId);
+    if (perfil.estado !== 404 || !controladorIdentidad) {
+      responderControlador(res, req, perfil);
+      return;
+    }
+
+    const cuenta = await controladorIdentidad.getActual(usuarioId);
+    if (cuenta.estado !== 200) {
+      responderControlador(res, req, cuenta);
+      return;
+    }
+    const cuerpoCuenta = cuenta.cuerpo;
+    const correo = cuerpoCuenta && typeof cuerpoCuenta === "object" && "correo" in cuerpoCuenta &&
+      typeof cuerpoCuenta.correo === "string" ? cuerpoCuenta.correo : null;
+    if (correo === null) {
+      problema(res, 500, "Error interno", "No se pudo inicializar el perfil de la cuenta.", req.originalUrl);
+      return;
+    }
+
+    await app.perfiles.asegurarPropietario(usuarioId, correo.split("@")[0] || "Dueño");
+    responderControlador(res, req, await app.perfiles.controlador.getPerfil(usuarioId));
   });
   servidor.patch("/api/v1/owners/me/profile", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.patchPerfil(res.locals.usuarioId as string, req.body));

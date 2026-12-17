@@ -1,6 +1,6 @@
 // Fachada pública del módulo Perfiles: único punto de entrada para los demás módulos.
 import type { MascotaDto } from "./dominio/propietario.ts";
-import { ActualizarMascotaPropia, ActualizarPerfilPropietario, ConsultarMascotaPropia, CrearPropietario, FijarUbicacionYRadio, ListarMascotasPropias, RegistrarMascota } from "./aplicacion/casos-de-uso.ts";
+import { ActualizarMascotaPropia, ActualizarPerfilPropietario, AsegurarPropietario, ConsultarMascotaPropia, CrearPropietario, FijarUbicacionYRadio, ListarMascotasPropias, RegistrarMascota } from "./aplicacion/casos-de-uso.ts";
 import { RepositorioPerfilesMemoria } from "./infraestructura/repositorio-perfiles-memoria.ts";
 import type { RepositorioPerfiles } from "./aplicacion/ports/repositorio-perfiles.ts";
 import { ControladorPerfiles } from "./presentacion/controlador-perfiles.ts";
@@ -13,6 +13,7 @@ export interface PerfilesFachada {
   controlador: ControladorPerfiles;
   consumirUsuarioRegistrado(evento: EventoDominio): Promise<void>;
   crearPropietario(id: string, nombre: string): Promise<void>;
+  asegurarPropietario(id: string, nombre: string): Promise<void>;
   registrarMascota(idPropietario: string, nombre: string, especie: string): Promise<{ id: string }>;
   fijarUbicacionYRadio(idPropietario: string, latitud: number, longitud: number, radioKm: number): Promise<void>;
   obtenerMascota(id: string): Promise<MascotaDto | null>;
@@ -25,10 +26,11 @@ export interface PerfilesFachada {
   destinatariosEnRadio(latitud: number, longitud: number, radioKm: number): Promise<string[]>;
 }
 export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPerfiles = new RepositorioPerfilesMemoria(), procesados: RegistroProcesados = new RegistroProcesadosMemoria()): PerfilesFachada {
-  const crear = new CrearPropietario(repo), registrar = new RegistrarMascota(repo, generarId), fijar = new FijarUbicacionYRadio(repo), actualizarPerfil = new ActualizarPerfilPropietario(repo);
+  const crear = new CrearPropietario(repo), asegurar = new AsegurarPropietario(repo), registrar = new RegistrarMascota(repo, generarId), fijar = new FijarUbicacionYRadio(repo), actualizarPerfil = new ActualizarPerfilPropietario(repo);
   const listarPropias = new ListarMascotasPropias(repo), consultarPropia = new ConsultarMascotaPropia(repo), actualizarPropia = new ActualizarMascotaPropia(repo);
   const operaciones: Omit<PerfilesFachada, "controlador" | "consumirUsuarioRegistrado"> = {
     crearPropietario: async (id, nombre) => { await crear.ejecutar(id, nombre); },
+    asegurarPropietario: (id, nombre) => asegurar.ejecutar(id, nombre),
     registrarMascota: (p, n, e) => registrar.ejecutar(p, n, e),
     fijarUbicacionYRadio: (p, la, lo, r) => fijar.ejecutar(p, la, lo, r),
     obtenerMascota: async (id) => {
@@ -54,7 +56,7 @@ export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPe
       const datos = evento.datos as { idUsuario?: unknown; nombre?: unknown; correo?: unknown };
       if (typeof datos.idUsuario !== "string") throw new Error("El evento UsuarioRegistrado no tiene idUsuario.");
       const nombre = typeof datos.nombre === "string" ? datos.nombre : typeof datos.correo === "string" ? datos.correo.split("@")[0]! : "Dueño";
-      await crear.ejecutar(datos.idUsuario, nombre);
+      await asegurar.ejecutar(datos.idUsuario, nombre);
       await procesados.marcar("perfiles", evento.id);
     },
   };

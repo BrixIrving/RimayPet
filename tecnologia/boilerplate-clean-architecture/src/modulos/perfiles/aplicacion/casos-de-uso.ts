@@ -8,6 +8,13 @@ export class CrearPropietario {
   constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
   async ejecutar(id: string, nombre: string): Promise<void> { await this.#repo.guardarPropietario(new Propietario(id, nombre)); }
 }
+export class AsegurarPropietario {
+  #repo: RepositorioPerfiles;
+  constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
+  async ejecutar(id: string, nombre: string): Promise<void> {
+    await this.#repo.crearPropietarioSiNoExiste(new Propietario(id, nombre));
+  }
+}
 export class ActualizarPerfilPropietario {
   #repo: RepositorioPerfiles;
   constructor(repo: RepositorioPerfiles) { this.#repo = repo; }

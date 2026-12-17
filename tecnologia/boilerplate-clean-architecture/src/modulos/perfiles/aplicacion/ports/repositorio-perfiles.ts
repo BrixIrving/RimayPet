@@ -2,6 +2,7 @@ import type { Mascota, Propietario } from "../../dominio/propietario.ts";
 
 export interface RepositorioPerfiles {
   guardarPropietario(p: Propietario): Promise<void> | void;
+  crearPropietarioSiNoExiste(p: Propietario): Promise<void> | void;
   buscarPropietario(id: string): Promise<Propietario | null> | Propietario | null;
   guardarMascota(m: Mascota): Promise<void> | void;
   buscarMascota(id: string): Promise<Mascota | null> | Mascota | null;

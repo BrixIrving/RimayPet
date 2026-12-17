@@ -14,6 +14,7 @@ Interfaz móvil primero para la comunidad RimayPet, con perfiles de dueños, mas
 | CA-SOC-06 | Un mensaje nuevo se entrega por WebSocket a las sesiones conectadas del destinatario; el cliente vuelve a conectar y refresca el historial si la conexión se interrumpe. |
 | CA-SOC-07 | La navegación de cuenta muestra nombre/avatar/correo y ofrece perfil y cierre de sesión; el diseño se adapta a móvil con controles accesibles y objetivos táctiles de al menos 44 px. |
 | CA-SOC-08 | Edición de perfil, cambio de correo y contraseña muestran estados de carga, errores comprensibles y confirmación; al cambiar contraseña se solicita iniciar sesión nuevamente. |
+| CA-SOC-09 | Si una cuenta autenticada aún no tiene perfil de propietario, consultarlo lo inicializa idempotentemente con el correo; la entrega tardía del evento de registro no sobrescribe cambios del usuario. |
 
 ## Reglas de seguridad y datos
 
@@ -31,3 +32,4 @@ Interfaz móvil primero para la comunidad RimayPet, con perfiles de dueños, mas
 - [x] T-SOC-03 Conversaciones persistentes y canal WebSocket autenticado.
 - [x] T-SOC-04 Navegación móvil/desktop, accesibilidad y estados vacíos/errores.
 - [x] T-SOC-05 Pruebas automáticas con trazabilidad a los criterios y actualización de OpenAPI/despliegue.
+- [x] T-SOC-06 Recuperación idempotente de perfiles ausentes para cuentas existentes o eventos de registro pendientes.

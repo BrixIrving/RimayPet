@@ -84,6 +84,31 @@ describe("API HTTP de RimayPet", () => {
     expect(estado.status).toBe(200);
   });
 
+  test("CA-SOC-09: inicializa perfiles ausentes y conserva cambios ante el evento de registro tardío", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const servidor = crearServidor(app);
+    const correo = "ana-legada@example.com";
+    const contrasena = "cuenta-legada-segura-123";
+    const registro = await request(servidor).post("/api/v1/auth/register").send({ correo, contrasena });
+    expect(registro.status).toBe(201);
+    const login = await request(servidor).post("/api/v1/auth/login").send({ correo, contrasena });
+    expect(login.status).toBe(200);
+    const accessToken = (login.body as { accessToken: string }).accessToken;
+
+    const inicial = await request(servidor).get("/api/v1/owners/me/profile").set("authorization", `Bearer ${accessToken}`);
+    expect(inicial.status).toBe(200);
+    expect(inicial.body).toMatchObject({ id: registro.body.id, nombre: "ana-legada", fotoUrl: null });
+
+    const editado = await request(servidor).patch("/api/v1/owners/me/profile")
+      .set("authorization", `Bearer ${accessToken}`).send({ nombre: "Ana Rimay", fotoUrl: null });
+    expect(editado.status).toBe(200);
+    expect(await app.despachador.despacharPendientes()).toBe(1);
+
+    const posterior = await request(servidor).get("/api/v1/owners/me/profile").set("authorization", `Bearer ${accessToken}`);
+    expect(posterior.status).toBe(200);
+    expect(posterior.body).toMatchObject({ nombre: "Ana Rimay", fotoUrl: null });
+  });
+
   test("CA-SOC-05 y CA-SOC-06: persiste conversaciones y entrega mensajes al participante por WebSocket", async () => {
     const app = crearAplicacion({ emisorIdentidad: emisor });
     const tokenAna = await crearCuentaPara(app, "mensajeria-ana@example.com");

@@ -26,6 +26,12 @@ export class RepositorioPerfilesPg implements RepositorioPerfiles {
       [p.id, p.nombre, p.fotoUrl ?? null, p.latitud ?? null, p.longitud ?? null, p.radio.km, p.alertasActivas],
     );
   }
+  async crearPropietarioSiNoExiste(p: Propietario): Promise<void> {
+    await this.#pool.query(
+      `INSERT INTO perfiles.propietarios (id, nombre) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING`,
+      [p.id, p.nombre],
+    );
+  }
   async buscarPropietario(id: string): Promise<Propietario | null> {
     const r = await this.#pool.query<FilaPropietario>(`SELECT id, nombre, foto_url, ST_Y(ubicacion::geometry) AS latitud, ST_X(ubicacion::geometry) AS longitud, radio_km, alertas_activas FROM perfiles.propietarios WHERE id = $1`, [id]);
     return r.rows[0] ? propietario(r.rows[0]) : null;
