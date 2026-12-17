@@ -16,6 +16,7 @@ Interfaz móvil primero para la comunidad RimayPet, con perfiles de dueños, mas
 | CA-SOC-08 | Edición de perfil, cambio de correo y contraseña muestran estados de carga, errores comprensibles y confirmación; al cambiar contraseña se solicita iniciar sesión nuevamente. |
 | CA-SOC-09 | Si una cuenta autenticada aún no tiene perfil de propietario, consultarlo lo inicializa idempotentemente con el correo; la entrega tardía del evento de registro no sobrescribe cambios del usuario. |
 | CA-SOC-10 | El resumen del perfil muestra el nombre visible y el correo en líneas separadas, con jerarquía visual clara también en móvil. |
+| CA-SOC-11 | El menú de cuenta muestra un chevrón consistente que indica si está abierto o cerrado, sin depender de un glifo de fuente. |
 
 ## Reglas de seguridad y datos
 
@@ -35,3 +36,4 @@ Interfaz móvil primero para la comunidad RimayPet, con perfiles de dueños, mas
 - [x] T-SOC-05 Pruebas automáticas con trazabilidad a los criterios y actualización de OpenAPI/despliegue.
 - [x] T-SOC-06 Recuperación idempotente de perfiles ausentes para cuentas existentes o eventos de registro pendientes.
 - [x] T-SOC-07 Separar visualmente el nombre y el correo en el resumen de perfil.
+- [x] T-SOC-08 Mejorar la separación del correo y reemplazar el glifo del menú por un chevrón de estado.

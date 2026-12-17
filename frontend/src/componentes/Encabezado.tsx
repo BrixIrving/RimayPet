@@ -44,7 +44,7 @@ export function Encabezado() {
                 <summary aria-label="Abrir menú de cuenta">
                   <AvatarUsuario nombre={perfil?.nombre ?? cuenta?.correo ?? "Mi cuenta"} fotoUrl={perfil?.fotoUrl} tamano="pequeno" />
                   <span className="correo-menu">{cuenta?.correo ?? (errorCargaPerfil ? "Cuenta no disponible" : "Cargando cuenta...")}</span>
-                  <span className="flecha-menu" aria-hidden="true">⌄</span>
+                  <span className="flecha-menu" aria-hidden="true" />
                 </summary>
                 <div className="menu-cuenta-panel">
                   <div className="menu-cuenta-identidad">

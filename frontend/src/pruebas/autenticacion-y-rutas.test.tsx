@@ -28,7 +28,7 @@ describe("Autenticación y protección de rutas", () => {
     expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   });
 
-  it("CA-SOC-07: el menú de cuenta muestra identidad, edición de perfil y cierre de sesión", async () => {
+  it("CA-SOC-07 y CA-SOC-11: el menú de cuenta muestra identidad, edición y un indicador desplegable", async () => {
     const user = userEvent.setup();
     window.sessionStorage.setItem("rimaypet_refresh_token", "refresh-inicial-12345678901234567890");
     vi.mocked(globalThis.fetch).mockImplementation(async (entrada) => {
@@ -48,6 +48,9 @@ describe("Autenticación y protección de rutas", () => {
     renderApp("/perfil");
     expect(await screen.findAllByText("ana@example.com")).not.toHaveLength(0);
     await user.click(screen.getByLabelText("Abrir menú de cuenta"));
+    const indicador = screen.getByLabelText("Abrir menú de cuenta").querySelector(".flecha-menu");
+    expect(indicador).toBeInTheDocument();
+    expect(indicador).toBeEmptyDOMElement();
     expect(screen.getByRole("link", { name: "Editar perfil y cuenta" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
   });
@@ -71,6 +74,7 @@ describe("Autenticación y protección de rutas", () => {
     renderApp("/perfil");
     const nombre = await screen.findByText("Ana Pérez", { selector: ".perfil-resumen-identidad strong" });
     expect(nombre.parentElement).toHaveClass("perfil-resumen-identidad");
+    expect(nombre.nextElementSibling).toHaveClass("perfil-resumen-correo");
     expect(nombre.nextElementSibling).toHaveTextContent("ana@example.com");
   });
 
