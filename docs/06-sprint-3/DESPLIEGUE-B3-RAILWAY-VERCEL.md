@@ -32,9 +32,29 @@ El worker de este proyecto consulta la bandeja cada segundo. Si permanece activo
    | `R2_REGION` | `auto` |
    | `R2_PUBLIC_BASE_URL` | URL pública `r2.dev` del bucket para esta demo |
    | `MEDIA_PUBLIC_BASE_URL` | No se usa cuando `MEDIA_ADAPTER=r2` |
-   | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` | Claves RSA PEM en variables secretas Railway; genera una pareja con `npm run claves:desarrollo`, copia los PEM desde `.dev-keys/` y nunca subas esos archivos |
+   | `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY` | Claves RSA PEM en variables secretas Railway; genéralas localmente con el procedimiento de la sección siguiente y pégalas en Railway sin guardarlas en archivos |
 
    No fijes `PORT`: Railway lo inyecta. En los servicios de Railway, limita réplicas a una durante la demo y vigila el uso mensual.
+
+### Generar las claves JWT de producción (PowerShell)
+
+En una sesión PowerShell limpia, desde la raíz del repositorio:
+
+```powershell
+. .\tecnologia\boilerplate-clean-architecture\scripts\generar-claves-produccion.ps1
+```
+
+El comando genera RSA de 3072 bits y asigna los PEM a `JWT_PRIVATE_KEY` y `JWT_PUBLIC_KEY` solo en esa sesión. No imprime ni escribe claves a disco. Copia cada valor al portapapeles para pegarlo directamente en la variable secreta Railway:
+
+```powershell
+Set-Clipboard -Value $env:JWT_PRIVATE_KEY
+# Pega en Railway; luego copia la pública:
+Set-Clipboard -Value $env:JWT_PUBLIC_KEY
+# Pega en Railway y limpia el portapapeles:
+Set-Clipboard -Value ''
+```
+
+Tras guardar ambas variables en Railway, elimina las variables de la sesión con `Remove-Item Env:JWT_PRIVATE_KEY, Env:JWT_PUBLIC_KEY`. No ejecutes de nuevo el generador después del despliegue: cambiar la pareja invalida los tokens emitidos. El generador de desarrollo (`npm run claves:desarrollo`) no se usa para producción.
 
 4. Crea el segundo servicio desde el mismo repo y Root Directory. Override Start Command: `node src/trabajador.ts`. Define `DATABASE_URL` con la cadena Neon, `PUSH_SIMULADO=true`, `PUSH_SIMULADO_FALLA=false`, `WORKER_INTERVAL_MS=1000`. No publiques un dominio para el worker.
 5. Confirma que la API responde `200` en `/health/ready` y que una migración habilitó PostGIS. No copies secretos en el repositorio, comandos del workflow ni capturas.
