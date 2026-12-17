@@ -13,15 +13,16 @@ Topología gratuita para una demo: PWA estática en Vercel, API en Render, Postg
 1. En Render, crea un Blueprint desde `BrixIrving/RimayPet` y selecciona el archivo raíz `render.yaml`. El Blueprint configura el servicio Docker `rimaypet-api`, usa `/health/ready` como health check y espera a que pasen los chequeos del commit antes del auto deploy.
 2. Render asignará una URL HTTPS `*.onrender.com`. El dominio previsto en `frontend/vercel.json` es `https://rimaypet-api.onrender.com`. Si Render asigna otro nombre, cambia los dos destinos de rewrite por la URL real antes de publicar la PWA.
 3. Completa las variables `DATABASE_URL`, `JWT_PRIVATE_KEY`, `JWT_PUBLIC_KEY`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` y `R2_PUBLIC_BASE_URL` en el servicio. Las claves marcadas `sync: false` se ingresan de forma privada en Render. Render proporciona `PORT` automáticamente.
-4. El archivo `render.yaml` elige `MEDIA_ADAPTER=r2`. Requiere un token S3 limitado al bucket `rimaypet-media` y el Public Development URL `r2.dev` configurado en Cloudflare. Si R2 todavía no está preparado, cambia temporalmente `MEDIA_ADAPTER` a `local` en Render; el almacenamiento local de un servicio gratuito puede ser efímero y no debe usarse para conservar imágenes.
-5. Para JWT, genera una pareja de producción en una sesión PowerShell limpia desde la raíz del repositorio:
+4. En la demo, la API usa `PUSH_SIMULADO=true` y `PUSH_SIMULADO_FALLA=false`; así puede arrancar sin credenciales VAPID y registra la entrega simulada. Para Web Push real, desactiva el simulador y configura las claves VAPID y un `VAPID_SUBJECT` con contacto real.
+5. El archivo `render.yaml` elige `MEDIA_ADAPTER=r2`. Requiere un token S3 limitado al bucket `rimaypet-media` y el Public Development URL `r2.dev` configurado en Cloudflare. Si R2 todavía no está preparado, cambia temporalmente `MEDIA_ADAPTER` a `local` en Render; el almacenamiento local de un servicio gratuito puede ser efímero y no debe usarse para conservar imágenes.
+6. Para JWT, genera una pareja de producción en una sesión PowerShell limpia desde la raíz del repositorio:
 
    ```powershell
    . .\tecnologia\boilerplate-clean-architecture\scripts\generar-claves-produccion.ps1
    ```
 
    Copia cada PEM directamente al campo secreto correspondiente de Render. No los guardes en archivos ni ejecutes el generador de nuevo después del despliegue: reemplazar la pareja invalida los tokens activos. Al terminar, borra las variables de entorno de la sesión y el portapapeles.
-6. Verifica `https://rimaypet-api.onrender.com/health/ready` y Swagger en `/docs`. En el plan gratuito la instancia puede suspenderse tras inactividad, así que la primera solicitud posterior puede tardar en despertar.
+7. Verifica `https://rimaypet-api.onrender.com/health/ready` y Swagger en `/docs`. En el plan gratuito la instancia puede suspenderse tras inactividad, así que la primera solicitud posterior puede tardar en despertar.
 
 ## 3. Worker programado en GitHub Actions
 

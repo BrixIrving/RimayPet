@@ -18,6 +18,10 @@ services:
         value: render
       - key: MEDIA_ADAPTER
         value: r2
+      - key: PUSH_SIMULADO
+        value: "true"
+      - key: PUSH_SIMULADO_FALLA
+        value: "false"
       - key: R2_ENDPOINT
         value: https://18ded3d885ddd05963aafa2afe757a86.r2.cloudflarestorage.com
       - key: R2_BUCKET
