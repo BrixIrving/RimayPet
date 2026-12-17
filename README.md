@@ -52,6 +52,19 @@ RimayPet-arquitSoft-main/
 4. `docs/04-modelo-c4`: la arquitectura en cuatro niveles de detalle.
 5. `tecnologia/boilerplate-clean-architecture`: el código que lo demuestra (`npm test`, `npm run demo`).
 
+## Preparar datos para la demostración
+
+El script usa únicamente endpoints públicos de la API. Crea las cuentas de demostración si faltan, acepta `409` si ya existen, inicia sesión, actualiza sus ubicaciones y asegura la mascota `Canela`. La clave se toma de `DEMO_CLAVE`; no la escribas en el repositorio.
+
+Desde la raíz del repositorio, configura `DEMO_CLAVE` en el entorno de la terminal y ejecuta:
+
+```bash
+cd tecnologia/boilerplate-clean-architecture
+node scripts/preparar-demo.mjs https://mi-dominio
+```
+
+El argumento es el origen de la API (por ejemplo, `https://rimaypet-api.onrender.com`), sin `/api/v1` ni rutas adicionales. El script muestra un resumen de las cuentas y la mascota creadas o ya existentes.
+
 ## Alcance del primer sprint
 
 | Entregable | Estado |
