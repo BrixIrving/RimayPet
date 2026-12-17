@@ -44,7 +44,9 @@ Requisitos:
 
 ## 5. CI y despliegue continuo
 
-El workflow existente `ci.yml` compila y prueba el backend y la PWA. `render.yaml` establece `autoDeployTrigger: checksPass` para que Render espere a los chequeos de CI antes de desplegar. Vercel también debe configurarse para desplegar tras CI aprobado o tener desactivado su auto deploy y usar un workflow protegido. No se guardan tokens de proveedor en el código.
+El workflow `ci.yml` compila y prueba el backend y la PWA y se puede iniciar manualmente desde Actions. `render.yaml` establece `autoDeployTrigger: checksPass` para que Render espere los chequeos de GitHub antes de desplegar.
+
+Vercel conserva la integración Git para crear deployments, pero `frontend/vercel.json` declara `ignoreCommand: node scripts/esperar-ci.mjs`. Ese comando consulta los checks `pruebas`, `pwa` e `imagen` del commit actual y espera hasta 10 minutos: si todos pasan, permite la compilación; si alguno falla, Vercel omite el deployment; si GitHub no responde o CI no termina, falla de forma cerrada. El repositorio debe ser público para consultar los checks sin añadir un token. Así se mantiene el despliegue automático con la condición de CI sin crear otra credencial.
 
 Guarda la evidencia real (URL, commit, fecha, estado de `/health/ready`, ejecución manual del worker y flujo de una alerta) en `docs/06-sprint-3/PLANTILLA-EVIDENCIAS-S3.md`. No marques el primer despliegue completado antes de ejecutar esas comprobaciones.
 
