@@ -8,6 +8,9 @@ permissions:
   contents: read
   packages: write
 
+env:
+  IMAGE_NAME: ghcr.io/brixirving/rimaypet
+
 jobs:
   verificar:
     uses: ./.github/workflows/ci.yml
@@ -57,7 +60,7 @@ jobs:
           context: tecnologia/boilerplate-clean-architecture
           platforms: linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+          tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}
       - name: Publicar imagen de respaldo para Arm64
         uses: docker/build-push-action@v6
         with:
@@ -65,7 +68,7 @@ jobs:
           file: tecnologia/boilerplate-clean-architecture/Dockerfile.respaldo
           platforms: linux/arm64
           push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}-backup
+          tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}-backup
 
   desplegar:
     needs: [publicar, construir_pwa]
@@ -76,7 +79,7 @@ jobs:
       run:
         working-directory: tecnologia/boilerplate-clean-architecture
     env:
-      IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      IMAGE: ghcr.io/brixirving/rimaypet:${{ github.sha }}
       ORACLE_HOST_A: ${{ secrets.ORACLE_HOST_A }}
       ORACLE_HOST_B: ${{ secrets.ORACLE_HOST_B }}
       ORACLE_USER: ${{ secrets.ORACLE_USER }}
