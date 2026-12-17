@@ -54,16 +54,19 @@ RimayPet-arquitSoft-main/
 
 ## Preparar datos para la demostración
 
-El script usa únicamente endpoints públicos de la API. Crea las cuentas de demostración si faltan, acepta `409` si ya existen, inicia sesión, actualiza sus ubicaciones y asegura la mascota `Canela`. La clave se toma de `DEMO_CLAVE`; no la escribas en el repositorio.
+El script usa únicamente endpoints públicos de la API. Crea las cuentas de presentación si faltan, acepta `409` si ya existen, inicia sesión, actualiza sus ubicaciones y asegura la mascota `Canela`. Usa las cuentas nuevas `demo.duenio.presentacion@rimaypet.test` y `demo.vecino.presentacion@rimaypet.test`, sin modificar las cuentas demo anteriores. La clave se toma de `DEMO_CLAVE`; no la escribas en el repositorio. Si el perfil todavía no existe porque el worker no ha procesado el evento de registro, espera y reintenta la ubicación hasta 10 minutos.
 
-Desde la raíz del repositorio, configura `DEMO_CLAVE` en el entorno de la terminal y ejecuta:
+Desde la raíz del repositorio, configura `DEMO_CLAVE` en el entorno de la terminal y ejecuta. En PowerShell:
 
-```bash
-cd tecnologia/boilerplate-clean-architecture
+```powershell
+cd tecnologia\boilerplate-clean-architecture
+$secure = Read-Host "Clave nueva para las cuentas de presentación (mínimo 10 caracteres)" -AsSecureString
+$env:DEMO_CLAVE = [System.Net.NetworkCredential]::new("", $secure).Password
 node scripts/preparar-demo.mjs https://mi-dominio
+Remove-Item Env:DEMO_CLAVE -ErrorAction SilentlyContinue
 ```
 
-El argumento es el origen de la API (por ejemplo, `https://rimaypet-api.onrender.com`), sin `/api/v1` ni rutas adicionales. El script muestra un resumen de las cuentas y la mascota creadas o ya existentes.
+El argumento es el origen de la API (por ejemplo, `https://rimay-pet.vercel.app`), sin `/api/v1` ni rutas adicionales. Usa la clave ingresada para iniciar sesión en ambas cuentas. El script muestra un resumen de las cuentas y la mascota creadas o ya existentes.
 
 ## Alcance del primer sprint
 

@@ -1,9 +1,9 @@
-// Prepara dos cuentas de demostración (dueño y vecino), con ubicación cercana, y una mascota del dueño.
+// Prepara cuentas de presentación nuevas, con ubicación cercana, y la mascota del dueño.
 // Usa solo endpoints públicos de la API. DEMO_CLAVE nunca se imprime ni se guarda aquí.
-// Uso: DEMO_CLAVE='UnaClaveSegura-123' node scripts/preparar-demo.mjs https://tu-dominio
+// Define DEMO_CLAVE en el entorno y ejecuta: node scripts/preparar-demo.mjs https://tu-dominio
 const argumento = process.argv[2];
 const clave = process.env.DEMO_CLAVE;
-if (!argumento || !clave) { console.error('Uso: DEMO_CLAVE=... node scripts/preparar-demo.mjs https://tu-dominio'); process.exit(2); }
+if (!argumento || !clave) { console.error('Uso: define DEMO_CLAVE en el entorno y ejecuta node scripts/preparar-demo.mjs https://tu-dominio'); process.exit(2); }
 if (clave.length < 10) { console.error('DEMO_CLAVE debe tener 10 caracteres o más.'); process.exit(2); }
 
 let base;
@@ -33,15 +33,43 @@ async function asegurarUsuario(correo) {
   return { token: tokens.accessToken, creado: registro.status === 201 };
 }
 
-const duenio = await asegurarUsuario('demo.duenio@rimaypet.test');
-const vecino = await asegurarUsuario('demo.vecino@rimaypet.test');
+const duenio = await asegurarUsuario('demo.duenio.presentacion@rimaypet.test');
+const vecino = await asegurarUsuario('demo.vecino.presentacion@rimaypet.test');
 
 const ubicar = (usuario, latitud, longitud, radioKm) => api('/owners/me/location', {
   method: 'PUT', headers: { Authorization: `Bearer ${usuario.token}` }, body: JSON.stringify({ latitud, longitud, radioKm }),
 });
-for (const [nombre, r] of [['dueño', await ubicar(duenio, -13.1588, -74.2232, 3)], ['vecino', await ubicar(vecino, -13.1600, -74.2250, 5)]]) {
-  if (r.status !== 200) throw new Error(`Ubicación de ${nombre}: HTTP ${r.status}`);
+
+async function fijarUbicacion(nombre, usuario, latitud, longitud, radioKm) {
+  const limite = Date.now() + 10 * 60 * 1000;
+  let esperaMs = 1000;
+  let avisoMostrado = false;
+  while (true) {
+    const respuesta = await ubicar(usuario, latitud, longitud, radioKm);
+    if (respuesta.status === 200) return;
+
+    const texto = await respuesta.text();
+    let detalle = texto;
+    try {
+      const problema = JSON.parse(texto);
+      if (typeof problema.detail === 'string') detalle = problema.detail;
+    } catch {}
+
+    if (respuesta.status === 422 && detalle === 'El propietario no existe.' && Date.now() < limite) {
+      if (!avisoMostrado) {
+        console.log(`Esperando a que el worker cree el perfil de ${nombre}...`);
+        avisoMostrado = true;
+      }
+      await new Promise((resolve) => setTimeout(resolve, Math.min(esperaMs, limite - Date.now())));
+      esperaMs = Math.min(esperaMs * 2, 30_000);
+      continue;
+    }
+
+    throw new Error(`Ubicación de ${nombre}: HTTP ${respuesta.status}${detalle ? `: ${detalle}` : ''}`);
+  }
 }
+await fijarUbicacion('dueño', duenio, -13.1588, -74.2232, 3);
+await fijarUbicacion('vecino', vecino, -13.1600, -74.2250, 5);
 
 const respuestaMascotas = await api('/pets', { headers: { Authorization: `Bearer ${duenio.token}` } });
 if (!respuestaMascotas.ok) throw new Error(`Listar mascotas: HTTP ${respuestaMascotas.status}`);
@@ -57,6 +85,6 @@ if (!mascota) {
 
 console.log('Resumen de preparación de datos de demostración:');
 console.log(`  API: ${base}`);
-console.log(`  Dueño: ${duenio.creado ? 'creado' : 'ya existía'} (demo.duenio@rimaypet.test)`);
-console.log(`  Vecino: ${vecino.creado ? 'creado' : 'ya existía'} (demo.vecino@rimaypet.test)`);
+console.log(`  Dueño: ${duenio.creado ? 'creado' : 'ya existía'} (demo.duenio.presentacion@rimaypet.test)`);
+console.log(`  Vecino: ${vecino.creado ? 'creado' : 'ya existía'} (demo.vecino.presentacion@rimaypet.test)`);
 console.log(`  Mascota Canela: ${mascotaCreada ? 'creada' : 'ya existía'} (${mascota.id})`);
