@@ -12,6 +12,19 @@ export class RepositorioPerfilesMemoria implements RepositorioPerfiles {
   listarMascotasPorPropietario(idPropietario: string): Mascota[] {
     return [...this.#mascotas.values()].filter((m) => m.idPropietario === idPropietario);
   }
+  listarMascotasPublicas() {
+    return [...this.#mascotas.values()].flatMap((mascota) => {
+      const propietario = this.#propietarios.get(mascota.idPropietario);
+      return propietario ? [{
+        id: mascota.id,
+        nombre: mascota.nombre,
+        especie: mascota.especie,
+        idPropietario: propietario.id,
+        nombrePropietario: propietario.nombre,
+        ...(propietario.fotoUrl ? { fotoPropietarioUrl: propietario.fotoUrl } : {}),
+      }] : [];
+    });
+  }
   propietariosCercanos(latitud: number, longitud: number, radioKm: number): Propietario[] {
     return [...this.#propietarios.values()].filter((p) => {
       if (!p.alertasActivas || p.latitud === undefined || p.longitud === undefined) return false;

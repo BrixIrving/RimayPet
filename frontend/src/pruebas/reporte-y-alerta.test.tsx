@@ -75,17 +75,21 @@ describe("Formulario de reporte y estado público", () => {
   it("CA-FRO-05: envía POST /alerts con Idempotency-Key y muestra enlace público", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.mocked(globalThis.fetch);
-    fetchMock
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ accessToken: "jwt-1", refreshToken: "refresh-rotado-12345678901234567890" }),
-          { status: 200 },
-        ),
-      )
-      .mockResolvedValueOnce(new Response(JSON.stringify({ mascotas: [] }), { status: 200 }))
-      .mockResolvedValueOnce(
-        new Response(JSON.stringify({ id: "alerta-123", estado: "perdida" }), { status: 201 }),
-      );
+    fetchMock.mockImplementation(async (entrada) => {
+      const ruta = String(entrada);
+      if (ruta === "/api/v1/auth/refresh") {
+        return new Response(JSON.stringify({ accessToken: "jwt-1", refreshToken: "refresh-rotado-12345678901234567890" }), { status: 200 });
+      }
+      if (ruta === "/api/v1/auth/me") {
+        return new Response(JSON.stringify({ id: "u-1", correo: "ana@example.com", rol: "usuario" }), { status: 200 });
+      }
+      if (ruta === "/api/v1/owners/me/profile") {
+        return new Response(JSON.stringify({ id: "u-1", nombre: "Ana", fotoUrl: null, latitud: null, longitud: null, radioKm: 5 }), { status: 200 });
+      }
+      if (ruta === "/api/v1/pets") return new Response(JSON.stringify({ mascotas: [] }), { status: 200 });
+      if (ruta === "/api/v1/alerts") return new Response(JSON.stringify({ id: "alerta-123", estado: "perdida" }), { status: 201 });
+      throw new Error(`Solicitud inesperada: ${ruta}`);
+    });
 
     renderConSesion("/reportar");
 

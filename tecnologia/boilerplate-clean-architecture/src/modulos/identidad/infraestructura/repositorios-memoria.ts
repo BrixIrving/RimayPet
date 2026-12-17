@@ -1,6 +1,6 @@
 import type { ContextoTx } from "../../../compartido/eventos/unidad-de-trabajo.ts";
 import type { DatosRenovacion, LimitadorInicioSesion, RepositorioTokensRenovacion, RepositorioUsuarios, ResultadoRotacion } from "../aplicacion/ports.ts";
-import type { Usuario } from "../dominio/usuario.ts";
+import { Usuario } from "../dominio/usuario.ts";
 
 export class RepositorioUsuariosMemoria implements RepositorioUsuarios {
   #usuarios = new Map<string, Usuario>();
@@ -12,6 +12,20 @@ export class RepositorioUsuariosMemoria implements RepositorioUsuarios {
   }
   buscarPorCorreo(correo: string): Usuario | null { return [...this.#usuarios.values()].find((u) => u.correo.valor === correo.toLowerCase()) ?? null; }
   buscarPorId(id: string): Usuario | null { return this.#usuarios.get(id) ?? null; }
+  actualizarCorreo(id: string, correo: string, tx: ContextoTx): void {
+    const previo = this.#usuarios.get(id);
+    if (!previo) throw new Error("El usuario no existe.");
+    tx.alConfirmar(() => {
+      if ([...this.#usuarios.values()].some((u) => u.id !== id && u.correo.valor === correo.toLowerCase()))
+        throw Object.assign(new Error("Correo duplicado"), { code: "23505" });
+      this.#usuarios.set(id, new Usuario({ id, correo, hashContrasena: previo.hashContrasena, rol: previo.rol, creadoEn: previo.creadoEn }));
+    });
+  }
+  actualizarContrasena(id: string, hashContrasena: string, tx: ContextoTx): void {
+    const previo = this.#usuarios.get(id);
+    if (!previo) throw new Error("El usuario no existe.");
+    tx.alConfirmar(() => this.#usuarios.set(id, new Usuario({ id, correo: previo.correo.valor, hashContrasena, rol: previo.rol, creadoEn: previo.creadoEn })));
+  }
 }
 
 interface RenovacionMemoria extends DatosRenovacion { revocado: boolean; }
@@ -36,6 +50,11 @@ export class RepositorioTokensRenovacionMemoria implements RepositorioTokensReno
     if (!token) return false;
     tx.alConfirmar(() => { token.revocado = true; });
     return true;
+  }
+  revocarTokensDeUsuario(id: string, tx: ContextoTx): void {
+    tx.alConfirmar(() => {
+      for (const token of this.#tokens.values()) if (token.usuarioId === id) token.revocado = true;
+    });
   }
 }
 

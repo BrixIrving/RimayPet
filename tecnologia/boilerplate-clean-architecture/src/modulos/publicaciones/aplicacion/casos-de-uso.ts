@@ -43,6 +43,7 @@ export class CambiarSeguimiento {
     });
     this.#cache.invalidarTodo();
   }
+  listar(idSeguidor: string): Promise<string[]> { return this.#repo.seguimientosDe(idSeguidor); }
 }
 
 export class ConsultarFeed {

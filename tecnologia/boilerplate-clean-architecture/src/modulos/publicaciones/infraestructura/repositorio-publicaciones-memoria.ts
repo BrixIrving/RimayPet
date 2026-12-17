@@ -8,6 +8,11 @@ export class RepositorioPublicacionesMemoria implements RepositorioPublicaciones
   async guardar(p: Publicacion, tx: ContextoTx): Promise<void> { tx.alConfirmar(() => { this.#publicaciones.push(p); }); }
   async seguir(idSeguidor: string, idMascota: string, tx: ContextoTx): Promise<void> { tx.alConfirmar(() => { this.#seguimientos.add(`${idSeguidor}:${idMascota}`); }); }
   async dejarDeSeguir(idSeguidor: string, idMascota: string, tx: ContextoTx): Promise<void> { tx.alConfirmar(() => { this.#seguimientos.delete(`${idSeguidor}:${idMascota}`); }); }
+  async seguimientosDe(idSeguidor: string): Promise<string[]> {
+    return [...this.#seguimientos]
+      .filter((seguimiento) => seguimiento.startsWith(`${idSeguidor}:`))
+      .map((seguimiento) => seguimiento.slice(idSeguidor.length + 1));
+  }
   async feed(idSeguidor: string, cursor: CursorFeed | null, limite: number): Promise<PaginaFeed> {
     const seguidas = new Set([...this.#seguimientos].filter((s) => s.startsWith(`${idSeguidor}:`)).map((s) => s.slice(idSeguidor.length + 1)));
     const pagina = this.#publicaciones.filter((p) => seguidas.has(p.idMascota) && (!cursor || p.creadoEn < cursor.creadoEn || (p.creadoEn === cursor.creadoEn && p.id < cursor.id)))

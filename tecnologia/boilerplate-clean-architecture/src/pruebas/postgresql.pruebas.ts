@@ -364,10 +364,45 @@ suite("Integración PostgreSQL y PostGIS", () => {
       await appA.pool.query("DELETE FROM perfiles.propietarios WHERE id = $1", [idAutor]);
       await appA.listenerCache?.cerrar();
       await appB.listenerCache?.cerrar();
+      await appA.listenerMensajes?.cerrar();
+      await appB.listenerMensajes?.cerrar();
       await appA.pool.end();
       await appB.pool.end();
     }
   });
+
+  test("CA-SOC-05 y CA-SOC-06: persiste mensajes PostgreSQL y entrega notificaciones a participantes conectados", async () => {
+    const idAna = randomUUID();
+    const idLuis = randomUUID();
+    const app = await crearAplicacionPg(process.env.DATABASE_URL!, undefined, new ServicioPushSimulado(), { escucharMensajes: true });
+    let idConversacion: string | undefined;
+    let cancelarSuscripcion: (() => void) | undefined;
+    try {
+      await app.perfiles.crearPropietario(idAna, "Ana de integración");
+      await app.perfiles.crearPropietario(idLuis, "Luis de integración");
+      const inicio = await app.mensajeria.controlador.postConversacion(idAna, { idDestinatario: idLuis });
+      expect(inicio.estado).toBe(200);
+      idConversacion = (inicio.cuerpo as { id: string }).id;
+      const entrega = new Promise<string>((resolver, rechazar) => {
+        const timeout = setTimeout(() => rechazar(new Error("La notificación de PostgreSQL no llegó al destinatario.")), 4000);
+        cancelarSuscripcion = app.mensajeria.suscribir(idLuis, (mensaje) => {
+          clearTimeout(timeout);
+          resolver(mensaje.contenido);
+        });
+      });
+      const enviado = await app.mensajeria.controlador.postMensaje(idAna, idConversacion, { contenido: "Mensaje persistido" });
+      expect(enviado.estado).toBe(201);
+      expect(await entrega).toBe("Mensaje persistido");
+      const historial = await app.mensajeria.controlador.getMensajes(idLuis, idConversacion, undefined, 30);
+      expect(historial.cuerpo).toMatchObject({ mensajes: [{ contenido: "Mensaje persistido" }] });
+    } finally {
+      cancelarSuscripcion?.();
+      if (idConversacion) await app.pool.query("DELETE FROM mensajeria.conversaciones WHERE id = $1", [idConversacion]);
+      await app.pool.query("DELETE FROM perfiles.propietarios WHERE id = ANY($1::text[])", [[idAna, idLuis]]);
+      await app.listenerMensajes?.cerrar();
+      await app.pool.end();
+    }
+  }, 15_000);
 
   test("CA-PUB-04 y CA-PUB-05: PostgreSQL pagina por created_at e id sin repetir filas", async () => {
     const idAutor = randomUUID(); const idLector = randomUUID(); const idMascota = randomUUID();
@@ -416,6 +451,8 @@ suite("Integración PostgreSQL y PostGIS", () => {
       await pool.query("DELETE FROM alertas.reportes WHERE id = $1", [id]);
       await appA.listenerCache?.cerrar();
       await appB.listenerCache?.cerrar();
+      await appA.listenerMensajes?.cerrar();
+      await appB.listenerMensajes?.cerrar();
       await appA.pool.end();
       await appB.pool.end();
     }

@@ -5,6 +5,8 @@ info:
   description: >-
     API HTTP implementada por el adaptador Express de RimayPet. Todas las
     respuestas incluyen X-Replica-Id con el identificador de la réplica (a o b).
+    La mensajería en tiempo real usa WebSocket en /ws; el primer mensaje debe
+    autenticar con {"tipo":"autenticar","accessToken":"<JWT>"}.
 servers:
   - url: http://localhost:3000/api/v1
     description: API local
@@ -15,6 +17,8 @@ tags:
     description: Mascotas y ubicación del propietario.
   - name: Publicaciones
     description: Publicaciones, seguimientos y feed por cursor.
+  - name: Mensajería
+    description: Conversaciones privadas persistentes y avisos en tiempo real.
   - name: Medios
     description: Carga de medios local o a R2.
   - name: Métricas
@@ -101,6 +105,52 @@ paths:
         '204': { description: Sesión cerrada }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '503': { $ref: '#/components/responses/NoDisponible' }
+  /auth/me:
+    get:
+      tags: [Identidad]
+      operationId: consultarCuentaActual
+      summary: Consultar la cuenta autenticada
+      responses:
+        '200':
+          description: Identidad de la sesión actual
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaActual' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+  /auth/me/email:
+    put:
+      tags: [Identidad]
+      operationId: cambiarCorreo
+      summary: Cambiar el correo tras confirmar la contraseña actual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioCorreo' }
+      responses:
+        '200':
+          description: Correo actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaActual' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/NoValido' }
+  /auth/me/password:
+    put:
+      tags: [Identidad]
+      operationId: cambiarContrasena
+      summary: Cambiar la contraseña y revocar tokens de renovación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CambioContrasena' }
+      responses:
+        '204': { description: Contraseña cambiada; se requiere iniciar sesión nuevamente }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
   /pets:
     get:
       tags: [Perfiles]
@@ -188,6 +238,48 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/NoValido' }
         '500': { $ref: '#/components/responses/ErrorInterno' }
+  /owners/me/profile:
+    get:
+      tags: [Perfiles]
+      operationId: consultarPerfilPropio
+      summary: Consultar el perfil y la ubicación propios
+      responses:
+        '200':
+          description: Perfil del propietario autenticado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilPropietario' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    patch:
+      tags: [Perfiles]
+      operationId: actualizarPerfilPropio
+      summary: Actualizar nombre visible y foto de perfil
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActualizarPerfil' }
+      responses:
+        '200':
+          description: Perfil público actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilPublico' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+  /owners/discover/pets:
+    get:
+      tags: [Perfiles]
+      operationId: descubrirMascotas
+      summary: Listar mascotas públicas de otros propietarios sin ubicación privada
+      responses:
+        '200':
+          description: Mascotas disponibles para explorar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaMascotasPublicas' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
   /owners/me/push-subscription:
     put:
       tags: [Notificaciones]
@@ -300,6 +392,22 @@ paths:
       responses:
         '204': { description: Seguimiento eliminado }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+  /follows:
+    get:
+      tags: [Publicaciones]
+      operationId: listarSeguimientos
+      summary: Listar identificadores de mascotas seguidas
+      responses:
+        '200':
+          description: Mascotas seguidas por el usuario autenticado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [idMascotas]
+                properties:
+                  idMascotas: { type: array, items: { type: string, format: uuid } }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
   /feed:
     get:
       tags: [Publicaciones]
@@ -315,6 +423,116 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PaginaFeed' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+  /conversations:
+    get:
+      tags: [Mensajería]
+      operationId: listarConversaciones
+      summary: Listar conversaciones del usuario autenticado
+      responses:
+        '200':
+          description: Conversaciones ordenadas por actividad reciente
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversaciones]
+                properties:
+                  conversaciones:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, participanteId, nombreParticipante, actualizadoEn]
+                      properties:
+                        id: { type: string, format: uuid }
+                        participanteId: { type: string, format: uuid }
+                        nombreParticipante: { type: string }
+                        fotoParticipanteUrl: { type: string, format: uri, nullable: true }
+                        actualizadoEn: { type: string, format: date-time }
+                        ultimoMensaje:
+                          type: object
+                          nullable: true
+                          allOf:
+                            - { $ref: '#/components/schemas/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    post:
+      tags: [Mensajería]
+      operationId: iniciarConversacion
+      summary: Crear o recuperar una conversación directa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idDestinatario]
+              properties:
+                idDestinatario: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Identificador de la conversación
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, format: uuid }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+  /conversations/{id}/messages:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Mensajería]
+      operationId: listarMensajes
+      summary: Consultar mensajes de una conversación participante
+      parameters:
+        - { name: cursor, in: query, required: false, schema: { type: string } }
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 30 } }
+      responses:
+        '200':
+          description: Mensajes y cursor de paginación
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mensajes, siguienteCursor]
+                properties:
+                  mensajes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Mensaje' }
+                  siguienteCursor: { type: string, nullable: true }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+        '422': { $ref: '#/components/responses/NoValido' }
+    post:
+      tags: [Mensajería]
+      operationId: enviarMensaje
+      summary: Guardar y entregar un mensaje de texto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contenido]
+              properties:
+                contenido: { type: string, minLength: 1, maxLength: 2000 }
+      responses:
+        '201':
+          description: Mensaje creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
         '422': { $ref: '#/components/responses/NoValido' }
   /alerts:
     post:
@@ -579,6 +797,22 @@ components:
         id: { type: string, format: uuid }
         correo: { type: string, format: email }
         rol: { type: string, enum: [usuario, moderador, administrador] }
+    CuentaActual:
+      $ref: '#/components/schemas/Usuario'
+    CambioCorreo:
+      type: object
+      additionalProperties: false
+      required: [correoNuevo, contrasenaActual]
+      properties:
+        correoNuevo: { type: string, format: email, maxLength: 254 }
+        contrasenaActual: { type: string, minLength: 1 }
+    CambioContrasena:
+      type: object
+      additionalProperties: false
+      required: [contrasenaActual, contrasenaNueva]
+      properties:
+        contrasenaActual: { type: string, minLength: 1 }
+        contrasenaNueva: { type: string, minLength: 10 }
     Tokens:
       type: object
       required: [accessToken, refreshToken]
@@ -626,6 +860,46 @@ components:
         latitud: { type: number, minimum: -90, maximum: 90 }
         longitud: { type: number, minimum: -180, maximum: 180 }
         radioKm: { type: number, minimum: 0.5, maximum: 20 }
+    PerfilPropietario:
+      type: object
+      required: [id, nombre, fotoUrl, latitud, longitud, radioKm]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        fotoUrl: { type: string, format: uri, nullable: true }
+        latitud: { type: number, nullable: true }
+        longitud: { type: number, nullable: true }
+        radioKm: { type: number }
+    ActualizarPerfil:
+      type: object
+      required: [nombre]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 80 }
+        fotoUrl: { type: string, format: uri, nullable: true }
+    PerfilPublico:
+      type: object
+      required: [id, nombre, fotoUrl]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        fotoUrl: { type: string, format: uri, nullable: true }
+    MascotaPublica:
+      type: object
+      required: [id, nombre, especie, idPropietario, nombrePropietario]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        especie: { type: string }
+        idPropietario: { type: string, format: uuid }
+        nombrePropietario: { type: string }
+        fotoPropietarioUrl: { type: string, format: uri }
+    ListaMascotasPublicas:
+      type: object
+      required: [mascotas]
+      properties:
+        mascotas:
+          type: array
+          items: { $ref: '#/components/schemas/MascotaPublica' }
     SuscripcionPush:
       type: object
       additionalProperties: false
@@ -680,6 +954,15 @@ components:
       properties:
         publicaciones: { type: array, items: { $ref: '#/components/schemas/Publicacion' } }
         siguienteCursor: { type: string, nullable: true }
+    Mensaje:
+      type: object
+      required: [id, idConversacion, idRemitente, contenido, creadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        idConversacion: { type: string, format: uuid }
+        idRemitente: { type: string, format: uuid }
+        contenido: { type: string, minLength: 1, maxLength: 2000 }
+        creadoEn: { type: string, format: date-time }
     ActualizacionCompleta:
       type: object
       required: [estado]

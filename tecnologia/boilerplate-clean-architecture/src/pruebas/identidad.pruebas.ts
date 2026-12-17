@@ -81,6 +81,43 @@ describe("Identidad y autenticación", () => {
     expect((await app.identidad!.controlador.postRefresh({ refreshToken: tokens.refreshToken })).estado).toBe(401);
   });
 
+  test("CA-IDE-10: consulta y actualiza el correo solo tras validar la contraseña actual", async () => {
+    const app = sistema();
+    const registrado = await registrar(app);
+    const id = (registrado.cuerpo as { id: string }).id;
+    expect(await app.identidad!.controlador.getActual(id)).toMatchObject({
+      estado: 200,
+      cuerpo: { id, correo: "ana@example.com", rol: "usuario" },
+    });
+    expect(await app.identidad!.controlador.putCorreo(id, { contrasenaActual: "incorrecta", correoNuevo: "nueva@example.com" })).toMatchObject({ estado: 401 });
+    expect(await app.identidad!.controlador.putCorreo(id, { contrasenaActual: "contraseña-segura-123", correoNuevo: "nueva@example.com" })).toMatchObject({
+      estado: 200,
+      cuerpo: { id, correo: "nueva@example.com" },
+    });
+    expect((await iniciar(app, "nueva@example.com")).estado).toBe(200);
+    expect((await registrar(app, "otra@example.com")).estado).toBe(201);
+    const otroId = (await app.identidad!.controlador.getActual(id)).cuerpo as { id: string };
+    expect(otroId.id).toBe(id);
+    const duplicado = await app.identidad!.controlador.putCorreo(id, { contrasenaActual: "contraseña-segura-123", correoNuevo: "otra@example.com" });
+    expect(duplicado.estado).toBe(409);
+  });
+
+  test("CA-IDE-11: cambiar contraseña revoca refresh tokens y exige volver a iniciar sesión", async () => {
+    const app = sistema();
+    await registrar(app);
+    const tokens = (await iniciar(app)).cuerpo as { accessToken: string; refreshToken: string };
+    const identidad = await app.identidad!.autenticar(`Bearer ${tokens.accessToken}`);
+    expect(identidad).not.toBeNull();
+    const respuesta = await app.identidad!.controlador.putContrasena(identidad!.usuarioId, {
+      contrasenaActual: "contraseña-segura-123",
+      contrasenaNueva: "OtraClaveSegura-2026",
+    });
+    expect(respuesta.estado).toBe(204);
+    expect((await app.identidad!.controlador.postRefresh(tokens)).estado).toBe(401);
+    expect((await iniciar(app)).estado).toBe(401);
+    expect((await iniciar(app, "ana@example.com", "OtraClaveSegura-2026")).estado).toBe(200);
+  });
+
   test("CA-IDE-07: el sexto intento por correo e IP responde 429", async () => {
     const app = sistema();
     const respuestas = [];

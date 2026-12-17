@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ClienteApi } from "../api/cliente";
 import type { AlmacenTokens } from "../api/cliente";
-import type { Mascota, Tokens } from "../api/tipos";
+import { ErrorApi } from "../api/tipos";
+import type { CuentaActual, Mascota, PerfilPropietario, Tokens } from "../api/tipos";
 
 const CLAVE_REFRESH = "rimaypet_refresh_token";
 const CLAVE_MASCOTAS = "rimaypet_mascotas_sesion";
@@ -28,6 +29,11 @@ export interface ValorSesion {
   autenticado: boolean;
   cliente: ClienteApi;
   mascotas: Mascota[];
+  cuenta: CuentaActual | null;
+  perfil: PerfilPropietario | null;
+  errorCargaPerfil: string | null;
+  cargarPerfil: () => Promise<void>;
+  actualizarCorreoLocal: (correo: string) => void;
   cargarMascotas: () => Promise<void>;
   agregarMascotaLocal: (mascota: Mascota) => void;
   iniciarSesion: (correo: string, contrasena: string) => Promise<void>;
@@ -40,6 +46,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   const accessTokenRef = useRef<string | null>(null);
   const [autenticado, setAutenticado] = useState<boolean>(() => Boolean(leerRefreshStorage()));
   const [mascotas, setMascotas] = useState<Mascota[]>(() => leerMascotasStorage());
+  const [cuenta, setCuenta] = useState<CuentaActual | null>(null);
+  const [perfil, setPerfil] = useState<PerfilPropietario | null>(null);
+  const [errorCargaPerfil, setErrorCargaPerfil] = useState<string | null>(null);
 
   const almacen = useMemo<AlmacenTokens>(
     () => ({
@@ -63,6 +72,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
           // Ignorar si sessionStorage no está disponible.
         }
         setMascotas([]);
+        setCuenta(null);
+        setPerfil(null);
+        setErrorCargaPerfil(null);
         setAutenticado(false);
       },
     }),
@@ -70,6 +82,25 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
   );
 
   const cliente = useMemo(() => new ClienteApi(almacen), [almacen]);
+
+  const cargarPerfil = useCallback(async () => {
+    setErrorCargaPerfil(null);
+    try {
+      const [cuentaActual, perfilActual] = await Promise.all([
+        cliente.obtenerCuentaActual(),
+        cliente.obtenerPerfilPropietario(),
+      ]);
+      setCuenta(cuentaActual);
+      setPerfil(perfilActual);
+    } catch (error) {
+      setErrorCargaPerfil(error instanceof ErrorApi ? error.detail : "No se pudieron cargar los datos de tu cuenta.");
+      throw error;
+    }
+  }, [cliente]);
+
+  const actualizarCorreoLocal = useCallback((correo: string) => {
+    setCuenta((actual) => actual ? { ...actual, correo } : actual);
+  }, []);
 
   const cargarMascotas = useCallback(async () => {
     const lista = await cliente.listarMascotas();
@@ -110,13 +141,22 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
       autenticado,
       cliente,
       mascotas,
+      cuenta,
+      perfil,
+      errorCargaPerfil,
+      cargarPerfil,
+      actualizarCorreoLocal,
       cargarMascotas,
       agregarMascotaLocal,
       iniciarSesion,
       cerrarSesion,
     }),
-    [autenticado, cliente, mascotas, cargarMascotas, agregarMascotaLocal, iniciarSesion, cerrarSesion],
+    [autenticado, cliente, mascotas, cuenta, perfil, errorCargaPerfil, cargarPerfil, actualizarCorreoLocal, cargarMascotas, agregarMascotaLocal, iniciarSesion, cerrarSesion],
   );
+
+  useEffect(() => {
+    if (autenticado && (!cuenta || !perfil)) void cargarPerfil().catch(() => undefined);
+  }, [autenticado, cuenta, perfil, cargarPerfil]);
 
   return <ContextoSesion.Provider value={valor}>{children}</ContextoSesion.Provider>;
 }

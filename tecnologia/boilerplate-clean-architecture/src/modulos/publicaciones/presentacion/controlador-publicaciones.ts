@@ -23,6 +23,9 @@ export class ControladorPublicaciones {
     await this.#seguimiento.dejar(idSeguidor, idMascota);
     return { estado: 204 };
   }
+  async getSeguimientos(idSeguidor: string) {
+    return { estado: 200, cuerpo: { idMascotas: await this.#seguimiento.listar(idSeguidor) } };
+  }
   async getFeed(idSeguidor: string, cursor: unknown, limite: unknown) {
     if (cursor !== undefined && (typeof cursor !== "string" || cursor.length > 512)) return { estado: 422, cuerpo: { type: "about:blank", title: "Datos no válidos", status: 422, detail: "El cursor no es válido." } };
     const n = limite === undefined ? 20 : Number(limite);

@@ -6,6 +6,7 @@ export interface RepositorioPublicaciones {
   guardar(publicacion: Publicacion, tx: ContextoTx): Promise<void>;
   seguir(idSeguidor: string, idMascota: string, tx: ContextoTx): Promise<void>;
   dejarDeSeguir(idSeguidor: string, idMascota: string, tx: ContextoTx): Promise<void>;
+  seguimientosDe(idSeguidor: string): Promise<string[]>;
   feed(idSeguidor: string, cursor: CursorFeed | null, limite: number): Promise<PaginaFeed>;
 }
 export interface CacheFeed {

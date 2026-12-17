@@ -1,6 +1,6 @@
 // Fachada pública del módulo Perfiles: único punto de entrada para los demás módulos.
 import type { MascotaDto } from "./dominio/propietario.ts";
-import { ActualizarMascotaPropia, ConsultarMascotaPropia, CrearPropietario, FijarUbicacionYRadio, ListarMascotasPropias, RegistrarMascota } from "./aplicacion/casos-de-uso.ts";
+import { ActualizarMascotaPropia, ActualizarPerfilPropietario, ConsultarMascotaPropia, CrearPropietario, FijarUbicacionYRadio, ListarMascotasPropias, RegistrarMascota } from "./aplicacion/casos-de-uso.ts";
 import { RepositorioPerfilesMemoria } from "./infraestructura/repositorio-perfiles-memoria.ts";
 import type { RepositorioPerfiles } from "./aplicacion/ports/repositorio-perfiles.ts";
 import { ControladorPerfiles } from "./presentacion/controlador-perfiles.ts";
@@ -19,10 +19,13 @@ export interface PerfilesFachada {
   listarMascotasPropias(idPropietario: string): Promise<MascotaDto[]>;
   consultarMascotaPropia(idPropietario: string, idMascota: string): Promise<MascotaDto | null>;
   actualizarMascotaPropia(idPropietario: string, idMascota: string, cambios: { nombre?: string; especie?: string }): Promise<MascotaDto | null>;
+  obtenerPerfil(idPropietario: string): Promise<{ id: string; nombre: string; fotoUrl: string | null; latitud: number | null; longitud: number | null; radioKm: number } | null>;
+  actualizarPerfil(idPropietario: string, cambios: { nombre: string; fotoUrl?: string | null }): Promise<{ id: string; nombre: string; fotoUrl: string | null }>;
+  listarMascotasPublicas(): ReturnType<RepositorioPerfiles["listarMascotasPublicas"]>;
   destinatariosEnRadio(latitud: number, longitud: number, radioKm: number): Promise<string[]>;
 }
 export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPerfiles = new RepositorioPerfilesMemoria(), procesados: RegistroProcesados = new RegistroProcesadosMemoria()): PerfilesFachada {
-  const crear = new CrearPropietario(repo), registrar = new RegistrarMascota(repo, generarId), fijar = new FijarUbicacionYRadio(repo);
+  const crear = new CrearPropietario(repo), registrar = new RegistrarMascota(repo, generarId), fijar = new FijarUbicacionYRadio(repo), actualizarPerfil = new ActualizarPerfilPropietario(repo);
   const listarPropias = new ListarMascotasPropias(repo), consultarPropia = new ConsultarMascotaPropia(repo), actualizarPropia = new ActualizarMascotaPropia(repo);
   const operaciones: Omit<PerfilesFachada, "controlador" | "consumirUsuarioRegistrado"> = {
     crearPropietario: async (id, nombre) => { await crear.ejecutar(id, nombre); },
@@ -35,6 +38,12 @@ export function crearModuloPerfiles(generarId: () => string, repo: RepositorioPe
     listarMascotasPropias: (idPropietario) => listarPropias.ejecutar(idPropietario),
     consultarMascotaPropia: (idPropietario, idMascota) => consultarPropia.ejecutar(idPropietario, idMascota),
     actualizarMascotaPropia: (idPropietario, idMascota, cambios) => actualizarPropia.ejecutar(idPropietario, idMascota, cambios),
+    obtenerPerfil: async (idPropietario) => {
+      const p = await repo.buscarPropietario(idPropietario);
+      return p ? { id: p.id, nombre: p.nombre, fotoUrl: p.fotoUrl ?? null, latitud: p.latitud ?? null, longitud: p.longitud ?? null, radioKm: p.radio.km } : null;
+    },
+    actualizarPerfil: (idPropietario, cambios) => actualizarPerfil.ejecutar(idPropietario, cambios),
+    listarMascotasPublicas: () => repo.listarMascotasPublicas(),
     destinatariosEnRadio: async (la, lo, r) => (await repo.propietariosCercanos(la, lo, r)).map((p) => p.id),
   };
   return {

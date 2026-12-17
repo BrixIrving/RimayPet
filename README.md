@@ -68,6 +68,10 @@ Remove-Item Env:DEMO_CLAVE -ErrorAction SilentlyContinue
 
 El argumento es el origen de la API (por ejemplo, `https://rimay-pet.vercel.app`), sin `/api/v1` ni rutas adicionales. Usa la clave ingresada para iniciar sesión en ambas cuentas. El script muestra un resumen de las cuentas y la mascota creadas o ya existentes.
 
+## Experiencia social y mensajería
+
+La aplicación ofrece inicio con publicaciones, exploración y seguimiento de mascotas, edición de perfil/cuenta y conversaciones directas con entrega en tiempo real. Si la PWA y la API se publican en dominios distintos, configura en el entorno de compilación del frontend `VITE_WS_URL` con la URL WebSocket segura de la API, por ejemplo `wss://rimaypet-api.onrender.com/ws`, y vuelve a desplegar. Si compartes el backend con varios orígenes, limita `WS_ALLOWED_ORIGINS` en su entorno a los orígenes autorizados, separados por comas. Si frontend y API comparten dominio, la interfaz usa `/ws`. El token se envía en el primer mensaje WebSocket de autenticación; no lo pongas en la URL.
+
 ## Alcance del primer sprint
 
 | Entregable | Estado |
@@ -77,4 +81,5 @@ El argumento es el origen de la API (por ejemplo, `https://rimay-pet.vercel.app`
 | Diseño de software: módulos, patrones y principios | Completo |
 | Modelo C4, niveles 1 a 4 | Completo |
 | Corte vertical (reportar una mascota perdida y avisar a los usuarios cercanos) con 25 pruebas, incluidas las de arquitectura | Completo con adaptadores en memoria |
-| Adaptadores de PostgreSQL, caché, filtro JWT, Web Push y los módulos Identidad, Publicaciones y Mensajería | Siguientes sprints |
+| Adaptadores de PostgreSQL, caché, filtro JWT, Web Push y los módulos Identidad, Publicaciones y Mensajería | Implementados en la base actual |
+| Experiencia social y cuenta del Sprint 3, conforme a `docs/06-sprint-3/specs/red-social-y-cuenta.md` | Implementada y validada |

@@ -2,8 +2,10 @@ import express, { type Express, type Request, type Response, type RequestHandler
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import type { Server } from "node:http";
 import swaggerUi from "swagger-ui-express";
 import { parse } from "yaml";
+import { WebSocket, WebSocketServer } from "ws";
 import { crearAplicacion, crearAplicacionPg } from "./composicion.ts";
 import type { Aplicacion } from "./composicion.ts";
 import { EmisorTokensJose } from "./modulos/identidad/infraestructura/emisor-tokens-jose.ts";
@@ -99,6 +101,19 @@ export function crearServidor(app: AplicacionHttp, replicaId = process.env.REPLI
     next();
   };
 
+  servidor.get("/api/v1/auth/me", requerirAutenticacion, async (req, res) => {
+    if (!controladorIdentidad) { sinIdentidad(res); return; }
+    responderControlador(res, req, await controladorIdentidad.getActual(res.locals.usuarioId as string));
+  });
+  servidor.put("/api/v1/auth/me/email", requerirAutenticacion, async (req, res) => {
+    if (!controladorIdentidad) { sinIdentidad(res); return; }
+    responderControlador(res, req, await controladorIdentidad.putCorreo(res.locals.usuarioId as string, req.body));
+  });
+  servidor.put("/api/v1/auth/me/password", requerirAutenticacion, async (req, res) => {
+    if (!controladorIdentidad) { sinIdentidad(res); return; }
+    responderControlador(res, req, await controladorIdentidad.putContrasena(res.locals.usuarioId as string, req.body));
+  });
+
   servidor.get("/api/v1/pets", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.getMascotas(res.locals.usuarioId as string));
   });
@@ -113,6 +128,15 @@ export function crearServidor(app: AplicacionHttp, replicaId = process.env.REPLI
   });
   servidor.put("/api/v1/owners/me/location", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.perfiles.controlador.putUbicacion(res.locals.usuarioId as string, req.body));
+  });
+  servidor.get("/api/v1/owners/me/profile", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.perfiles.controlador.getPerfil(res.locals.usuarioId as string));
+  });
+  servidor.patch("/api/v1/owners/me/profile", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.perfiles.controlador.patchPerfil(res.locals.usuarioId as string, req.body));
+  });
+  servidor.get("/api/v1/owners/discover/pets", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.perfiles.controlador.getMascotasPublicas(res.locals.usuarioId as string));
   });
   servidor.put("/api/v1/owners/me/push-subscription", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.notificaciones.controlador.putSuscripcion(res.locals.usuarioId as string, req.body));
@@ -148,6 +172,30 @@ export function crearServidor(app: AplicacionHttp, replicaId = process.env.REPLI
   servidor.get("/api/v1/feed", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.publicaciones.controlador.getFeed(res.locals.usuarioId as string, req.query.cursor, req.query.limit));
   });
+  servidor.get("/api/v1/follows", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.publicaciones.controlador.getSeguimientos(res.locals.usuarioId as string));
+  });
+  servidor.post("/api/v1/conversations", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.mensajeria.controlador.postConversacion(res.locals.usuarioId as string, req.body));
+  });
+  servidor.get("/api/v1/conversations", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.mensajeria.controlador.getConversaciones(res.locals.usuarioId as string));
+  });
+  servidor.get("/api/v1/conversations/:id/messages", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.mensajeria.controlador.getMensajes(
+      res.locals.usuarioId as string,
+      String(req.params.id),
+      req.query.cursor,
+      req.query.limit,
+    ));
+  });
+  servidor.post("/api/v1/conversations/:id/messages", requerirAutenticacion, async (req, res) => {
+    responderControlador(res, req, await app.mensajeria.controlador.postMensaje(
+      res.locals.usuarioId as string,
+      String(req.params.id),
+      req.body,
+    ));
+  });
   servidor.post("/api/v1/alerts", requerirAutenticacion, async (req, res) => {
     responderControlador(res, req, await app.alertas.controlador.postAlerta(res.locals.usuarioId as string, req.body, req.get("Idempotency-Key")));
   });
@@ -174,19 +222,113 @@ export function crearServidor(app: AplicacionHttp, replicaId = process.env.REPLI
   return servidor;
 }
 
+export function adjuntarWebSocket(servidor: Server, app: AplicacionHttp): WebSocketServer {
+  const ws = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
+  const origenesPermitidos = new Set((process.env.WS_ALLOWED_ORIGINS ?? "").split(",").map((origen) => origen.trim()).filter(Boolean));
+  servidor.on("upgrade", (req, socket, head) => {
+    let url: URL;
+    try {
+      url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    } catch {
+      socket.destroy();
+      return;
+    }
+    if (url.pathname !== "/ws") {
+      socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    const origen = req.headers.origin;
+    if (origenesPermitidos.size > 0 && (!origen || !origenesPermitidos.has(origen))) {
+      socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    ws.handleUpgrade(req, socket, head, (conexion) => ws.emit("connection", conexion, req));
+  });
+
+  ws.on("connection", (conexion) => {
+    let cancelarSuscripcion: (() => void) | undefined;
+    let autenticado = false;
+    const timeoutAutenticacion = setTimeout(() => conexion.close(4401, "Autenticación requerida"), 5000);
+    const latido = setInterval(() => {
+      if (conexion.readyState === WebSocket.OPEN) conexion.send(JSON.stringify({ tipo: "ping" }));
+    }, 30_000);
+    const limpiar = () => {
+      clearTimeout(timeoutAutenticacion);
+      clearInterval(latido);
+      cancelarSuscripcion?.();
+    };
+    conexion.on("message", async (datos) => {
+      let mensaje: unknown;
+      try {
+        mensaje = JSON.parse(datos.toString());
+      } catch {
+        conexion.close(4400, "Mensaje JSON inválido");
+        return;
+      }
+      if (!mensaje || typeof mensaje !== "object") {
+        conexion.close(4400, "Tipo de mensaje no admitido");
+        return;
+      }
+      if (!autenticado) {
+        const credencial = mensaje as { tipo?: unknown; accessToken?: unknown };
+        if (credencial.tipo !== "autenticar" || typeof credencial.accessToken !== "string") {
+          conexion.close(4401, "Autenticación requerida");
+          return;
+        }
+        try {
+          const identidad = await app.identidad?.autenticar(`Bearer ${credencial.accessToken}`);
+          if (!identidad) {
+            conexion.close(4401, "Token inválido");
+            return;
+          }
+          autenticado = true;
+          cancelarSuscripcion = app.mensajeria.suscribir(identidad.usuarioId, (nuevoMensaje) => {
+            if (conexion.readyState === WebSocket.OPEN) conexion.send(JSON.stringify({ tipo: "mensaje_nuevo", mensaje: nuevoMensaje }));
+          });
+          clearTimeout(timeoutAutenticacion);
+          conexion.send(JSON.stringify({ tipo: "autenticado" }));
+        } catch {
+          conexion.close(1011, "No se pudo autenticar");
+        }
+        return;
+      }
+      const datosMensaje = mensaje as { tipo?: unknown };
+      if (datosMensaje.tipo === "pong") return;
+      conexion.close(4400, "Tipo de mensaje no admitido");
+    });
+    conexion.on("close", limpiar);
+    conexion.on("error", limpiar);
+  });
+  return ws;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const puerto = Number(process.env.PORT ?? 3000);
   const privada = process.env.JWT_PRIVATE_KEY;
   const publica = process.env.JWT_PUBLIC_KEY;
   if (process.env.DATABASE_URL && (!privada || !publica)) throw new Error("JWT_PRIVATE_KEY y JWT_PUBLIC_KEY deben configurarse para iniciar la API.");
   const iniciar = process.env.DATABASE_URL
-    ? crearAplicacionPg(process.env.DATABASE_URL, privada && publica ? { privada, publica } : undefined, undefined, { escucharInvalidaciones: true })
+    ? crearAplicacionPg(process.env.DATABASE_URL, privada && publica ? { privada, publica } : undefined, undefined, { escucharInvalidaciones: true, escucharMensajes: true })
     : Promise.resolve(crearAplicacion({ emisorIdentidad: privada && publica ? new EmisorTokensJose(privada, publica) : undefined }));
   void iniciar.then((app) => {
     const servidor = crearServidor(app).listen(puerto, () => console.log(`API escuchando en el puerto ${puerto}`));
-    const detener = () => servidor.close(() => {
-      if ("pool" in app) void app.listenerCache?.cerrar().finally(() => app.pool.end());
-    });
+    const canalMensajeria = adjuntarWebSocket(servidor, app);
+    const detener = () => {
+      canalMensajeria.clients.forEach((conexion) => conexion.close(1001, "Servidor en cierre"));
+      canalMensajeria.close();
+      servidor.close(() => {
+        if ("pool" in app) {
+          void Promise.all([app.listenerCache?.cerrar(), app.listenerMensajes?.cerrar()])
+            .then(() => app.pool.end())
+            .catch((error: unknown) => {
+              console.error("No se pudieron cerrar limpiamente los listeners de PostgreSQL.", error);
+              return app.pool.end();
+            });
+        }
+      });
+    };
     process.once("SIGINT", detener);
     process.once("SIGTERM", detener);
   }).catch(() => { console.error("No se pudo iniciar la API."); process.exitCode = 1; });

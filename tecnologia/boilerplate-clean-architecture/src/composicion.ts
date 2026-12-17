@@ -32,6 +32,10 @@ import { AlmacenLocal, AlmacenR2 } from "./modulos/publicaciones/infraestructura
 import { ListenerCachePostgres } from "./compartido/eventos/listener-cache-postgres.ts";
 import { NotificadorCacheFeedPg } from "./modulos/publicaciones/infraestructura/notificador-cache-feed-pg.ts";
 import { NotificadorCacheEstadoPg } from "./modulos/alertas/infraestructura/notificador-cache-estado-pg.ts";
+import { crearModuloMensajeria } from "./modulos/mensajeria/index.ts";
+import { RepositorioMensajeriaPg } from "./modulos/mensajeria/infraestructura/repositorio-mensajeria-pg.ts";
+import { NotificadorMensajesPg } from "./modulos/mensajeria/infraestructura/notificador-mensajes-pg.ts";
+import { ListenerMensajesPg } from "./modulos/mensajeria/infraestructura/listener-mensajes-pg.ts";
 
 /** Raíz de composición: único lugar que conoce las implementaciones concretas. */
 export function crearAplicacion(opciones: { emisorIdentidad?: EmisorTokens } = {}) {
@@ -41,19 +45,22 @@ export function crearAplicacion(opciones: { emisorIdentidad?: EmisorTokens } = {
   const perfiles = crearModuloPerfiles(randomUUID, undefined, procesados);
   const alertas = crearModuloAlertas({ perfiles, uow, generarId: randomUUID, ahora: () => new Date().toISOString() });
   const publicaciones = crearModuloPublicaciones({ perfiles, uow, generarId: randomUUID, ahora: () => new Date().toISOString(), repositorio: new RepositorioPublicacionesMemoria(), almacen: crearAlmacenMedios() });
+  const mensajeria = crearModuloMensajeria({ perfiles, uow, generarId: randomUUID, ahora: () => new Date().toISOString() });
   const despachador = new Despachador(bandeja);
   const push = new ServicioPushSimulado();
   const notificaciones = crearModuloNotificaciones({ perfiles, push, procesados: new RegistroProcesadosMemoria(), despachador });
   if (opciones.emisorIdentidad) {
     const identidad = crearModuloIdentidad({ usuarios: new RepositorioUsuariosMemoria(), renovaciones: new RepositorioTokensRenovacionMemoria(), hasheador: new HasheadorArgon2id(), gestorRenovacion: new GestorTokensRenovacionSeguro(), emisor: opciones.emisorIdentidad, limitador: new LimitadorInicioSesionMemoria(), unidadDeTrabajo: uow, generarId: randomUUID, ahora: () => new Date().toISOString() });
     despachador.suscribir("UsuarioRegistrado", (evento) => perfiles.consumirUsuarioRegistrado(evento));
-    return { bandeja, uow, perfiles, alertas, publicaciones, despachador, push, notificaciones, identidad };
+    return { bandeja, uow, perfiles, alertas, publicaciones, mensajeria, despachador, push, notificaciones, identidad };
   }
-  return { bandeja, uow, perfiles, alertas, publicaciones, despachador, push, notificaciones, identidad: null as IdentidadFachada | null };
+  return { bandeja, uow, perfiles, alertas, publicaciones, mensajeria, despachador, push, notificaciones, identidad: null as IdentidadFachada | null };
 }
 /** Ensambla los adaptadores PostgreSQL y aplica las migraciones pendientes al iniciar. */
-export async function crearAplicacionPg(databaseUrl: string, clavesJwt?: { privada: string; publica: string }, servicioPushForzado?: ServicioPush, opciones: { escucharInvalidaciones?: boolean } = {}) {
+export async function crearAplicacionPg(databaseUrl: string, clavesJwt?: { privada: string; publica: string }, servicioPushForzado?: ServicioPush, opciones: { escucharInvalidaciones?: boolean; escucharMensajes?: boolean } = {}) {
   const pool = crearPool(databaseUrl);
+  let listenerCache: ListenerCachePostgres | undefined;
+  let listenerMensajes: ListenerMensajesPg | undefined;
   try {
     await ejecutarMigraciones(pool);
     const bandeja = new BandejaPg(pool);
@@ -62,20 +69,29 @@ export async function crearAplicacionPg(databaseUrl: string, clavesJwt?: { priva
     const perfiles = crearModuloPerfiles(randomUUID, new RepositorioPerfilesPg(pool), procesados);
     const alertas = crearModuloAlertas({ perfiles, uow, repositorio: new RepositorioReportesPg(pool), generarId: randomUUID, ahora: () => new Date().toISOString(), notificadorCache: new NotificadorCacheEstadoPg() });
     const publicaciones = crearModuloPublicaciones({ perfiles, uow, repositorio: new RepositorioPublicacionesPg(pool), generarId: randomUUID, ahora: () => new Date().toISOString(), almacen: crearAlmacenMedios(), notificadorCache: new NotificadorCacheFeedPg() });
+    const mensajeria = crearModuloMensajeria({ perfiles, uow, repositorio: new RepositorioMensajeriaPg(pool), notificador: new NotificadorMensajesPg(), generarId: randomUUID, ahora: () => new Date().toISOString() });
     const despachador = new Despachador(bandeja);
     const suscripcionesPush = new RepositorioSuscripcionesPushPg(pool);
     const push = servicioPushForzado ?? crearServicioPush(suscripcionesPush);
     const notificaciones = crearModuloNotificaciones({ perfiles, push, procesados, despachador, suscripciones: suscripcionesPush });
-    let listenerCache: ListenerCachePostgres | undefined;
     if (opciones.escucharInvalidaciones) {
       listenerCache = new ListenerCachePostgres(pool, () => publicaciones.cache.invalidarTodo(), (id) => alertas.cacheEstado.invalidar(id));
       await listenerCache.iniciar();
     }
+    if (opciones.escucharMensajes) {
+      listenerMensajes = new ListenerMensajesPg(pool, mensajeria);
+      await listenerMensajes.iniciar();
+    }
     despachador.suscribir("UsuarioRegistrado", (evento) => perfiles.consumirUsuarioRegistrado(evento));
     const identidad = clavesJwt ? crearModuloIdentidad({ usuarios: new RepositorioUsuariosPg(pool), renovaciones: new RepositorioTokensRenovacionPg(), hasheador: new HasheadorArgon2id(), gestorRenovacion: new GestorTokensRenovacionSeguro(), emisor: new EmisorTokensJose(clavesJwt.privada, clavesJwt.publica), limitador: new LimitadorInicioSesionPg(pool), unidadDeTrabajo: uow, generarId: randomUUID, ahora: () => new Date().toISOString() }) : null;
-    return { pool, bandeja, uow, perfiles, alertas, publicaciones, despachador, push, notificaciones, listenerCache, identidad };
+    return { pool, bandeja, uow, perfiles, alertas, publicaciones, mensajeria, despachador, push, notificaciones, listenerCache, listenerMensajes, identidad };
   } catch (error) {
+    const cierres = await Promise.allSettled([listenerCache?.cerrar(), listenerMensajes?.cerrar()]);
     await pool.end();
+    const erroresCierre = cierres.filter((resultado): resultado is PromiseRejectedResult => resultado.status === "rejected");
+    if (erroresCierre.length > 0) {
+      throw new AggregateError([error, ...erroresCierre.map((resultado) => resultado.reason)], "Falló el inicio de la aplicación y el cierre de sus listeners.");
+    }
     throw error;
   }
 }

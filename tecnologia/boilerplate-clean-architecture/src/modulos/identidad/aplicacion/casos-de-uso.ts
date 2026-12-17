@@ -76,3 +76,48 @@ export class CerrarSesion {
     if (!revocado) throw new TokenRenovacionInvalido("El token de renovación no es válido.");
   }
 }
+
+export class ConsultarUsuarioActual {
+    #usuarios: RepositorioUsuarios;
+    constructor(usuarios: RepositorioUsuarios) { this.#usuarios = usuarios; }
+    async ejecutar(id: string) {
+      const usuario = await this.#usuarios.buscarPorId(id);
+      return usuario ? { id: usuario.id, correo: usuario.correo.valor, rol: usuario.rol } : null;
+    }
+}
+
+export class CambiarCorreoUsuario {
+    #d: DependenciasIdentidad;
+    constructor(d: DependenciasIdentidad) { this.#d = d; }
+    async ejecutar(id: string, correoActual: string, correoNuevo: string) {
+      const usuario = await this.#d.usuarios.buscarPorId(id);
+      if (!usuario || !await this.#d.hasheador.verificar(usuario.hashContrasena, correoActual))
+        throw new CredencialesInvalidas("La contraseña actual no es correcta.");
+      const correo = new CorreoElectronico(correoNuevo);
+      const existente = await this.#d.usuarios.buscarPorCorreo(correo.valor);
+      if (existente && existente.id !== id) throw new UsuarioDuplicado("El correo ya está registrado.");
+      try {
+        await this.#d.unidadDeTrabajo.ejecutar((tx) => this.#d.usuarios.actualizarCorreo(id, correo.valor, tx));
+      } catch (error) {
+        if ((error as { code?: string })?.code === "23505") throw new UsuarioDuplicado("El correo ya está registrado.");
+        throw error;
+      }
+      return { id, correo: correo.valor };
+    }
+}
+
+export class CambiarContrasenaUsuario {
+    #d: DependenciasIdentidad;
+    constructor(d: DependenciasIdentidad) { this.#d = d; }
+    async ejecutar(id: string, actual: string, nueva: string): Promise<void> {
+      const usuario = await this.#d.usuarios.buscarPorId(id);
+      if (!usuario || !await this.#d.hasheador.verificar(usuario.hashContrasena, actual))
+        throw new CredencialesInvalidas("La contraseña actual no es correcta.");
+      const contrasena = new Contrasena(nueva);
+      const hashContrasena = await this.#d.hasheador.crear(contrasena.valor);
+      await this.#d.unidadDeTrabajo.ejecutar(async (tx) => {
+        await this.#d.usuarios.actualizarContrasena(id, hashContrasena, tx);
+        await this.#d.renovaciones.revocarTokensDeUsuario(id, tx);
+      });
+  }
+}

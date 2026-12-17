@@ -1,10 +1,17 @@
 import { ErrorApi } from "./tipos";
 import type {
   Alerta,
+  CuentaActual,
+  Conversacion,
   EstadoAlerta,
   EstadoPublicoAlerta,
   EstadoSalud,
   Mascota,
+  MascotaPublica,
+  Mensaje,
+  PaginaMensajes,
+  PaginaFeed,
+  PerfilPropietario,
   ProblemaHttp,
   Tokens,
   Usuario,
@@ -70,6 +77,15 @@ export class ClienteApi {
     })();
 
     return this.#renovacionEnCurso;
+  }
+
+  async obtenerTokenAcceso(forzarRenovacion = false): Promise<string> {
+    let token = this.#almacen.obtenerAccessToken();
+    if ((forzarRenovacion || !token) && this.#almacen.obtenerRefreshToken()) {
+      token = (await this.#renovarTokens())?.accessToken ?? null;
+    }
+    if (!token) throw new ErrorApi(401, "No autenticado", "Inicia sesión para continuar.");
+    return token;
   }
 
   async solicitar<T>(
@@ -145,6 +161,104 @@ export class ClienteApi {
     } finally {
       this.#almacen.limpiarTokens();
     }
+  }
+
+  obtenerCuentaActual(): Promise<CuentaActual> {
+    return this.solicitar<CuentaActual>("/api/v1/auth/me");
+  }
+
+  obtenerPerfilPropietario(): Promise<PerfilPropietario> {
+    return this.solicitar<PerfilPropietario>("/api/v1/owners/me/profile");
+  }
+
+  actualizarPerfilPropietario(datos: { nombre: string; fotoUrl: string | null }): Promise<Pick<PerfilPropietario, "id" | "nombre" | "fotoUrl">> {
+    return this.solicitar("/api/v1/owners/me/profile", { method: "PATCH", body: JSON.stringify(datos) });
+  }
+
+  actualizarCorreo(correoNuevo: string, contrasenaActual: string): Promise<{ id: string; correo: string }> {
+    return this.solicitar("/api/v1/auth/me/email", {
+      method: "PUT",
+      body: JSON.stringify({ correoNuevo, contrasenaActual }),
+    });
+  }
+
+  actualizarContrasena(contrasenaActual: string, contrasenaNueva: string): Promise<void> {
+    return this.solicitar<void>("/api/v1/auth/me/password", {
+      method: "PUT",
+      body: JSON.stringify({ contrasenaActual, contrasenaNueva }),
+    }).then(() => this.#almacen.limpiarTokens());
+  }
+
+  obtenerUrlSubida(tipo: string, tamanio: number): Promise<{ url: string; mediaUrl: string; headers?: Record<string, string>; expiraEnSegundos: number }> {
+    return this.solicitar("/api/v1/media/upload-url", {
+      method: "POST",
+      body: JSON.stringify({ tipo, tamanio }),
+    });
+  }
+
+  async subirImagen(archivo: File): Promise<string> {
+    const subida = await this.obtenerUrlSubida(archivo.type, archivo.size);
+    const headers = new Headers();
+    headers.set("Content-Type", subida.headers?.["content-type"] ?? archivo.type);
+    let respuesta: Response;
+    try {
+      respuesta = await fetch(subida.url, { method: "PUT", headers, body: archivo });
+    } catch {
+      throw new Error("No se pudo cargar la imagen. Verifica la conexión y la configuración CORS del almacenamiento.");
+    }
+    if (!respuesta.ok) throw new Error(`La carga de la imagen respondió HTTP ${respuesta.status}.`);
+    return subida.mediaUrl;
+  }
+
+  obtenerMascotasDescubrimiento(): Promise<{ mascotas: MascotaPublica[] }> {
+    return this.solicitar("/api/v1/owners/discover/pets");
+  }
+
+  obtenerSeguimientos(): Promise<{ idMascotas: string[] }> {
+    return this.solicitar("/api/v1/follows");
+  }
+
+  obtenerFeed(cursor?: string): Promise<PaginaFeed> {
+    const parametros = new URLSearchParams({ limit: "20" });
+    if (cursor) parametros.set("cursor", cursor);
+    return this.solicitar(`/api/v1/feed?${parametros.toString()}`);
+  }
+
+  seguirMascota(idMascota: string): Promise<void> {
+    return this.solicitar(`/api/v1/follows/${encodeURIComponent(idMascota)}`, { method: "POST" });
+  }
+
+  dejarDeSeguirMascota(idMascota: string): Promise<void> {
+    return this.solicitar(`/api/v1/follows/${encodeURIComponent(idMascota)}`, { method: "DELETE" });
+  }
+
+  crearConversacion(idDestinatario: string): Promise<{ id: string }> {
+    return this.solicitar("/api/v1/conversations", {
+      method: "POST",
+      body: JSON.stringify({ idDestinatario }),
+    });
+  }
+
+  async obtenerConversaciones(): Promise<Conversacion[]> {
+    const resultado = await this.solicitar<{ conversaciones: Conversacion[] }>("/api/v1/conversations");
+    return resultado.conversaciones;
+  }
+
+  obtenerMensajes(idConversacion: string, cursor?: string): Promise<PaginaMensajes> {
+    const parametros = new URLSearchParams({ limit: "50" });
+    if (cursor) parametros.set("cursor", cursor);
+    return this.solicitar(`/api/v1/conversations/${encodeURIComponent(idConversacion)}/messages?${parametros.toString()}`);
+  }
+
+  enviarMensaje(idConversacion: string, contenido: string): Promise<Mensaje> {
+    return this.solicitar(`/api/v1/conversations/${encodeURIComponent(idConversacion)}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ contenido }),
+    });
+  }
+
+  crearPublicacion(datos: { idMascota: string; texto: string; medios: string[] }): Promise<{ id: string }> {
+    return this.solicitar("/api/v1/posts", { method: "POST", body: JSON.stringify(datos) });
   }
 
   async listarMascotas(): Promise<Mascota[]> {

@@ -60,6 +60,20 @@ describe("ClienteApi", () => {
     expect(almacen.obtenerRefreshToken()).toBe("nuevo-refresh-12345678901234567890");
   });
 
+  it("CA-SOC-06: renueva el token de acceso al reconectar una sesión WebSocket expirada", async () => {
+    const fetchMock = vi.mocked(globalThis.fetch);
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ accessToken: "access-renovado", refreshToken: "refresh-renovado-12345678901234567890" }), { status: 200 }),
+    );
+    const cliente = new ClienteApi(crearAlmacen({
+      accessToken: "access-expirado",
+      refreshToken: "refresh-valido-12345678901234567890",
+    }));
+
+    await expect(cliente.obtenerTokenAcceso(true)).resolves.toBe("access-renovado");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/v1/auth/refresh");
+  });
+
   it("CA-FRO-03: no reintenta más de una vez si la renovación falla y limpia la sesión", async () => {
     const fetchMock = vi.mocked(globalThis.fetch);
     fetchMock

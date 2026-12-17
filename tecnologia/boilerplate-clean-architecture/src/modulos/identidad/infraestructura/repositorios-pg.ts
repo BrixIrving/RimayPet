@@ -15,6 +15,19 @@ export class RepositorioUsuariosPg implements RepositorioUsuarios {
     if (!tx.consulta) throw new Error("RepositorioUsuariosPg requiere una UnidadDeTrabajo PostgreSQL.");
     await tx.consulta(`INSERT INTO identidad.usuarios (id, correo, correo_normalizado, contrasena_hash, rol, creado_en) VALUES ($1, $2, $3, $4, $5, $6)`, [u.id, u.correo.valor, u.correo.valor, u.hashContrasena, u.rol, u.creadoEn]);
   }
+  async actualizarCorreo(id: string, correo: string, tx: ContextoTx): Promise<void> {
+    if (!tx.consulta) throw new Error("RepositorioUsuariosPg requiere una UnidadDeTrabajo PostgreSQL.");
+    const resultado = await tx.consulta(`UPDATE identidad.usuarios SET correo = $2, correo_normalizado = $3 WHERE id = $1`, [id, correo, correo.toLowerCase()]);
+    if (resultado.rows.length === 0) {
+      const existe = await tx.consulta(`SELECT id FROM identidad.usuarios WHERE id = $1`, [id]);
+      if (existe.rows.length === 0) throw new Error("El usuario no existe.");
+    }
+  }
+  async actualizarContrasena(id: string, hashContrasena: string, tx: ContextoTx): Promise<void> {
+    if (!tx.consulta) throw new Error("RepositorioUsuariosPg requiere una UnidadDeTrabajo PostgreSQL.");
+    const resultado = await tx.consulta(`UPDATE identidad.usuarios SET contrasena_hash = $2 WHERE id = $1 RETURNING id`, [id, hashContrasena]);
+    if (resultado.rows.length === 0) throw new Error("El usuario no existe.");
+  }
   async buscarPorCorreo(correo: string): Promise<Usuario | null> {
     const r = await this.#pool.query<FilaUsuario>(`SELECT id, correo, contrasena_hash, rol, creado_en FROM identidad.usuarios WHERE correo_normalizado = $1`, [correo.toLowerCase()]);
     return r.rows[0] ? usuario(r.rows[0]) : null;
@@ -49,6 +62,10 @@ export class RepositorioTokensRenovacionPg implements RepositorioTokensRenovacio
     if (!tx.consulta) throw new Error("RepositorioTokensRenovacionPg requiere una UnidadDeTrabajo PostgreSQL.");
     const r = await tx.consulta(`UPDATE identidad.tokens_renovacion SET revocado = TRUE WHERE hash = $1 AND revocado = FALSE RETURNING hash`, [hash]);
     return r.rows.length > 0;
+  }
+  async revocarTokensDeUsuario(id: string, tx: ContextoTx): Promise<void> {
+    if (!tx.consulta) throw new Error("RepositorioTokensRenovacionPg requiere una UnidadDeTrabajo PostgreSQL.");
+    await tx.consulta(`UPDATE identidad.tokens_renovacion SET revocado = TRUE WHERE usuario_id = $1 AND revocado = FALSE`, [id]);
   }
 }
 

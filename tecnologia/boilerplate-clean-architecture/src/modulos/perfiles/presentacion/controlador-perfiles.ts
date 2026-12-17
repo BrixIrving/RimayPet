@@ -5,8 +5,26 @@ export interface RespuestaPerfiles { estado: number; cuerpo: unknown; }
 
 /** Controlador sin framework para los endpoints del módulo Perfiles. */
 export class ControladorPerfiles {
-  #perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "listarMascotasPropias" | "consultarMascotaPropia" | "actualizarMascotaPropia">;
-  constructor(perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "listarMascotasPropias" | "consultarMascotaPropia" | "actualizarMascotaPropia">) { this.#perfiles = perfiles; }
+  #perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "listarMascotasPropias" | "consultarMascotaPropia" | "actualizarMascotaPropia" | "obtenerPerfil" | "actualizarPerfil" | "listarMascotasPublicas">;
+  constructor(perfiles: Pick<PerfilesFachada, "registrarMascota" | "fijarUbicacionYRadio" | "listarMascotasPropias" | "consultarMascotaPropia" | "actualizarMascotaPropia" | "obtenerPerfil" | "actualizarPerfil" | "listarMascotasPublicas">) { this.#perfiles = perfiles; }
+  async getPerfil(idPropietario: string): Promise<RespuestaPerfiles> {
+    const perfil = await this.#perfiles.obtenerPerfil(idPropietario);
+    return perfil
+      ? { estado: 200, cuerpo: perfil }
+      : { estado: 404, cuerpo: { type: "about:blank", title: "No encontrado", status: 404, detail: "No se encontró el perfil." } };
+  }
+  async patchPerfil(idPropietario: string, cuerpo: { nombre?: unknown; fotoUrl?: unknown }): Promise<RespuestaPerfiles> {
+    if (typeof cuerpo?.nombre !== "string" || !cuerpo.nombre.trim() ||
+      (cuerpo.fotoUrl !== undefined && cuerpo.fotoUrl !== null && (typeof cuerpo.fotoUrl !== "string" || !/^https?:\/\//i.test(cuerpo.fotoUrl))))
+      return { estado: 422, cuerpo: { type: "about:blank", title: "Datos no válidos", status: 422, detail: "El nombre es obligatorio y la foto debe ser una URL HTTP o HTTPS válida." } };
+    try {
+      return { estado: 200, cuerpo: await this.#perfiles.actualizarPerfil(idPropietario, { nombre: cuerpo.nombre, fotoUrl: cuerpo.fotoUrl as string | null | undefined }) };
+    } catch (error) { return this.#error(error); }
+  }
+  async getMascotasPublicas(idPropietario: string): Promise<RespuestaPerfiles> {
+    const mascotas = await this.#perfiles.listarMascotasPublicas();
+    return { estado: 200, cuerpo: { mascotas: mascotas.filter((m) => m.idPropietario !== idPropietario) } };
+  }
   async getMascotas(idPropietario: string): Promise<RespuestaPerfiles> {
     const mascotas = await this.#perfiles.listarMascotasPropias(idPropietario);
     return {

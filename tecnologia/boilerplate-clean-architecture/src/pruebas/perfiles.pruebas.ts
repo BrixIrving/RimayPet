@@ -47,4 +47,39 @@ describe("Controlador y dominio de Perfiles", () => {
     expect(p?.latitud).toBe(-13.159);
     expect(p?.longitud).toBe(-74.223);
   });
+
+  test("CA-PER-08: el dueño consulta y edita su nombre y avatar", async () => {
+    const { perfiles } = sistema();
+    await perfiles.crearPropietario("ana", "Ana");
+    const actualizada = await perfiles.controlador.patchPerfil("ana", {
+      nombre: "Ana Rimay",
+      fotoUrl: "https://cdn.example.test/ana.webp",
+    });
+    expect(actualizada).toMatchObject({
+      estado: 200,
+      cuerpo: { id: "ana", nombre: "Ana Rimay", fotoUrl: "https://cdn.example.test/ana.webp" },
+    });
+    expect(await perfiles.controlador.getPerfil("ana")).toMatchObject({
+      estado: 200,
+      cuerpo: { nombre: "Ana Rimay", fotoUrl: "https://cdn.example.test/ana.webp", latitud: null, radioKm: 5 },
+    });
+    expect((await perfiles.controlador.patchPerfil("ana", { nombre: " ", fotoUrl: "javascript:alert(1)" })).estado).toBe(422);
+  });
+
+  test("CA-PER-09: la exploración expone mascotas y nombre público, no ubicación, y excluye las propias", async () => {
+    let id = 0;
+    const perfiles = crearModuloPerfiles(() => `m-${++id}`);
+    await perfiles.crearPropietario("ana", "Ana");
+    await perfiles.crearPropietario("luis", "Luis");
+    await perfiles.controlador.postMascota("ana", { nombre: "Canela", especie: "perro" });
+    await perfiles.controlador.postMascota("luis", { nombre: "Mishi", especie: "gato" });
+    await perfiles.fijarUbicacionYRadio("luis", -13.1, -74.2, 4);
+
+    const respuesta = await perfiles.controlador.getMascotasPublicas("ana");
+    expect(respuesta).toMatchObject({
+      estado: 200,
+      cuerpo: { mascotas: [{ nombre: "Mishi", especie: "gato", idPropietario: "luis", nombrePropietario: "Luis" }] },
+    });
+    expect(JSON.stringify(respuesta.cuerpo)).not.toContain("latitud");
+  });
 });

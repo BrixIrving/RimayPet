@@ -27,6 +27,13 @@ export class RepositorioPublicacionesPg implements RepositorioPublicaciones {
     if (!tx.consulta) throw new Error("RepositorioPublicacionesPg requiere una UnidadDeTrabajo PostgreSQL.");
     await tx.consulta("DELETE FROM publicaciones.seguimientos WHERE id_seguidor = $1 AND id_mascota = $2", [idSeguidor, idMascota]);
   }
+  async seguimientosDe(idSeguidor: string): Promise<string[]> {
+    const r = await this.#pool.query<{ id_mascota: string }>(
+      "SELECT id_mascota FROM publicaciones.seguimientos WHERE id_seguidor = $1 ORDER BY creado_en DESC",
+      [idSeguidor],
+    );
+    return r.rows.map((f) => f.id_mascota);
+  }
   async feed(idSeguidor: string, cursor: CursorFeed | null, limite: number): Promise<PaginaFeed> {
     const filas = await this.#pool.query<Fila>(
       `SELECT p.id, p.id_mascota, p.id_autor, p.texto, p.medios, p.creado_en

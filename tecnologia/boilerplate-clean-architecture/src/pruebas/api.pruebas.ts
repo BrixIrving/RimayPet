@@ -5,8 +5,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { generateKeyPairSync } from "node:crypto";
+import { createServer } from "node:http";
+import { WebSocket as ClienteWebSocket } from "ws";
 import { crearAplicacion } from "../composicion.ts";
-import { crearServidor } from "../api.ts";
+import { adjuntarWebSocket, crearServidor } from "../api.ts";
 import { EmisorTokensJose } from "../modulos/identidad/infraestructura/emisor-tokens-jose.ts";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -80,6 +82,66 @@ describe("API HTTP de RimayPet", () => {
 
     const estado = await request(servidor).get(`/api/v1/alerts/${(ok.body as { id: string }).id}/status`);
     expect(estado.status).toBe(200);
+  });
+
+  test("CA-SOC-05 y CA-SOC-06: persiste conversaciones y entrega mensajes al participante por WebSocket", async () => {
+    const app = crearAplicacion({ emisorIdentidad: emisor });
+    const tokenAna = await crearCuentaPara(app, "mensajeria-ana@example.com");
+    const tokenLuis = await crearCuentaPara(app, "mensajeria-luis@example.com");
+    const tokenEva = await crearCuentaPara(app, "mensajeria-eva@example.com");
+    const http = createServer(crearServidor(app));
+    const canal = adjuntarWebSocket(http, app);
+    await new Promise<void>((resolver, rechazar) => {
+      http.once("error", rechazar);
+      http.listen(0, resolver);
+    });
+    const direccion = http.address();
+    if (!direccion || typeof direccion === "string") throw new Error("No se pudo obtener el puerto de prueba.");
+    const servidor = `http://127.0.0.1:${direccion.port}`;
+    let socketLuis: ClienteWebSocket | undefined;
+    try {
+      const noAutenticado = await request(servidor).get("/api/v1/conversations");
+      expect(noAutenticado.status).toBe(401);
+      const creada = await request(servidor).post("/api/v1/conversations")
+        .set("authorization", `Bearer ${tokenAna}`).send({ idDestinatario: (await request(servidor).get("/api/v1/auth/me").set("authorization", `Bearer ${tokenLuis}`)).body.id });
+      expect(creada.status).toBe(200);
+      const idConversacion = (creada.body as { id: string }).id;
+      const listaAna = await request(servidor).get("/api/v1/conversations").set("authorization", `Bearer ${tokenAna}`);
+      expect(listaAna.body.conversaciones).toHaveLength(1);
+      const noParticipante = await request(servidor).get(`/api/v1/conversations/${idConversacion}/messages`).set("authorization", `Bearer ${tokenEva}`);
+      expect(noParticipante.status).toBe(403);
+
+      socketLuis = new ClienteWebSocket(`ws://127.0.0.1:${direccion.port}/ws`);
+      const autenticado = new Promise<void>((resolver, rechazar) => {
+        socketLuis!.on("open", () => socketLuis!.send(JSON.stringify({ tipo: "autenticar", accessToken: tokenLuis })));
+        socketLuis!.on("message", (datos) => {
+          const evento = JSON.parse(datos.toString()) as { tipo?: string };
+          if (evento.tipo === "autenticado") resolver();
+        });
+        socketLuis!.on("error", rechazar);
+      });
+      await autenticado;
+      const entrega = new Promise<string>((resolver, rechazar) => {
+        const timeout = setTimeout(() => rechazar(new Error("No llegó la notificación WebSocket.")), 3000);
+        socketLuis!.on("message", (datos) => {
+          const evento = JSON.parse(datos.toString()) as { tipo?: string; mensaje?: { contenido?: string } };
+          if (evento.tipo === "mensaje_nuevo" && evento.mensaje?.contenido === "Hola desde RimayPet") {
+            clearTimeout(timeout);
+            resolver(evento.mensaje.contenido);
+          }
+        });
+      });
+      const enviado = await request(servidor).post(`/api/v1/conversations/${idConversacion}/messages`)
+        .set("authorization", `Bearer ${tokenAna}`).send({ contenido: "Hola desde RimayPet" });
+      expect(enviado.status).toBe(201);
+      expect(await entrega).toBe("Hola desde RimayPet");
+      const historial = await request(servidor).get(`/api/v1/conversations/${idConversacion}/messages`).set("authorization", `Bearer ${tokenLuis}`);
+      expect(historial.body.mensajes[0].contenido).toBe("Hola desde RimayPet");
+    } finally {
+      socketLuis?.close();
+      canal.close();
+      await new Promise<void>((resolver) => http.close(() => resolver()));
+    }
   });
 
   test("CA-ALE-06: Idempotency-Key repetida devuelve el mismo reporte sin duplicar el evento", async () => {
@@ -169,15 +231,23 @@ describe("API HTTP de RimayPet", () => {
       "/auth/login": ["post"],
       "/auth/refresh": ["post"],
       "/auth/logout": ["post"],
+      "/auth/me": ["get"],
+      "/auth/me/email": ["put"],
+      "/auth/me/password": ["put"],
       "/pets": ["get", "post"],
       "/pets/{id}": ["get", "patch"],
       "/owners/me/location": ["put"],
+      "/owners/me/profile": ["get", "patch"],
+      "/owners/discover/pets": ["get"],
       "/owners/me/push-subscription": ["put"],
       "/media/upload-url": ["post"],
       "/media/local/{id}": ["get", "put"],
       "/posts": ["post"],
       "/follows/{petId}": ["delete", "post"],
+      "/follows": ["get"],
       "/feed": ["get"],
+      "/conversations": ["get", "post"],
+      "/conversations/{id}/messages": ["get", "post"],
       "/alerts": ["post"],
       "/alerts/{id}/status": ["get", "patch"],
       "/alerts/{id}/sightings": ["post"],

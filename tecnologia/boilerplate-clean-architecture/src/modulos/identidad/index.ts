@@ -12,7 +12,7 @@ export interface IdentidadFachada {
 export function crearModuloIdentidad(d: DependenciasIdentidad): IdentidadFachada {
   const emisor = new FiltroAutenticacion(d.emisor);
   return {
-    controlador: new ControladorIdentidad(new RegistrarUsuario(d), new IniciarSesion(d), new RenovarToken(d), new CerrarSesion(d)),
+    controlador: new ControladorIdentidad(new RegistrarUsuario(d), new IniciarSesion(d), new RenovarToken(d), new CerrarSesion(d), d),
     autenticar: (cabecera) => emisor.autenticar(cabecera),
   };
 }

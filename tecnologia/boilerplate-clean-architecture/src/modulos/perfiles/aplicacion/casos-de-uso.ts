@@ -8,6 +8,17 @@ export class CrearPropietario {
   constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
   async ejecutar(id: string, nombre: string): Promise<void> { await this.#repo.guardarPropietario(new Propietario(id, nombre)); }
 }
+export class ActualizarPerfilPropietario {
+  #repo: RepositorioPerfiles;
+  constructor(repo: RepositorioPerfiles) { this.#repo = repo; }
+  async ejecutar(id: string, cambios: { nombre: string; fotoUrl?: string | null }) {
+    const propietario = await this.#repo.buscarPropietario(id);
+    if (!propietario) throw new ErrorDePerfiles("El propietario no existe.");
+    propietario.actualizarPerfil(cambios.nombre, cambios.fotoUrl);
+    await this.#repo.guardarPropietario(propietario);
+    return { id: propietario.id, nombre: propietario.nombre, fotoUrl: propietario.fotoUrl ?? null };
+  }
+}
 /** HU01: registrar el perfil de una mascota. */
 export class RegistrarMascota {
   #repo: RepositorioPerfiles; #generarId: () => string;
