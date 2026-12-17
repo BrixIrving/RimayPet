@@ -25,6 +25,15 @@ async function crearCuentaPara(app: ReturnType<typeof crearAplicacion>, correo: 
 }
 
 describe("API HTTP de RimayPet", () => {
+  test("CA-B3-DEP-01: Vercel reescribe API y salud a Railway conservando el origen del navegador", () => {
+    const archivo = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../frontend/vercel.json");
+    const vercel = JSON.parse(readFileSync(archivo, "utf8")) as { rewrites: Array<{ source: string; destination: string }> };
+    expect(vercel.rewrites).toEqual([
+      { source: "/api/v1/(.*)", destination: "https://rimaypet-api.up.railway.app/api/v1/$1" },
+      { source: "/health/(.*)", destination: "https://rimaypet-api.up.railway.app/health/$1" },
+    ]);
+  });
+
   test("CA-INT-03: las respuestas identifican la réplica configurada y OpenAPI declara la cabecera", async () => {
     const replicaAnterior = process.env.REPLICA_ID;
     try {

@@ -4,8 +4,8 @@
 
 | Entregable de la guía | Cómo se cubre | Evidencia |
 |---|---|---|
-| 1. Proyecto integrado y desplegado, accesible por URL pública | PWA + API (dos réplicas) + worker + PostgreSQL en los dos servidores, con HTTPS | URL pública que abre desde otro dispositivo |
-| 2. Plataforma de despliegue (proveedor, servicio y componentes) | Oracle Cloud (Free Tier, instancias Ampere A1) con Docker Compose; imágenes en GitHub Container Registry | Tabla de componentes por servidor (PLANTILLA-EVIDENCIAS-S3.md) |
+| 1. Proyecto integrado y desplegado, accesible por URL pública | Alternativa B3: PWA Vercel + API y worker Railway + PostgreSQL/PostGIS Neon + medios Cloudflare R2 | URL pública que abre desde otro dispositivo |
+| 2. Plataforma de despliegue (proveedor, servicio y componentes) | GitHub para CI/CD; Vercel, Railway, Neon y Cloudflare R2 con sus planes gratuitos | Tabla de componentes (PLANTILLA-EVIDENCIAS-S3.md) y [guía B3](DESPLIEGUE-B3-RAILWAY-VERCEL.md) |
 | 3. Documentación técnica actualizada | Arquitectura implementada, C4 con lo desplegado, configuración y procedimiento | `docs/06-sprint-3/` y `docs/04-modelo-c4/` actualizados |
 | 4. Repositorio Git actualizado | Código, documentación, configuración y scripts; compartido con Lizbeth.jaico@unsch.edu.pe | Repositorio con commits por tarea y flujo de Actions verde |
 
@@ -15,13 +15,13 @@
 
 | Bloque | Qué se hace | Quién | Cuándo |
 |---|---|---|---|
-| A | Cuenta de Oracle, límites reales, claves SSH, red y las dos instancias (ver `GUIA-ORACLE-PASO-A-PASO.md`) | Tú | **Hoy** |
-| A2 | Decidir el plan B si no hay capacidad (ver `PLAN-B-DESPLIEGUE.md`) | Tú | Al segundo día sin servidor |
+| A | Cuenta y capacidad de Oracle, red y dos instancias (ver `GUIA-ORACLE-PASO-A-PASO.md`) | Tú | Bloqueado: no hay servidores disponibles |
+| A2 | Activar alternativa B3 con GitHub, Vercel, Railway, Neon y R2 | Tú y Antigravity | Actual |
 | B | Frontend mínimo (PWA) con sus pruebas | Antigravity (prompt F1) | En paralelo con A |
 | C | Integración con Caddy: servir la PWA, rutas, cabecera de réplica (F2) | Antigravity | Después de B |
 | D | Ajustes de producción: respaldo parametrizable, variables, verificación (F3, F4) | Antigravity | Después de C |
-| E | Preparar los servidores, dominio, secretos y GitHub (guía) | Tú | Cuando existan los servidores |
-| F | Primer despliegue y verificación (`verificar-despliegue.sh`) | Tú | Después de D y E |
+| E | Crear cuentas/servicios gestionados, subdominios gratuitos y secretos (ver guía B3) | Tú | Pendiente de acceso a plataformas |
+| F | Primer despliegue B3 y verificación del flujo completo | Tú y Antigravity | Después de E |
 | G | Documentación y repositorio (F5, F6) | Antigravity y tú | Mientras se despliega |
 | H | Ensayos de la demo (`GUION-DEMO-5-MIN.md`) y lista de verificación | Tú | Los dos días previos |
 

@@ -38,3 +38,20 @@ Une la PWA, la API (dos réplicas), el worker y PostgreSQL en los dos servidores
 - [ ] T-INT-08 Primer despliegue real y `verificar-despliegue.sh` (CA-INT-02, 06, 07)
 - [x] T-INT-09 Revisión de secretos antes de cada commit (CA-INT-09)
 - [ ] T-INT-10 Simulacro de despliegue defectuoso y regreso (CA-INT-10)
+
+## Variante B3: servicios gestionados sin servidores Oracle
+
+La alternativa seleccionada usa Vercel para la PWA, Railway para API y worker, Neon para PostgreSQL/PostGIS, Cloudflare R2 para medios y GitHub para repositorio/CI. No sustituye criterios Oracle de dos réplicas, balanceo o rollback; registra una topología de demo diferente.
+
+| ID | Criterio de aceptación |
+|---|---|
+| CA-B3-DEP-01 | `frontend/vercel.json` reescribe `/api/v1/*` y `/health/*` hacia el dominio Railway elegido, manteniendo rutas same-origin en el navegador. |
+| CA-B3-DEP-02 | La PWA Vercel y la API Railway están accesibles con HTTPS; API y worker comparten Neon con PostGIS y procesan una alerta de extremo a extremo, con secretos fuera del repositorio. |
+| CA-B3-DEP-03 | Una imagen se carga a Cloudflare R2 y se puede consultar desde la PWA; no se publican URLs, claves ni datos sensibles en GitHub. |
+| CA-B3-DEP-04 | GitHub CI pasa antes de publicar cambios en los servicios de despliegue continuo. |
+
+| Tarea | Estado |
+|---|---|
+| T-B3-DEP-01 Rewrites Vercel para Railway y prueba Jest CA-B3-DEP-01 | [x] |
+| T-B3-DEP-02 Crear Neon, Railway, R2 y Vercel; verificar CA-B3-DEP-02 y CA-B3-DEP-03 | [ ] |
+| T-B3-DEP-03 Configurar despliegue continuo condicionado al CI CA-B3-DEP-04 | [ ] |

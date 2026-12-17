@@ -5,23 +5,22 @@ Se completa con datos reales.
 ## Plataforma de despliegue
 | Dato | Valor |
 |---|---|
-| Proveedor y servicio | Oracle Cloud Infrastructure, Compute (Ampere A1) |
-| Región de origen | |
-| Límite gratuito observado en la consola (núcleos y memoria A1) | |
-| Instancias (nombre, forma, recursos, sistema operativo) | |
-| Dominio público | |
-| Registro de imágenes | GitHub Container Registry |
+| Proveedor y servicio | Plan B3: Vercel (PWA), Railway (API y worker), Neon (PostgreSQL/PostGIS), Cloudflare R2 (medios) |
+| Región o ubicación observada en cada proveedor | Pendiente de crear servicios |
+| Cuotas gratuitas observadas en las consolas | Pendiente de crear servicios |
+| Servicios (nombre, plan, recurso y versión) | Pendiente de crear servicios |
+| URL pública PWA / API / R2 | Pendiente de asignación |
+| Código y CI/CD | GitHub Actions; ejecución real pendiente |
 | Fecha del despliegue y commit | |
 
 ## Componentes desplegados
 | Servidor | Componente | Imagen o versión | Puerto | Estado verificado |
 |---|---|---|---|---|
-| A | Caddy (balanceador, HTTPS, PWA) | | 80, 443 | |
-| A | API réplica A | | 3000 (interno) | |
-| A | Worker | | — | |
-| B | PostgreSQL con PostGIS | | 5432 (solo red privada) | |
-| B | API réplica B | | 3000 (interno) | |
-| B | Respaldo | | — | |
+| Vercel | PWA estática y rewrites same-origin | | HTTPS | Pendiente |
+| Railway | API (una réplica para demo) | | HTTPS | Pendiente |
+| Railway | Worker de bandeja de salida | | — | Pendiente |
+| Neon | PostgreSQL con PostGIS | | TLS | Pendiente |
+| Cloudflare R2 | Bucket Standard para medios | | HTTPS | Pendiente |
 
 ## Evidencias a guardar
 | Evidencia | Archivo | ¿Hecha? |
