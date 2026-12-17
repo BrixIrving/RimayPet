@@ -52,6 +52,28 @@ describe("Autenticación y protección de rutas", () => {
     expect(screen.getByRole("button", { name: "Cerrar sesión" })).toBeInTheDocument();
   });
 
+  it("CA-SOC-10: presenta el correo debajo del nombre en el resumen de perfil", async () => {
+    window.sessionStorage.setItem("rimaypet_refresh_token", "refresh-inicial-12345678901234567890");
+    vi.mocked(globalThis.fetch).mockImplementation(async (entrada) => {
+      const ruta = String(entrada);
+      if (ruta === "/api/v1/auth/refresh") {
+        return new Response(JSON.stringify({ accessToken: "jwt-1", refreshToken: "refresh-rotado-12345678901234567890" }), { status: 200 });
+      }
+      if (ruta === "/api/v1/auth/me") {
+        return new Response(JSON.stringify({ id: "u-1", correo: "ana@example.com", rol: "usuario" }), { status: 200 });
+      }
+      if (ruta === "/api/v1/owners/me/profile") {
+        return new Response(JSON.stringify({ id: "u-1", nombre: "Ana Pérez", fotoUrl: null, latitud: null, longitud: null, radioKm: 5 }), { status: 200 });
+      }
+      throw new Error(`Solicitud inesperada: ${ruta}`);
+    });
+
+    renderApp("/perfil");
+    const nombre = await screen.findByText("Ana Pérez", { selector: ".perfil-resumen-identidad strong" });
+    expect(nombre.parentElement).toHaveClass("perfil-resumen-identidad");
+    expect(nombre.nextElementSibling).toHaveTextContent("ana@example.com");
+  });
+
   afterEach(() => {
     globalThis.fetch = originalFetch;
     vi.restoreAllMocks();

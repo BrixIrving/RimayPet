@@ -167,7 +167,7 @@ export function PaginaPerfil() {
 
       <section className="tarjeta perfil-resumen">
         <AvatarUsuario nombre={nombre || cuenta?.correo || "RimayPet"} fotoUrl={fotoUrl} tamano="grande" />
-        <div>
+        <div className="perfil-resumen-identidad">
           <strong>{nombre || "Tu perfil"}</strong>
           <span>{cuenta?.correo ?? "Cargando cuenta..."}</span>
         </div>

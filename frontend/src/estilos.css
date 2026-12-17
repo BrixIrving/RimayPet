@@ -102,6 +102,24 @@ body {
   margin-bottom: 1rem;
 }
 
+.perfil-resumen {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.perfil-resumen-identidad {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.perfil-resumen-identidad span {
+  color: var(--texto-secundario);
+  overflow-wrap: anywhere;
+}
+
 h1,
 h2 {
   margin-top: 0;
