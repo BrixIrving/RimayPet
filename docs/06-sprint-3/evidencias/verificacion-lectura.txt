@@ -1,0 +1,24 @@
+Evidencia de lectura solamente; no crea ni modifica datos.
+Fecha de observación UTC: 2026-12-17T20:25:03Z
+Método: PowerShell Invoke-WebRequest, método GET, sin credenciales.
+
+URL                                                     HTTP   Content-Type
+https://rimay-pet.vercel.app/                           200    text/html; charset=utf-8
+https://rimay-pet.vercel.app/health/live                200    application/json; charset=utf-8
+https://rimay-pet.vercel.app/health/ready               200    application/json; charset=utf-8
+https://rimaypet-api.onrender.com/health/ready          200    application/json; charset=utf-8
+https://rimaypet-api.onrender.com/docs                  200    text/html; charset=utf-8
+
+GitHub Actions:
+- CI, run 47, commit cebb8bd2bf6f07cbb9923d1731c93f5d28861cf3: success.
+  https://github.com/BrixIrving/RimayPet/actions/runs/50148101698
+- Worker programado, run 4, schedule, commit 52019ae8e00c0abca6283873c8ac1f46a658c4da: success.
+  https://github.com/BrixIrving/RimayPet/actions/runs/50141152206
+El estado exitoso del job no demuestra por sí solo que se haya procesado una alerta concreta.
+
+Revisión limitada de archivos rastreados:
+- `git ls-files` encontró `tecnologia/boilerplate-clean-architecture/.env.example`; no encontró `node_modules/` ni `coverage/`.
+- `git grep -Il` para marcadores PEM de claves privadas y claves de acceso AWS no devolvió archivos.
+- Esta búsqueda de patrones no sustituye un escáner exhaustivo de secretos.
+
+No se ejecutó `verificar-despliegue.sh`: el script escribe en el destino al crear cuenta, ubicación, mascota y alerta. No se tomaron capturas visuales ni se comprobó el flujo de punta a punta.

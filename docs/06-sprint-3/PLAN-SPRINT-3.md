@@ -1,5 +1,9 @@
 # Plan del Sprint 3: integración y despliegue
 
+## Estado actualizado
+
+Al 17 de diciembre de 2026, B3 está desplegado y las solicitudes de lectura a la PWA, salud y Swagger respondieron HTTP 200. Hay una ejecución exitosa de CI y una ejecución exitosa del worker programado; el flujo extremo a extremo y los datos de recursos/región aún requieren evidencia. Oracle sigue siendo una ruta opcional, no la infraestructura pública activa. El detalle está en [PLANTILLA-EVIDENCIAS-S3.md](PLANTILLA-EVIDENCIAS-S3.md).
+
 ## Qué pide la guía y dónde se cubre
 
 | Entregable de la guía | Cómo se cubre | Evidencia |
@@ -16,14 +20,14 @@
 | Bloque | Qué se hace | Quién | Cuándo |
 |---|---|---|---|
 | A | Cuenta y capacidad de Oracle, red y dos instancias (ver `GUIA-ORACLE-PASO-A-PASO.md`) | Tú | Bloqueado: no hay servidores disponibles |
-| A2 | Activar alternativa B3 con GitHub, Vercel, Render, Neon y R2 | Tú y Antigravity | Actual |
+| A2 | Activar alternativa B3 con GitHub, Vercel, Render, Neon y R2 | Tú y Antigravity | Desplegado; cuotas y regiones por completar |
 | B | Frontend mínimo (PWA) con sus pruebas | Antigravity (prompt F1) | En paralelo con A |
 | C | Integración con Caddy: servir la PWA, rutas, cabecera de réplica (F2) | Antigravity | Después de B |
 | D | Ajustes de producción: respaldo parametrizable, variables, verificación (F3, F4) | Antigravity | Después de C |
-| E | Crear cuentas/servicios gestionados, subdominios gratuitos y secretos (ver guía B3) | Tú | Pendiente de acceso a plataformas |
-| F | Primer despliegue B3 y verificación del flujo completo | Tú y Antigravity | Después de E |
-| G | Documentación y repositorio (F5, F6) | Antigravity y tú | Mientras se despliega |
-| H | Ensayos de la demo (`GUION-DEMO-5-MIN.md`) y lista de verificación | Tú | Los dos días previos |
+| E | Crear cuentas/servicios gestionados, subdominios gratuitos y secretos (ver guía B3) | Tú | Servicios activos; planes, regiones y recursos por completar |
+| F | Primer despliegue B3 y verificación del flujo completo | Tú y Antigravity | Desplegado; health verificado, flujo extremo a extremo pendiente de evidencia |
+| G | Documentación y repositorio (F5, F6) | Antigravity y tú | En curso; ver estado de T-DOC-01 a T-DOC-07 |
+| H | Ensayos de la demo (`GUION-DEMO-5-MIN.md`) y lista de verificación | Tú | Pendiente |
 
 ## Orden recomendado de los prompts
 F0 (revisión) → F1 (frontend) → F2 (Caddy y rutas) → F3 (producción) → F4 (verificación en CI) → F5 (documentación) → F6 (repositorio). Un commit por tarea y `npm test` en verde en cada paso.
@@ -38,8 +42,8 @@ F0 (revisión) → F1 (frontend) → F2 (Caddy y rutas) → F3 (producción) →
 | La red del aula falla durante la demo | La URL no abre | Compartir internet desde el teléfono; plan de contingencia del guion |
 
 ## Definición de terminado del sprint
-- La URL pública abre con HTTPS válido desde otro dispositivo y la PWA es instalable.
-- El flujo completo (registro, mascota, reporte, estado público y aviso del worker) funciona en producción.
-- El flujo de GitHub Actions publica la imagen y despliega con verificación.
-- Documentación y repositorio actualizados y compartidos con la docente.
-- Demo ensayada y con la lista de verificación completa.
+- La URL pública y las rutas de salud respondieron por HTTPS en la verificación de lectura; falta guardar captura y completar la evidencia de instalación de la PWA.
+- El flujo completo (registro, mascota, reporte, estado público y aviso del worker) requiere evidencia de extremo a extremo.
+- CI y el worker programado tienen ejecuciones exitosas; el despliegue automático B3 depende de sus integraciones configuradas en Vercel y Render. El workflow Oracle es condicional.
+- Documentación y repositorio actualizados; el repositorio es público. Quedan tareas de documentación marcadas pendientes en la especificación.
+- Demo ensayada y lista de verificación completa: pendiente.

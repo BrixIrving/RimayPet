@@ -1,5 +1,7 @@
 # Especificación: frontend (PWA)
 
+La opción Caddy de esta especificación corresponde al objetivo de despliegue Oracle. La demo pública actual sirve la PWA desde Vercel y se documenta en `documentacion-y-repositorio.md`; no presentar Caddy como activo en B3.
+
 Cliente web mínimo para demostrar el flujo central: registrarse, iniciar sesión, registrar una mascota, reportarla como perdida y consultar el estado público. Se sirve desde el mismo dominio que la API.
 
 ## Criterios de aceptación

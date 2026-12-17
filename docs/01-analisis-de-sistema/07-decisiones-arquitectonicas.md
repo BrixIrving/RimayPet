@@ -22,7 +22,7 @@ Cada ADR (registro de decisión arquitectónica) documenta el contexto, la decis
 
 ## ADR-001. Monolito modular
 - **Driver:** DA04, DA06
-- **Contexto:** El proyecto debe ser mantenible por una persona y caber en 2 OCPU, pero los cambios no deben propagarse entre funciones.
+- **Contexto:** El proyecto debe ser mantenible por una persona y ajustarse al presupuesto de recursos del diseño, estimado inicialmente en 2 OCPU (supuesto Oracle no confirmado); los cambios no deben propagarse entre funciones. La topología B3 activa se documenta por separado.
 - **Decisión:** Una sola aplicación desplegable organizada en seis módulos de negocio (Identidad, Perfiles, Publicaciones, Mensajería, Alertas y Notificaciones) más un núcleo compartido. Cada módulo es dueño de su esquema y solo se usa mediante su fachada.
 - **Alternativas descartadas:** Microservicios (costo operativo y de recursos no justificado); monolito sin módulos (sin fronteras para evolucionar).
 - **Consecuencias:** + operación simple, transacciones locales y menos recursos; − se escala por clonación de la API y no por función. Las fronteras se verifican con pruebas de arquitectura.

@@ -1,5 +1,7 @@
 # Drivers arquitectónicos
 
+Estos drivers conservan los objetivos del diseño inicial. La referencia a dos servidores Oracle no describe el despliegue B3 activo; el límite de recursos Oracle observado queda **[COMPLETAR]**.
+
 Un driver es un requisito, atributo o restricción que influye de forma significativa en la arquitectura.
 
 | ID | Driver | Origen | Problema que plantea | Decisión que responde |

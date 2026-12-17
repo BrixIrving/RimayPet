@@ -1,6 +1,6 @@
 # Escenarios de atributos de calidad de RimayPet
 
-Cada escenario tiene seis partes: fuente del estímulo, estímulo, artefacto, entorno, respuesta y medida. Las medidas marcadas como **propuesta por validar** deben confirmarse con pruebas de carga y de fallo sobre la infraestructura real (dos servidores gratuitos de Oracle).
+Cada escenario tiene seis partes: fuente del estímulo, estímulo, artefacto, entorno, respuesta y medida. Las medidas marcadas como **propuesta por validar** deben confirmarse con pruebas de carga y de fallo sobre el entorno acordado. Los escenarios Oracle son objetivos del diseño inicial y no describen el despliegue B3 activo; recursos y cuotas reales quedan **[COMPLETAR]**.
 
 ## EQ-01. Escalabilidad: 1000 usuarios concurrentes
 

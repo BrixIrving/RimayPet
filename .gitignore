@@ -1,3 +1,13 @@
 .neon
 node_modules/
-.env.local
+coverage/
+.env
+.env.*
+!.env.example
+!**/.env.example
+.dev-keys/
+tecnologia/boilerplate-clean-architecture/deploy/salida-secretos/
+*.pem
+*.key
+*.p12
+*.pfx

@@ -2,7 +2,7 @@
 
 ## 1. Visión general
 
-RimayPet es una aplicación web progresiva (PWA) con un backend de **monolito modular** desplegado en **dos servidores gratuitos de Oracle** (Arm, 1 OCPU y 6 GB cada uno). El backend se organiza en seis módulos de negocio con **Clean Architecture**; la comunicación asíncrona usa una **bandeja de salida** en PostgreSQL y un worker.
+RimayPet es una aplicación web progresiva (PWA) con un backend de **monolito modular** organizado en seis módulos de negocio con **Clean Architecture**; la comunicación asíncrona usa una **bandeja de salida** en PostgreSQL y un worker. Este documento conserva la arquitectura inicial objetivo de Oracle, no describe el entorno activo. La demo pública usa B3 (Vercel, Render, Neon, Cloudflare R2 y GitHub Actions); los detalles observados están en [ARQUITECTURA-IMPLEMENTADA.md](../06-sprint-3/ARQUITECTURA-IMPLEMENTADA.md).
 
 ![Monolito modular con Clean Architecture](../../img/arquitectura-monolito-modular.png)
 
@@ -35,9 +35,9 @@ Fuera del MVP: el módulo de **Moderación** (versión 1.1), que consume eventos
 
 El grafo es acíclico: Identidad no depende de nadie, Perfiles depende de Identidad y el resto depende de Perfiles. Las pruebas de arquitectura lo verifican en cada integración.
 
-## 3. Distribución en los dos servidores de Oracle
+## 3. Distribución objetivo en dos servidores Oracle
 
-El plan gratuito de Oracle equivale a **2 OCPU y 12 GB de memoria Arm en total** (documentación vigente de Oracle). Con esos recursos, la distribución elegida usa lo esencial para sostener la escalabilidad y la disponibilidad: **réplicas de la API, balanceador y caché**.
+El diseño inicial asumió **2 OCPU y 12 GB de memoria Arm en total**, con dos instancias de 1 OCPU y 6 GB. Ese valor no ha sido confirmado en la consola y no es infraestructura activa. El límite real de Oracle queda **[COMPLETAR]**; la distribución se conserva como propuesta de diseño, no como evidencia de despliegue.
 
 ![Despliegue en dos servidores](../../img/despliegue-dos-servidores.png)
 
@@ -80,7 +80,9 @@ Configuración esencial del balanceador (Caddy):
 
 Parámetros de PostgreSQL para el servidor de 6 GB compartido con la réplica B: `shared_buffers = 1GB`, `effective_cache_size = 3GB`, `work_mem = 8MB`, `max_connections = 100`; cada réplica usa un pool de 20 conexiones.
 
-## 4. Capacidad para 1000 usuarios concurrentes
+## 4. Estimación de diseño para 1000 usuarios concurrentes
+
+Los números de esta sección son estimaciones basadas en supuestos de carga y recursos, no resultados medidos ni capacidad certificada del despliegue B3. El límite real de recursos Oracle está **[COMPLETAR]** y la prueba de carga k6 permanece pendiente.
 
 **Definición:** 1000 sesiones simultáneas con conexión abierta y actividad intermitente. Supuestos a medir con el corte vertical: 3 ms de CPU por solicitud sin caché y 2 ms de promedio con caché; núcleos útiles de la API: 0,8 en la réplica A y 0,5 en la B (la base de datos usa el resto del servidor 2).
 

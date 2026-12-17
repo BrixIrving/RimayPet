@@ -1,48 +1,56 @@
-# Plantilla de evidencias del Sprint 3
+# Evidencias del Sprint 3
 
-Se completa con datos reales.
+Registro de lo observado y de lo pendiente. Los valores no disponibles en consola se conservan como `[COMPLETAR]`; un health check no se considera prueba del flujo de alertas.
 
 ## Plataforma de despliegue
-| Dato | Valor |
+
+| Dato | Valor observado |
 |---|---|
-| Proveedor y servicio | Plan B3: Vercel (PWA), Render (API), GitHub Actions (worker programado), Neon (PostgreSQL/PostGIS), Cloudflare R2 (medios) |
-| Región o ubicación observada en cada proveedor | Pendiente de crear servicios |
-| Cuotas gratuitas observadas en las consolas | Pendiente de crear servicios |
-| Servicios (nombre, plan, recurso y versión) | Pendiente de crear servicios |
-| URL pública PWA / API / R2 | Pendiente de asignación |
-| Código y CI/CD | GitHub Actions; ejecución real pendiente |
-| Fecha del despliegue y commit | |
+| Topología activa | B3: Vercel (PWA), Render (API), Neon (PostgreSQL/PostGIS), Cloudflare R2 (medios), GitHub Actions (worker) |
+| URL pública PWA | `https://rimay-pet.vercel.app` |
+| URL pública API | `https://rimaypet-api.onrender.com` |
+| Región y plan de Vercel | [COMPLETAR] |
+| Región, plan, instancias y recursos de Render | [COMPLETAR] |
+| Región, versión, plan y tamaño de Neon | [COMPLETAR] |
+| Región y cuota de R2 | [COMPLETAR] |
+| Cuotas y ejecución programada de Actions observadas en consola | [COMPLETAR] |
+| Dominio, fecha y commit exactos del deployment actualmente servido | [COMPLETAR] |
 
-## Componentes desplegados
-| Servidor | Componente | Imagen o versión | Puerto | Estado verificado |
-|---|---|---|---|---|
-| Vercel | PWA estática y rewrites same-origin | | HTTPS | Pendiente |
-| Render | API (una instancia gratuita para demo) | | HTTPS | Pendiente |
-| GitHub Actions | Worker de bandeja (ejecución programada cada cinco minutos) | | — | Pendiente |
-| Neon | PostgreSQL con PostGIS | | TLS | Pendiente |
-| Cloudflare R2 | Bucket Standard para medios | | HTTPS | Pendiente |
+## Evidencia registrada
 
-## Evidencias a guardar
-| Evidencia | Archivo | ¿Hecha? |
+| Evidencia | Resultado | Archivo o enlace |
 |---|---|---|
-| URL pública abierta con el candado de HTTPS | `evidencias/https.png` | |
-| PWA instalable (captura del navegador) | `evidencias/pwa.png` | |
-| Salida de `verificar-despliegue.sh` | `evidencias/verificacion.txt` | |
-| `docker compose ps` de ambos servidores | `evidencias/compose-ps.txt` | |
-| Registros del worker durante una alerta | `evidencias/worker.log` | |
-| Dos solicitudes con `X-Replica-Id` distinto | `evidencias/replicas.txt` | |
-| Flujo de GitHub Actions en verde | `evidencias/actions.png` | |
-| Despliegue defectuoso simulado y regreso (EQ-09) | `evidencias/rollback.txt` | |
-| Repositorio compartido con la docente | `evidencias/compartido.png` | |
+| Solicitudes GET a PWA, health y Swagger | HTTP 200 en cinco rutas, observado el 2026-12-17T20:25:03Z | [verificacion-lectura.txt](evidencias/verificacion-lectura.txt) |
+| CI backend y PWA | Run 47, commit `cebb8bd2bf6f07cbb9923d1731c93f5d28861cf3`, éxito | [GitHub Actions](https://github.com/BrixIrving/RimayPet/actions/runs/50148101698) |
+| Worker programado | Run 4, cron, éxito; no demuestra que procesara una alerta concreta | [GitHub Actions](https://github.com/BrixIrving/RimayPet/actions/runs/50141152206) |
+| Visibilidad del repositorio | Público en la consulta del 2026-12-17; no se requiere compartirlo como repositorio privado | [Repositorio](https://github.com/BrixIrving/RimayPet) |
+
+## Evidencias pendientes
+
+| Evidencia | Archivo previsto | Estado |
+|---|---|---|
+| Captura de la PWA con HTTPS | `evidencias/https.png` | [COMPLETAR] |
+| Captura de instalación de la PWA | `evidencias/pwa.png` | [COMPLETAR] |
+| Salida de `verificar-despliegue.sh` | `evidencias/verificacion.txt` | No ejecutado: crea datos en el destino y requiere autorización |
+| Flujo completo de alerta y procesamiento observable | `evidencias/flujo-alerta.png` y `evidencias/worker.log` | [COMPLETAR] |
+| `docker compose ps` en dos servidores | `evidencias/compose-ps.txt` | No aplica a la topología B3 activa |
+| Dos respuestas con `X-Replica-Id` distinto | `evidencias/replicas.txt` | No aplica a la topología B3 activa |
+| Simulacro Oracle y rollback | `evidencias/rollback.txt` | No ejecutado; ruta Oracle opcional |
+| Captura de repositorio compartido | `evidencias/compartido.png` | Repositorio público; no aplica el requisito condicional de privado |
 
 ## Integración: flujo extremo a extremo
-| Paso | Resultado esperado | Resultado real |
-|---|---|---|
-| 1. Registrarse e iniciar sesión | Token emitido | |
-| 2. Crear mascota y fijar ubicación | 201 y 204 | |
-| 3. Reportar mascota perdida | 201 en 1 s o menos | |
-| 4. Abrir el estado público sin sesión | Estado `perdida` | |
-| 5. Worker procesa el evento | Registro en el worker | |
-| 6. Marcar como encontrada | Estado `encontrada` | |
 
-## Observaciones y problemas encontrados
+| Paso | Resultado esperado | Resultado observado |
+|---|---|---|
+| PWA pública y HTTPS | Carga con HTTPS | GET respondió 200; captura visual [COMPLETAR] |
+| Inicio de sesión y cuenta | Token emitido y cuenta usable | [COMPLETAR] |
+| Crear mascota y ubicación | Operación completada | [COMPLETAR] |
+| Reportar alerta y abrir estado público | Alerta persistida y visible sin sesión | [COMPLETAR] |
+| Worker procesa el evento | Ejecución observa el evento | Job programado exitoso; evento concreto [COMPLETAR] |
+| Entrega de notificación | Canal configurado | Push simulado; no afirmar entrega Web Push real |
+
+## Observaciones
+
+- No hay evidencia de región, cuotas o recursos de proveedor en los archivos disponibles; deben completarse desde las consolas.
+- No se ejecutó el script que escribe datos en producción ni se afirmó el flujo extremo a extremo.
+- La arquitectura Oracle de dos servidores es una alternativa condicional y no debe mezclarse con los datos del despliegue B3.

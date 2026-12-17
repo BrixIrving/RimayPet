@@ -1,5 +1,7 @@
 # Especificación: integración y despliegue
 
+Los criterios CA-INT-01 a CA-INT-10 describen la topología objetivo Oracle de dos servidores. No son evidencia de que esa topología esté activa. La topología B3 actual y sus límites se describen en `documentacion-y-repositorio.md`; la alternativa B3 no satisface por sí sola los criterios específicos de dos réplicas, Caddy y rollback Oracle.
+
 Une la PWA, la API (dos réplicas), el worker y PostgreSQL en los dos servidores y automatiza el despliegue. Se **modifican** los archivos existentes de `tecnologia/boilerplate-clean-architecture/deploy/` y `.github/workflows/produccion.yml`.
 
 ## Criterios de aceptación

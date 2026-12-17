@@ -1,6 +1,8 @@
 # Atributos de calidad
 
-Escenario que los pone a prueba: durante la difusión de una alerta de mascota perdida, o ante el crecimiento de la comunidad hasta **1000 usuarios concurrentes**, el sistema recibe muchas solicitudes simultáneas (feed, mensajería y notificaciones) sobre **dos servidores gratuitos de Oracle** con 2 OCPU y 12 GB de memoria en total.
+Escenario de diseño: durante la difusión de una alerta de mascota perdida, o ante el crecimiento de la comunidad hasta **1000 usuarios concurrentes**, el sistema recibe muchas solicitudes simultáneas (feed, mensajería y notificaciones). El supuesto histórico de dos servidores Oracle con 2 OCPU y 12 GB no ha sido confirmado en consola y no representa el despliegue B3 activo. La región y los recursos efectivos de Vercel, Render, Neon, R2 y GitHub Actions quedan **[COMPLETAR]**.
+
+Las tácticas siguientes describen objetivos arquitectónicos. No afirman que el despliegue B3 tenga Caddy, dos réplicas Oracle, respaldo OCI ni Web Push real; su validación requiere evidencia específica.
 
 Se priorizan cuatro atributos de calidad:
 

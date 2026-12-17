@@ -1,6 +1,6 @@
 # Estilo arquitectónico
 
-**Estilo seleccionado: monolito modular.** Una sola aplicación desplegable, organizada en módulos de negocio con fronteras estrictas. Cada módulo tiene su esquema de datos y su fachada pública, y por dentro aplica Clean Architecture. La aplicación se ejecuta en **dos réplicas** detrás de un balanceador, y un **worker** (mismo código) procesa los eventos.
+**Estilo seleccionado: monolito modular.** Una sola aplicación desplegable, organizada en módulos de negocio con fronteras estrictas. Cada módulo tiene su esquema de datos y su fachada pública, y por dentro aplica Clean Architecture. El diseño inicial prevé dos réplicas detrás de un balanceador y un worker del mismo código. La topología activa B3 es distinta: API en Render y worker periódico de GitHub Actions; cantidad de instancias y recursos efectivos: **[COMPLETAR]**.
 
 ![Estilo y enfoque](../../img/arquitectura-monolito-modular.png)
 
@@ -19,14 +19,14 @@
 | Criterio | Monolito modular (elegido) | Microservicios | Monolito sin módulos |
 |---|---|---|---|
 | Complejidad operativa | Baja: un artefacto y una base de datos | Alta: varios servicios, redes y despliegues | Baja |
-| Consumo de recursos | Bajo: encaja en 2 OCPU y 12 GB | Alto por proceso y por servicio | Bajo |
+| Consumo de recursos | Bajo: encajaría en el supuesto Oracle inicial de 2 OCPU y 12 GB, no verificado | Alto por proceso y por servicio | Bajo |
 | Consistencia entre módulos | Transacciones locales | Eventual, con compensaciones | Transacciones locales |
 | Escalado | Clonación de la API detrás del balanceador | Por servicio | Clonación total |
 | Aislamiento de fallos | Medio: procesos separados de API y worker | Alto | Bajo |
 | Evolución | Extracción de un módulo cuando haga falta | Natural | Difícil: sin fronteras |
 | Encaje con una persona y costo cero | Alto | Bajo | Alto |
 
-Se descartan los microservicios porque su costo operativo y de recursos no se justifica con una persona, 2 OCPU gratuitos y un máximo de 1000 usuarios concurrentes. La modularidad estricta conserva su mayor beneficio: poder **extraer un módulo** más adelante (patrón estrangulador), porque cada módulo ya tiene fachada, esquema y eventos propios.
+Se descartan los microservicios porque su costo operativo y de recursos no se justifica con una persona y el presupuesto inicial previsto para el proyecto; la cifra de 2 OCPU era un supuesto Oracle no confirmado. El requisito de 1000 usuarios concurrentes no es un resultado medido. La modularidad estricta conserva su mayor beneficio: poder **extraer un módulo** más adelante (patrón estrangulador), porque cada módulo ya tiene fachada, esquema y eventos propios.
 
 ## Cómo se mantienen las fronteras
 

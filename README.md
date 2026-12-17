@@ -1,85 +1,118 @@
 <p align="center"><img src="img/rimaypet-logo.png" alt="RimayPet" width="360"></p>
 
-# RimayPet · Arquitectura de software
+# RimayPet
 
-Red social para dueños de mascotas de Ayacucho, con alerta geolocalizada de mascotas perdidas. *Rimay* significa «hablar» en quechua.
+Red social para dueños de mascotas de Ayacucho, con alertas geolocalizadas de mascotas perdidas. *Rimay* significa «hablar» en quechua.
 
-**Curso:** Arquitectura de Software [IS-488] · Semestre 2026-II · Universidad Nacional de San Cristóbal de Huamanga
-**Entregable:** primer sprint, documentación completa y corte vertical ejecutable.
+**Curso:** Arquitectura de Software [IS-488] · Semestre 2026-II · Universidad Nacional de San Cristóbal de Huamanga.
 
-## Decisiones principales
+## Despliegue actual
 
-| Aspecto | Decisión |
+La demo activa usa servicios gestionados. La topología Oracle de dos servidores es una alternativa de despliegue, no el entorno que sirve el dominio actual.
+
+| Componente | Servicio actual | Función |
+|---|---|---|
+| PWA | [Vercel](https://rimay-pet.vercel.app/) | Interfaz React instalable |
+| API | Render, `rimaypet-api.onrender.com` | API Node.js 24 y Swagger en `/docs` |
+| Base de datos | Neon | PostgreSQL con PostGIS |
+| Medios | Cloudflare R2 | Almacenamiento de imágenes |
+| Worker | GitHub Actions | Procesa la bandeja de salida en ejecuciones programadas cada cinco minutos |
+| CI/CD | GitHub Actions, integración de Render y Vercel | Ejecuta verificaciones; Render y Vercel esperan que los checks pasen |
+
+La API y el worker usan PostgreSQL. El worker programado no es un proceso permanente y las notificaciones push están en modo simulado en la configuración de demo. Los planes, regiones, cuotas y tamaños reales de los servicios deben confirmarse en sus consolas; están registrados como `[COMPLETAR]` en [ARQUITECTURA-IMPLEMENTADA.md](docs/06-sprint-3/ARQUITECTURA-IMPLEMENTADA.md). No se afirma una capacidad de usuarios concurrentes sin una prueba de carga medida.
+
+El workflow [produccion.yml](.github/workflows/produccion.yml) publica imágenes Arm64 en GitHub Container Registry. Su job de despliegue a Oracle solo se ejecuta cuando `ORACLE_PRODUCTION_ENABLED` es `true`; no debe confundirse con el despliegue B3 activo.
+
+## Arquitectura
+
+RimayPet es un monolito modular con Clean Architecture dentro de los módulos identidad, perfiles, publicaciones, mensajería, alertas y notificaciones, además del núcleo compartido. La aplicación usa TypeScript, PostgreSQL/PostGIS, REST y WebSocket.
+
+| Decisión | Descripción |
 |---|---|
-| Estilo arquitectónico | **Monolito modular** (seis módulos de negocio y un núcleo compartido) |
-| Enfoque interno | **Clean Architecture** en cada módulo: dominio, aplicación, presentación e infraestructura |
-| Metodología | Desarrollo guiado por especificaciones (SDD) |
-| Entrega | CI/CD con GitHub Actions e imagen Docker única para Arm |
-| Pruebas | Unitarias, de casos de uso, de arquitectura, de integración, de seguridad y de carga |
-| Atributos de calidad | **Escalabilidad, disponibilidad, seguridad y desplegabilidad** |
-| Capacidad | Hasta **1000 usuarios concurrentes** sobre los dos servidores del plan gratuito de Oracle |
+| Estilo | Monolito modular |
+| Enfoque | Clean Architecture por módulo |
+| Desarrollo | Desarrollo guiado por especificaciones (SDD) |
+| Pruebas | Unitarias, de integración y de arquitectura |
+| Requisito de escalabilidad | El objetivo de diseño es atender hasta 1000 usuarios concurrentes; no está certificado para el despliegue B3 |
 
-## Distribución para 1000 usuarios concurrentes
+## Ejecutar en local
 
-| Servidor (Oracle Arm, 1 OCPU y 6 GB) | Contenedores |
-|---|---|
-| 1 · aplicación y entrada | Caddy (balanceador y HTTPS), API réplica A, worker de eventos |
-| 2 · datos y aplicación | PostgreSQL + PostGIS, API réplica B |
+Requisitos: Node.js 24 o superior y Docker Desktop para ejecutar la API con PostgreSQL.
 
-Réplicas de la API, balanceador y caché en memoria con invalidación entre réplicas: con esos tres elementos el pico del perfil normal (300 solicitudes por segundo) usa el 46 % de la capacidad estimada. Ver `docs/02-arquitectura-software/arquitectura-inicial.md`.
+### Pruebas y demo de consola
 
-## Estructura del repositorio
+Desde PowerShell, en la raíz del repositorio:
 
-```text
-RimayPet-arquitSoft-main/
-├── README.md
-├── docs/
-│   ├── 01-analisis-de-sistema/       actores, historias, requisitos, calidad, restricciones, drivers, ADR y escenarios
-│   ├── 02-arquitectura-software/     arquitectura inicial, componentes, enfoque y estilo
-│   ├── 03-diseño-de-software/
-│   │   └── diseño-interno/           módulos, patrones y principios de diseño
-│   └── 04-modelo-c4/                 niveles 1 a 4
-├── img/                              diagramas (fuentes-svg/ contiene los editables)
-└── tecnologia/
-    └── boilerplate-clean-architecture/   monolito modular ejecutable (corte vertical de Alertas)
+```powershell
+cd tecnologia\boilerplate-clean-architecture
+npm ci
+npm test
+npm run demo
 ```
 
-## Cómo leerlo
+Las pruebas de integración PostgreSQL se ejecutan cuando `DATABASE_URL` apunta a una base de pruebas disponible; no apuntes las pruebas a producción.
 
-1. `docs/01-analisis-de-sistema`: qué debe resolver el sistema y qué lo condiciona.
-2. `docs/02-arquitectura-software`: la organización global, los módulos y la distribución en los servidores.
-3. `docs/03-diseño-de-software`: cómo se construye cada módulo por dentro.
-4. `docs/04-modelo-c4`: la arquitectura en cuatro niveles de detalle.
-5. `tecnologia/boilerplate-clean-architecture`: el código que lo demuestra (`npm test`, `npm run demo`).
+### PWA y API local
 
-## Preparar datos para la demostración
+En una terminal, inicia PostgreSQL, las dos réplicas locales de API, el worker y Caddy mediante Compose:
 
-El script usa únicamente endpoints públicos de la API. Crea las cuentas de presentación si faltan, acepta `409` si ya existen, inicia sesión, actualiza sus ubicaciones y asegura la mascota `Canela`. Usa las cuentas nuevas `demo.duenio.presentacion@rimaypet.test` y `demo.vecino.presentacion@rimaypet.test`, sin modificar las cuentas demo anteriores. La clave se toma de `DEMO_CLAVE`; no la escribas en el repositorio. Si el perfil todavía no existe porque el worker no ha procesado el evento de registro, espera y reintenta la ubicación hasta 10 minutos.
+```powershell
+cd tecnologia\boilerplate-clean-architecture
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm ci
+npm run claves:desarrollo
+docker compose up --build
+```
 
-Desde la raíz del repositorio, configura `DEMO_CLAVE` en el entorno de la terminal y ejecuta. En PowerShell:
+En otra terminal, inicia Vite:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Abre `http://localhost:5173`. Vite reenvía las rutas de API al Caddy local en el puerto 8080. Los archivos `.env` y `.dev-keys/` son locales y están excluidos de Git.
+
+## Datos para la demostración
+
+El script usa únicamente endpoints públicos de la API. Crea las cuentas de presentación si faltan, acepta `409` si ya existen, inicia sesión, actualiza sus ubicaciones y asegura la mascota `Canela`. Usa las cuentas `demo.duenio.presentacion@rimaypet.test` y `demo.vecino.presentacion@rimaypet.test`, sin modificar las cuentas demo anteriores. La clave se toma de `DEMO_CLAVE`; no la escribas en el repositorio.
+
+Desde PowerShell:
 
 ```powershell
 cd tecnologia\boilerplate-clean-architecture
 $secure = Read-Host "Clave nueva para las cuentas de presentación (mínimo 10 caracteres)" -AsSecureString
 $env:DEMO_CLAVE = [System.Net.NetworkCredential]::new("", $secure).Password
-node scripts/preparar-demo.mjs https://mi-dominio
+node scripts/preparar-demo.mjs https://rimay-pet.vercel.app
 Remove-Item Env:DEMO_CLAVE -ErrorAction SilentlyContinue
 ```
 
-El argumento es el origen de la API (por ejemplo, `https://rimay-pet.vercel.app`), sin `/api/v1` ni rutas adicionales. Usa la clave ingresada para iniciar sesión en ambas cuentas. El script muestra un resumen de las cuentas y la mascota creadas o ya existentes.
+El argumento es el origen público de la PWA, sin `/api/v1` ni rutas adicionales. El script muestra un resumen de las cuentas y la mascota creadas o ya existentes.
 
-## Experiencia social y mensajería
+## Mensajería en tiempo real
 
-La aplicación ofrece inicio con publicaciones, exploración y seguimiento de mascotas, edición de perfil/cuenta y conversaciones directas con entrega en tiempo real. Si la PWA y la API se publican en dominios distintos, configura en el entorno de compilación del frontend `VITE_WS_URL` con la URL WebSocket segura de la API, por ejemplo `wss://rimaypet-api.onrender.com/ws`, y vuelve a desplegar. Si compartes el backend con varios orígenes, limita `WS_ALLOWED_ORIGINS` en su entorno a los orígenes autorizados, separados por comas. Si frontend y API comparten dominio, la interfaz usa `/ws`. El token se envía en el primer mensaje WebSocket de autenticación; no lo pongas en la URL.
+Como la PWA y la API están en dominios distintos, configura `VITE_WS_URL` durante la compilación con la URL segura de WebSocket de la API, por ejemplo `wss://rimaypet-api.onrender.com/ws`, y vuelve a desplegar la PWA. En el entorno de la API, limita `WS_ALLOWED_ORIGINS` a los orígenes autorizados, separados por comas. El token se envía en el primer mensaje WebSocket de autenticación; no lo incluyas en la URL.
 
-## Alcance del primer sprint
+## Despliegue y documentación
 
-| Entregable | Estado |
-|---|---|
-| Análisis del sistema: 25 historias de usuario en 6 épicas, 15 requisitos, 4 atributos de calidad, 13 ADR y 10 escenarios | Completo |
-| Arquitectura: estilo, enfoque, módulos definidos, comunicación entre componentes y distribución en dos servidores | Completo |
-| Diseño de software: módulos, patrones y principios | Completo |
-| Modelo C4, niveles 1 a 4 | Completo |
-| Corte vertical (reportar una mascota perdida y avisar a los usuarios cercanos) con 25 pruebas, incluidas las de arquitectura | Completo con adaptadores en memoria |
-| Adaptadores de PostgreSQL, caché, filtro JWT, Web Push y los módulos Identidad, Publicaciones y Mensajería | Implementados en la base actual |
-| Experiencia social y cuenta del Sprint 3, conforme a `docs/06-sprint-3/specs/red-social-y-cuenta.md` | Implementada y validada |
+Para reproducir la topología B3, sigue [PROCEDIMIENTO-DESPLIEGUE.md](docs/06-sprint-3/PROCEDIMIENTO-DESPLIEGUE.md) y consulta la [guía B3](docs/06-sprint-3/DESPLIEGUE-B3-RENDER-VERCEL.md). La arquitectura observada, las variables necesarias y los datos pendientes están en [ARQUITECTURA-IMPLEMENTADA.md](docs/06-sprint-3/ARQUITECTURA-IMPLEMENTADA.md).
+
+La documentación C4 está en [docs/04-modelo-c4/](docs/04-modelo-c4/). Las imágenes PNG y SVG de niveles 1 a 3 todavía requieren redibujarse; las fuentes Mermaid actuales están en sus archivos Markdown.
+
+## Estructura del repositorio
+
+```text
+RimayPet/
+├── docs/
+│   ├── 01-analisis-de-sistema/
+│   ├── 02-arquitectura-software/
+│   ├── 03-diseño-de-software/
+│   ├── 04-modelo-c4/
+│   └── 06-sprint-3/
+├── frontend/                         PWA React y pruebas
+├── tecnologia/
+│   └── boilerplate-clean-architecture/ API, worker, migraciones y Compose local
+├── .github/workflows/                CI, publicación y worker programado
+└── img/                              Diagramas y recursos visuales
+```

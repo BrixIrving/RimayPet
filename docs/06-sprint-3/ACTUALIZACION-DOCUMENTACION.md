@@ -1,33 +1,34 @@
-# Qué actualizar en la documentación
+# Guía de actualización de la documentación
 
-La guía pide «arquitectura implementada, diagramas C4, configuración y procedimiento de integración y despliegue».
+La demo pública usa la topología B3: Vercel para la PWA, Render para la API, Neon para PostgreSQL/PostGIS, Cloudflare R2 para medios y GitHub Actions para el worker programado. La ruta Oracle de dos servidores es opcional y no debe presentarse como activa sin evidencia de consola y un despliegue confirmado.
 
-## 1. Datos de infraestructura (corregir con lo real)
+## 1. Datos de infraestructura
 
-| Dato | Dónde aparece | Qué hacer |
-|---|---|---|
-| Recursos de Oracle (hoy «2 OCPU y 12 GB») | `docs/01-analisis-de-sistema/05-restricciones.md`, `04-atributos-de-calidad.md`, ADR-005, `docs/02-arquitectura-software/*`, README raíz y los informes y presentaciones | Confirmar el límite en tu consola. Si es distinto, corregir todos los lugares |
-| Proveedor, región y tipo de instancia | Nuevo: `docs/06-sprint-3/ARQUITECTURA-IMPLEMENTADA.md` | Escribir los valores reales |
-| Dominio público | Idem | Solo el dominio; **sin IP ni secretos** |
+Completar `docs/06-sprint-3/ARQUITECTURA-IMPLEMENTADA.md` con los datos observados en las consolas de Vercel, Render, Neon, Cloudflare y GitHub. Si región, plan, instancias, cuotas o recursos no están disponibles, escribir `[COMPLETAR]`. No copiar IP públicas, claves, tokens, contraseñas ni URL de conexión.
 
-Para ubicar las menciones: `grep -rn "12 GB\|2 OCPU\|24 GB\|4 OCPU" docs README.md`.
+Los valores 2 OCPU/12 GB y 1 OCPU/6 GB aparecen en documentos del diseño inicial Oracle. No son recursos confirmados de la demo B3. Mantenerlos solo como supuestos de diseño, etiquetados como no verificados; la cuota Oracle actual queda `[COMPLETAR]` hasta que se consulte la consola.
 
-## 2. Diagramas C4 (reflejar lo implementado)
+## 2. Diagramas C4
 
-| Nivel | Cambio |
+| Nivel | Contenido que debe reflejar |
 |---|---|
-| 1 Contexto | Sin cambios de fondo; verificar que los sistemas externos coincidan con los realmente usados |
-| 2 Contenedores | Agregar la **PWA servida por Caddy**, Swagger UI en la API, el servicio de respaldo, el registro de imágenes (GitHub Container Registry) y el flujo de despliegue desde GitHub Actions |
-| 3 Componentes | Verificar los módulos de la API contra `src/` (nombres reales, incluida Mensajería con WebSocket) |
-| 4 Código | Sin cambios salvo que el código del caso de uso haya cambiado |
+| 1 Contexto | Actores, RimayPet y Cloudflare R2; no representar Web Push como proveedor activo porque está simulado |
+| 2 Contenedores | PWA en Vercel, API en Render, PostgreSQL/PostGIS en Neon, medios R2, worker periódico y CI/CD de GitHub Actions; mostrar Oracle solo como ruta condicional |
+| 3 Componentes | Los seis módulos reales, REST/WebSocket, núcleo compartido, repositorios y adaptador R2 |
+| 4 Código | Caso de uso y secuencia del módulo Alertas; no es necesario redibujarlo por el despliegue B3 |
 
-Regenerar los diagramas con la misma herramienta o con draw.io y reemplazar los PNG y SVG de `img/`.
+Las fuentes Mermaid actualizadas están en los `.md` de `docs/04-modelo-c4/`. Si no se regeneran los PNG/SVG, entregar una lista concreta de cambios a dibujar y marcar los archivos de imagen pendientes.
 
-## 3. Documentos nuevos o ampliados
-- `docs/06-sprint-3/ARQUITECTURA-IMPLEMENTADA.md`: qué está desplegado en cada servidor, versiones, puertos, red y variables (sin valores secretos).
-- `docs/06-sprint-3/PROCEDIMIENTO-DESPLIEGUE.md`: resumen del procedimiento (esta guía) y enlace a `deploy/OPERACION-PRODUCCION.md`.
-- `README.md` de la raíz: cómo ejecutar en local (`docker compose up`) y cómo se despliega.
+## 3. Documentación
 
-## 4. Lo que no se debe escribir
-- Resultados que no se midieron (por ejemplo, «se verificó el respaldo en producción» si no se hizo).
-- IP públicas, claves, tokens o contraseñas.
+- `ARQUITECTURA-IMPLEMENTADA.md`: topología activa, flujo, variables por nombre y datos de consola pendientes.
+- `PROCEDIMIENTO-DESPLIEGUE.md`: reproducción de B3 y advertencias para pruebas que escriben en producción.
+- `README.md`: ejecución local, demo y despliegue actual.
+- `evidencias/`: solo salidas reales, capturas y enlaces con fecha/commit. No crear evidencia ficticia ni presentar checks de salud como prueba del flujo completo.
+
+## 4. No afirmar sin evidencia
+
+- Cifras de capacidad, rendimiento, disponibilidad o recursos de proveedor.
+- Despliegues Oracle, dos réplicas, balanceo, rollback o respaldos que no se hayan ejecutado.
+- Entrega real de Web Push cuando `PUSH_SIMULADO=true`.
+- Resultados de `verificar-despliegue.sh` sin ejecutarlo en un entorno autorizado; el script crea datos en el destino.

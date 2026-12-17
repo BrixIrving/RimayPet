@@ -1,5 +1,7 @@
 # Guía paso a paso: Oracle Cloud, servidores, dominio y primer despliegue
 
+Esta es una ruta alternativa de despliegue. La demo pública actual usa servicios B3 y no estos servidores Oracle. Los datos de cuota y recursos de Oracle deben consultarse en la consola; no hay valores verificados en este repositorio.
+
 Los nombres de menús de la consola de Oracle cambian con el tiempo: si un nombre no coincide, busca el equivalente con el buscador de la consola. Esta guía asume que trabajas desde **Windows con PowerShell**; los comandos de los servidores son de Linux (Ubuntu).
 
 ## 0. Antes de empezar
@@ -9,14 +11,14 @@ Los nombres de menús de la consola de Oracle cambian con el tiempo: si un nombr
 
 ## 1. Crear la cuenta
 1. Entra en https://www.oracle.com/cloud/free/ y elige «Empezar gratis».
-2. Elige la **región de origen** con cuidado: **no se puede cambiar** y los servidores Arm gratuitos solo se crean en ella. No hay región en Perú; las cercanas son Santiago, Bogotá y São Paulo. No puedo verificar cuál tiene capacidad hoy.
+2. Elige la **región de origen** con cuidado: **no se puede cambiar** y los servidores Arm gratuitos solo se crean en ella. Región elegida y capacidad observada: **[COMPLETAR]**.
 3. Completa la verificación de la tarjeta. Si falla, no insistas muchas veces seguidas: prueba otra tarjeta o más tarde.
 4. **No crees recursos de pago** durante la prueba de 30 días (crédito de 300 dólares): se reclaman al terminar.
 
 ## 2. Comprobar los límites reales
 Menú → *Gobernanza y administración* → *Límites, cuotas y uso*. Servicio *Compute*, filtra por «A1». Anota los límites de **núcleos** y de **memoria** de las instancias Ampere A1.
 
-La documentación pública actual habla de 4 OCPU y 24 GB en total; mi verificación anterior decía 2 y 12. **Manda lo que muestre tu consola.** Para que el despliegue coincida con la documentación del proyecto, crea dos instancias de **1 OCPU y 6 GB**; luego podrás ampliarlas si el límite lo permite. Anota el valor real en `PLANTILLA-EVIDENCIAS-S3.md`.
+Consulta en la consola el límite de OCPU y memoria de las instancias Ampere A1 y anótalo en `PLANTILLA-EVIDENCIAS-S3.md`. El valor histórico de **2 OCPU y 12 GB** y la propuesta de dos instancias de **1 OCPU y 6 GB** son supuestos de diseño, no cuotas verificadas. Límite real observado: **[COMPLETAR]**.
 
 ## 3. Crear tus claves SSH (PowerShell)
 ```powershell
@@ -43,7 +45,7 @@ La clave **privada** (`rimaypet_oracle`) no se comparte ni se sube a ningún rep
 ## 5. Crear las dos instancias
 Menú → *Cómputo* → *Instancias* → *Crear instancia*. Repite para `rimaypet-a` y `rimaypet-b`:
 - **Imagen:** Canonical Ubuntu 24.04 (o 22.04) para arquitectura aarch64.
-- **Forma:** Ampere → `VM.Standard.A1.Flex`, **1 OCPU y 6 GB**.
+- **Forma:** Ampere → `VM.Standard.A1.Flex`; OCPU y memoria según la cuota observada en consola: **[COMPLETAR]**. La propuesta histórica es 1 OCPU y 6 GB por instancia y debe validarse antes de crear recursos.
 - **Red:** la VCN y la subred pública que creaste, con **dirección IPv4 pública**.
 - **Claves SSH:** pega la clave pública.
 - **Volumen de arranque:** unos 50 GB (el mínimo ronda los 47).
@@ -53,7 +55,7 @@ Anota las IP **públicas** y las **privadas** de cada instancia (la privada se v
 ### Si aparece «Out of host capacity»
 1. Prueba otro **dominio de disponibilidad** si tu región tiene varios.
 2. Reintenta en otros horarios (madrugada).
-3. Verifica que pides la forma `A1.Flex` con 1 OCPU y 6 GB, no más.
+3. Verifica que la forma y el tamaño solicitados estén dentro del límite observado en la consola; no asumas 1 OCPU y 6 GB disponibles.
 4. Pasar a «Pay As You Go» suele dar capacidad más fiable, y lo gratuito sigue siendo gratuito mientras no lo excedas; es una decisión tuya porque exige la tarjeta y vigilar el consumo.
 5. Si pasan dos días sin servidor: **plan B** (`PLAN-B-DESPLIEGUE.md`).
 
