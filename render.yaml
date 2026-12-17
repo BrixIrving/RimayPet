@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: rimaypet-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./tecnologia/boilerplate-clean-architecture/Dockerfile
+    dockerContext: ./tecnologia/boilerplate-clean-architecture
+    healthCheckPath: /health/ready
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_PRIVATE_KEY
+        sync: false
+      - key: JWT_PUBLIC_KEY
+        sync: false
+      - key: REPLICA_ID
+        value: render
+      - key: MEDIA_ADAPTER
+        value: r2
+      - key: R2_ENDPOINT
+        value: https://18ded3d885ddd05963aafa2afe757a86.r2.cloudflarestorage.com
+      - key: R2_BUCKET
+        value: rimaypet-media
+      - key: R2_REGION
+        value: auto
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
+        sync: false

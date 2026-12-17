@@ -4,8 +4,8 @@
 
 | Entregable de la guía | Cómo se cubre | Evidencia |
 |---|---|---|
-| 1. Proyecto integrado y desplegado, accesible por URL pública | Alternativa B3: PWA Vercel + API y worker Railway + PostgreSQL/PostGIS Neon + medios Cloudflare R2 | URL pública que abre desde otro dispositivo |
-| 2. Plataforma de despliegue (proveedor, servicio y componentes) | GitHub para CI/CD; Vercel, Railway, Neon y Cloudflare R2 con sus planes gratuitos | Tabla de componentes (PLANTILLA-EVIDENCIAS-S3.md) y [guía B3](DESPLIEGUE-B3-RAILWAY-VERCEL.md) |
+| 1. Proyecto integrado y desplegado, accesible por URL pública | Alternativa B3: PWA Vercel + API Render + worker programado de GitHub Actions + PostgreSQL/PostGIS Neon + medios Cloudflare R2 | URL pública que abre desde otro dispositivo |
+| 2. Plataforma de despliegue (proveedor, servicio y componentes) | GitHub para CI/CD; Vercel, Render, Neon y Cloudflare R2 | Tabla de componentes (PLANTILLA-EVIDENCIAS-S3.md) y [guía B3](DESPLIEGUE-B3-RENDER-VERCEL.md) |
 | 3. Documentación técnica actualizada | Arquitectura implementada, C4 con lo desplegado, configuración y procedimiento | `docs/06-sprint-3/` y `docs/04-modelo-c4/` actualizados |
 | 4. Repositorio Git actualizado | Código, documentación, configuración y scripts; compartido con Lizbeth.jaico@unsch.edu.pe | Repositorio con commits por tarea y flujo de Actions verde |
 
@@ -16,7 +16,7 @@
 | Bloque | Qué se hace | Quién | Cuándo |
 |---|---|---|---|
 | A | Cuenta y capacidad de Oracle, red y dos instancias (ver `GUIA-ORACLE-PASO-A-PASO.md`) | Tú | Bloqueado: no hay servidores disponibles |
-| A2 | Activar alternativa B3 con GitHub, Vercel, Railway, Neon y R2 | Tú y Antigravity | Actual |
+| A2 | Activar alternativa B3 con GitHub, Vercel, Render, Neon y R2 | Tú y Antigravity | Actual |
 | B | Frontend mínimo (PWA) con sus pruebas | Antigravity (prompt F1) | En paralelo con A |
 | C | Integración con Caddy: servir la PWA, rutas, cabecera de réplica (F2) | Antigravity | Después de B |
 | D | Ajustes de producción: respaldo parametrizable, variables, verificación (F3, F4) | Antigravity | Después de C |

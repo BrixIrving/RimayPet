@@ -5,7 +5,7 @@ Se completa con datos reales.
 ## Plataforma de despliegue
 | Dato | Valor |
 |---|---|
-| Proveedor y servicio | Plan B3: Vercel (PWA), Railway (API y worker), Neon (PostgreSQL/PostGIS), Cloudflare R2 (medios) |
+| Proveedor y servicio | Plan B3: Vercel (PWA), Render (API), GitHub Actions (worker programado), Neon (PostgreSQL/PostGIS), Cloudflare R2 (medios) |
 | Región o ubicación observada en cada proveedor | Pendiente de crear servicios |
 | Cuotas gratuitas observadas en las consolas | Pendiente de crear servicios |
 | Servicios (nombre, plan, recurso y versión) | Pendiente de crear servicios |
@@ -17,8 +17,8 @@ Se completa con datos reales.
 | Servidor | Componente | Imagen o versión | Puerto | Estado verificado |
 |---|---|---|---|---|
 | Vercel | PWA estática y rewrites same-origin | | HTTPS | Pendiente |
-| Railway | API (una réplica para demo) | | HTTPS | Pendiente |
-| Railway | Worker de bandeja de salida | | — | Pendiente |
+| Render | API (una instancia gratuita para demo) | | HTTPS | Pendiente |
+| GitHub Actions | Worker de bandeja (ejecución programada cada cinco minutos) | | — | Pendiente |
 | Neon | PostgreSQL con PostGIS | | TLS | Pendiente |
 | Cloudflare R2 | Bucket Standard para medios | | HTTPS | Pendiente |
 

@@ -3,11 +3,11 @@
   "rewrites": [
     {
       "source": "/api/v1/(.*)",
-      "destination": "https://rimaypet-api.up.railway.app/api/v1/$1"
+      "destination": "https://rimaypet-api.onrender.com/api/v1/$1"
     },
     {
       "source": "/health/(.*)",
-      "destination": "https://rimaypet-api.up.railway.app/health/$1"
+      "destination": "https://rimaypet-api.onrender.com/health/$1"
     }
   ]
 }

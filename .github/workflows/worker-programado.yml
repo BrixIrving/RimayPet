@@ -1,0 +1,36 @@
+name: worker-programado
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rimaypet-worker-programado
+  cancel-in-progress: false
+
+jobs:
+  procesar-bandeja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    defaults:
+      run:
+        working-directory: tecnologia/boilerplate-clean-architecture
+    env:
+      DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      PUSH_SIMULADO: "true"
+      PUSH_SIMULADO_FALLA: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tecnologia/boilerplate-clean-architecture/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Procesar eventos pendientes una vez
+        run: npm run trabajador:una-vez
