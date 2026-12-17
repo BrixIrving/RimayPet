@@ -62,7 +62,7 @@ previous_image="$(ssh "${ssh_args[@]}" "$host_a" "cat '$remote_dir/current-image
 for host in "$host_a" "$host_b"; do
   printf '%s' "$GHCR_TOKEN" | ssh "${ssh_args[@]}" "$host" "docker login ghcr.io --username '$GHCR_USERNAME' --password-stdin"
 done
-deploy_b() { ssh "${ssh_args[@]}" "$host_b" "cd '$remote_dir' && docker compose --env-file .deploy.env -f compose.server-b.yml pull && docker compose --env-file .deploy.env -f compose.server-b.yml up -d --wait --wait-timeout 180"; }
+deploy_b() { ssh "${ssh_args[@]}" "$host_b" "cd '$remote_dir' && docker compose --env-file .deploy.env -f compose.server-b.yml pull && docker compose --env-file .deploy.env -f compose.server-b.yml up -d --wait --wait-timeout 180 postgres api-b && docker compose --env-file .deploy.env -f compose.server-b.yml up -d respaldo"; }
 deploy_a() { ssh "${ssh_args[@]}" "$host_a" "cd '$remote_dir' && docker compose --env-file .deploy.env -f compose.server-a.yml pull && docker compose --env-file .deploy.env -f compose.server-a.yml up -d --wait --wait-timeout 180"; }
 smoke() {
   ssh "${ssh_args[@]}" "$host_b" "cd '$remote_dir' && docker compose --env-file .deploy.env -f compose.server-b.yml exec -T api-b node -e \"fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""

@@ -45,6 +45,8 @@ services:
       BACKUP_MODE: ${BACKUP_MODE:-oci}
       BACKUP_DIR: /backups
       BACKUP_INTERVAL_HOURS: 23
+      BACKUP_RETRY_INTERVAL_MINUTES: 15
+      BACKUP_LOCAL_RETENTION_DAYS: 7
       RPO_MAX_HOURS: 24
     volumes: ["pgbackups:/backups"]
     depends_on: { postgres: { condition: service_healthy } }
